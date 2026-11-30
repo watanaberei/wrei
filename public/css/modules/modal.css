@@ -772,28 +772,30 @@
 .rws-is-mobile .rws-hero__peek { display: none; }
 /* ///////////////////////// END hero carousel (NEW version 2.28) ///////////////////////// */
 /* ///////////////////////// START hero frame (NEW version 2.29) ///////////////////////// */
-/* Figma 495:93892 (img01 / img02, frames "Previous" / "Next" 1920 x 1080): on desktop the hero is
-   ONE screen tall (the picture covers it), so the 25% thumbnail sits flush in the screen's
-   bottom-right corner (148 x 93 frame, 5px padding, 3.4px corners) and the subtext label sits
-   15px in from the bottom-left. The header floats over the picture: only the dark client pill
-   at the top-left, the light tags pushed to the right next to the 49px close button. */
-html:not(.rws-is-mobile) .rws-modal__full--first.rws-hero--carousel {
-  aspect-ratio: auto !important;   /* rwsModal.js writes the card ratio inline; the frame wins here */
-  height: 100vh;
-  height: 100dvh;
+/* MODIFIED (version 2.30): the hero keeps the card's full picture (no one-screen crop — Figma's
+   project image is 2877 tall); the 25% peek is sticky in its own track (bottom-right, 15px in,
+   same as the subtext bottom-left), plays the card's video, and the 5px frame is gone.
+   Figma 495:93892: header = dark client pill only (left), light tags on the right. */
+.rws-hero__peek-track {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding: var(--spacer03);
+  pointer-events: none;
 }
-html:not(.rws-is-mobile) .rws-hero--carousel .rws-modal__img { object-fit: cover; }
-/* 25% thumbnail of the card on that side: 5px frame around a rounded picture */
-.rws-hero__peek {
-  box-sizing: content-box;
-  padding: var(--spacer01);
-  overflow: visible;
-}
-.rws-hero__peek .rws-modal__img {
-  position: static;
-  display: block;
+.rws-hero__peek-track .rws-hero__peek {
+  position: sticky;
+  right: auto;
+  bottom: var(--spacer03);
+  overflow: hidden;
   border-radius: var(--radius-peek, 3.4375px);
 }
+.rws-hero__peek-track .rws-hero__peek .rws-modal__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rws-is-mobile .rws-hero__peek-track { display: none; }
 /* subtext label: 15px in from the bottom-left of the screen (Figma frame padding 15) */
 html:not(.rws-is-mobile) .rws-hero--carousel .rws-modal__caption-track { padding: var(--spacer03); }
 html:not(.rws-is-mobile) .rws-hero--carousel .rws-modal__caption-track .rws-modal__caption.rws-modal__caption--hero { bottom: var(--spacer03); }

@@ -1,4 +1,6 @@
 ///////////////////////// START public/js/modules/rwsModal.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.30): hero peek = the card's video (not a still), sticky bottom-right 15px in
+//   (same as the subtext), header tags stay light while the header is over the hero picture
 // MODIFIED (version 2.28): hero = carousel through the brand's cards (Previous / Next label, 25% peek),
 //   hero label = the card subtext
 // MODIFIED (version 2.27): Clients = logo cells (agency cells search the agency); "Explore File" title
@@ -551,7 +553,18 @@ const RwsModal = {
     if (detailsPanel && !detailsPanel.children.length) detailsPanel.remove();
 
     ///////////////////////// START header scroll (NEW version 2) /////////////////////////
-    const onScroll = () => { if (drawer && drawer.setScrolled) drawer.setScrolled(useHeader && scrollEl.scrollTop > 10); };
+    ///////////////////////// START header over hero (MODIFIED version 2.30) /////////////////////////
+    // Tags stay light while the header floats over the hero picture; they turn dark (white bar)
+    // only once the picture has scrolled away under the header (was: after 10px of scroll)
+    const onScroll = () => {
+      if (!drawer || !drawer.setScrolled) return;
+      const hero = body.firstElementChild;
+      const overHero = hero && hero.classList.contains('rws-hero--carousel')
+        ? scrollEl.scrollTop < hero.offsetTop + hero.offsetHeight - (drawer.el ? drawer.el.offsetHeight : 80)
+        : scrollEl.scrollTop <= 10;
+      drawer.setScrolled(useHeader && !overHero);
+    };
+    ///////////////////////// END header over hero (MODIFIED version 2.30) /////////////////////////
     scrollEl.addEventListener('scroll', onScroll, { passive: true });
     ///////////////////////// END header scroll (NEW version 2) /////////////////////////
 
@@ -599,9 +612,16 @@ const RwsModal = {
       const swap = document.createElement('div');
       swap.className = 'rws-hero__swap';
       heroEl.insertBefore(swap, heroEl.firstChild.nextSibling);
+      ///////////////////////// START peek track (MODIFIED version 2.30) /////////////////////////
+      // the peek sits in a track that covers the hero and is sticky (bottom-right, 15px in) inside
+      // it — same behaviour as the subtext bottom-left: fixed on screen, contained in the picture
+      const peekTrack = document.createElement('div');
+      peekTrack.className = 'rws-hero__peek-track';
+      heroEl.appendChild(peekTrack);
       const peek = document.createElement('div');
       peek.className = 'rws-hero__peek';
-      heroEl.appendChild(peek);
+      peekTrack.appendChild(peek);
+      ///////////////////////// END peek track (MODIFIED version 2.30) /////////////////////////
       const mediaOf = (card) => ({
         img: (card.thumbnail && card.thumbnail.src) || '',
         video: (card.video && card.video.src && !/\.gif(\?|#|$)/i.test(card.video.src)) ? card.video.src : '',
@@ -630,7 +650,8 @@ const RwsModal = {
         const scale = (G.hero.peekScale || 0.25) * G.card.scale;
         peek.style.width = `${Math.round(card.width * scale)}px`;
         peek.style.height = `${Math.round(card.mediaHeight * scale)}px`;
-        fill(peek, card, false);
+        fill(peek, card, true);   // MODIFIED (version 2.30): the card's video plays (was the still)
+        RwsLog.log(FILE, `Hero peek -> ${which} "${card.id}"`, { w: peek.style.width, h: peek.style.height });
       };
       const showCard = (index) => {
         heroIndex = (index + heroCards.length) % heroCards.length;

@@ -291,7 +291,7 @@ Editing a book in Notion: **Book → AT&T → AT&T Pages**. Swap a picture in **
 - License: MIT for the code (`LICENSE`). The portfolio content (images, videos, text, logos) is © Rei Watanabe / the clients, all rights reserved.
 
 ## Version 2.30: Details hero matches Figma 495:93892
-- On desktop the first picture of a work page is one screen tall (picture covers it), so the 25% thumbnail of the previous / next card sits flush in the bottom-right corner (5px frame, 3.4px corners) while the pointer is over the picture.
-- The image subtext sits 15px in from the bottom-left.
-- The floating header shows only the dark client pill on the left; the light tags sit on the right next to the close button (the subtitle is hidden on desktop).
-- Files: `public/css/modules/modal.css` (block "hero frame"), `public/css/global.css` (NEW token `--radius-peek`). Phones are unchanged.
+- The first picture keeps its full size (no crop). The 25% thumbnail of the previous / next card is now fixed bottom-right, 15px in (the same as the subtext bottom-left), stays on screen while you scroll, and leaves with the picture.
+- The thumbnail plays the card's video (it showed a still before).
+- The floating header shows only the dark client pill on the left (subtitle hidden on desktop); the light tags sit on the right and stay light while the header is over the picture (they used to turn black after 10px of scroll).
+- Files: `public/css/modules/modal.css` (block "hero frame"), `public/js/modules/rwsModal.js` (peek track, video peek, header over hero), `public/css/global.css` (NEW token `--radius-peek`). Phones are unchanged.

@@ -1,0 +1,775 @@
+{
+  "_note": "version 2.1: links are no longer stored here. scripts/download-assets.js asks the Figma API for fresh links every run (needs FIGMA_TOKEN). Entry kinds: {\"figma\":{set,variant,fill:\"image\"|\"video\",fallback}} = card media from the Projects component set; {\"figma\":{logoSet,brand}} = client logo rendered as SVG; {\"from\":\"~/path/file.mp4\"} = copy a local file; \"https://...\" or {\"url\"} = plain link. \"legacy\" = expired v04 links (Nike page, books, tools, icons), only tried with --legacy. | version 2.4: card pictures + videos from the Projects set 157:330301 and client logos from logo_set 322:47181 (both on the _assets page 322:47178). | version 2.5.3: card videos are MP4 exports of the frames in the \"assets\" section (322:55852) — links expire 2026-11-30; ask Claude to re-export after that. | version 2.8: NEW 'assets/videos-full/*' entries = full-length (60s) raw exports; download with: npm run assets -- --only=videos-full",
+  "figmaFile": "Rs2EmTHPadvuTuFd3QcpFL",
+  "assets": {
+    "assets/projects/avis-web.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Avis, Type=Luxury Car Rental",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/videos/avis-web.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/754cb728-a60b-4020-a54f-b49fffc976c6?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=2d571973b45cf84ec635a16564a24d27a3f62ef0d5b5dc9ea1428512bcb2506b",
+      "figmaFrame": "322:54857",
+      "note": "version 2.5.3: MP4 exported from Figma frame 322:54857 (assets section 322:55852), link valid until 2026-11-30 | version 2.6: cropped to the video area on Rei's computer — re-downloading brings back the black border"
+    },
+    "assets/projects/aeir-pitch.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Aeir, Type=Personalized Scent",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/videos/aeir-pitch.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/74ea2231-07af-4190-9c21-a08e0f09d652?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=646296b4f4729feac56db0b87a1c0cbaf0eaa112a62e5666559cdb30b1c132a1",
+      "figmaFrame": "322:55016",
+      "note": "version 2.5.3: MP4 exported from Figma frame 322:55016 (assets section 322:55852), link valid until 2026-11-30 | version 2.6: cropped to the video area on Rei's computer — re-downloading brings back the black border"
+    },
+    "assets/projects/salesforce-dreamforce.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Salesforce, Type=Dreamforce 2025",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/projects/nike-caitlin1.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Nike, Type=Caitlin1's Release: NW/W",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/projects/avis-display-flow.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Avis, Type=Product Display Flow",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/videos/avis-display-flow.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/ad0faae1-9828-4b7b-95bf-154f47c6817f?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=1ef37bc92cdea142ad3ec75d6a9e55e12a0d0a0eb2cd1bd305f0f07c9bd1b8a5",
+      "figmaFrame": "322:54891",
+      "note": "version 2.5.3: MP4 exported from Figma frame 322:54891 (assets section 322:55852), link valid until 2026-11-30 | version 2.6: cropped to the video area on Rei's computer — re-downloading brings back the black border"
+    },
+    "assets/projects/budget-web.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Budget, Type=Affordable Car Rentals",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/videos/budget-web.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/0d5defda-a93a-4e9d-877f-eaa2dd980403?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=fd422c09f7739b9e4279f1ffc594e1ac091b92f30dc5c2d29e6192193815d05a",
+      "figmaFrame": "322:54885",
+      "note": "version 2.5.3: MP4 exported from Figma frame 322:54885 (assets section 322:55852), link valid until 2026-11-30 | version 2.6: cropped to the video area on Rei's computer — re-downloading brings back the black border"
+    },
+    "assets/projects/tacobell-app.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Taco Bell, Type=Purchase Flow",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/videos/tacobell-app.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/ee2f337f-1ba2-446d-bbb3-a46291eddfb7?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=d69e5cac1cb7d7fe1f69f091329e5c0662ecb7732171029c1f2aa31f3a1ac712",
+      "figmaFrame": "322:54888",
+      "note": "version 2.5.3: MP4 exported from Figma frame 322:54888 (assets section 322:55852), link valid until 2026-11-30 | version 2.6: cropped to the video area on Rei's computer — re-downloading brings back the black border"
+    },
+    "assets/projects/nike-caitlin1-specs.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Nike, Type=Caitlin1's Release: Specs",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/projects/ourrs-ecommerce.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Ourrs, Type=Themed Local Ceramics",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/projects/fourseasons-experience.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Four Seasons, Type=Personalizing Luxury Experience",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/projects/faradayfuture-ff01.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=FF01, Type=Car of Concepts",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/projects/avis-web-02.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=AT&T, Type=Reimagined: Wireless",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/videos/avis-web-02.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/1a875416-5594-4650-a792-1eaecb7a5e63?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=248fbea388ba7e6680c55ca5ad9e0a3583eb528f6d8629b2dba3d67b884179e2",
+      "figmaFrame": "322:54998",
+      "note": "version 2.5.3: MP4 exported from Figma frame 322:54998 (assets section 322:55852), link valid until 2026-11-30 | version 2.6: cropped to the video area on Rei's computer — re-downloading brings back the black border"
+    },
+    "assets/projects/uci-app.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=UCI, Type=First Hospital App",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/videos/uci-app.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/70246cb0-bd2f-488f-b353-759ea365b2e0?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=78d7e576a06e52c3b7b9ade6893dec84f20bfb44dbcc3051c5daff813e053843",
+      "figmaFrame": "322:55007",
+      "note": "version 2.5.3: MP4 exported from Figma frame 322:55007 (assets section 322:55852), link valid until 2026-11-30 | version 2.6: cropped to the video area on Rei's computer — re-downloading brings back the black border"
+    },
+    "assets/projects/noblr-app.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Noblr, Type=Telematic Auto Insurance",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/projects/fourseasons-yacht.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Four Seasons, Type=Luxury Yacht Cruise",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/projects/samsung-crm.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Samsung, Type=Global CRM Toolkit",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/projects/robovac-pitch.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Robovac, Type=Home Automation",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/projects/fourseasons-checkout.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Four Seasons, Type=Luxury Cruise Checkout",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/videos/fourseasons-checkout.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/355cf309-632e-4831-94e4-f7acc8b95444?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=5328946582ccc70d0215fab859d7d0dd93193b8fce576ba63edad7d8cbaa85c5",
+      "figmaFrame": "322:54867",
+      "note": "version 2.5.3: MP4 exported from Figma frame 322:54867 (assets section 322:55852), link valid until 2026-11-30 | version 2.6: cropped to the video area on Rei's computer — re-downloading brings back the black border"
+    },
+    "assets/projects/abg-crm.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=ABG, Type=Parenting Design System",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/videos/abg-crm.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/e9d56dae-56bd-459d-8dec-e66ad59e893c?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=d04b1260d17f188aba6ba4e437e0bf5568aa594889f018f84e83a74083984187",
+      "figmaFrame": "322:55004",
+      "note": "version 2.5.3: MP4 exported from Figma frame 322:55004 (assets section 322:55852), link valid until 2026-11-30 | version 2.6: cropped to the video area on Rei's computer — re-downloading brings back the black border"
+    },
+    "assets/projects/wemaste-app.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Wemaste, Type=Budgeted Home Sharing",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/projects/medialink-web.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Medialink, Type=Live Streaming Broadcasting",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/projects/lacultura-print.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Basic, Type=La Cultura",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/videos/lacultura-print.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/d8f60e36-6f8f-49ab-86fe-3c994da94490?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=f89fab245767c581bf2f3f26f4abbce85f2cd4d666445d9c9e2afacbabb19a08",
+      "figmaFrame": "322:55010",
+      "note": "version 2.5.3: MP4 exported from Figma frame 322:55010 (assets section 322:55852), link valid until 2026-11-30 | version 2.6: cropped to the video area on Rei's computer — re-downloading brings back the black border"
+    },
+    "assets/projects/avis-plp.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Avis, Type=Product Listing Page",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/projects/tacobell-night.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Taco Bell, Type=Night Mode",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/videos/tacobell-night.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/771c7a80-ea27-4951-a4e2-3184b3459d3a?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=0e5a4a783814b68c16663ba893071fd3262f84951d9774b9ccfb269611622ed1",
+      "figmaFrame": "322:54870",
+      "note": "version 2.5.3: MP4 exported from Figma frame 322:54870 (assets section 322:55852), link valid until 2026-11-30 | version 2.6: cropped to the video area on Rei's computer — re-downloading brings back the black border"
+    },
+    "assets/projects/neumad-web.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Neumad, Type=Product Details Page",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/projects/metaxufc-freedom250.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=UFC, Type=Personaling Freedom250",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/projects/aeir-design-system.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Aeir, Type=Design System",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/projects/ami-web.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=AMI, Type=Online Beauty Courses",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/videos/ami-web.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/b7e567e1-d439-4c3f-b422-9e0df5c44fa4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=1b391fe530e4eec9ce41b3abec51426854d7b96628d3905a01e00b7410924ad7",
+      "figmaFrame": "322:55034",
+      "note": "version 2.5.3: MP4 exported from Figma frame 322:55034 (assets section 322:55852), link valid until 2026-11-30 | version 2.6: cropped to the video area on Rei's computer — re-downloading brings back the black border"
+    },
+    "assets/projects/medialink-event.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Medialink, Type=Live Streaming Event",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/videos/medialink-event.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/d131a8bc-0985-422c-86ac-7f8076e5d2aa?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=da75dcea81e1c5fba6b6de92f3caaa069df78e5f3cff4922ebbe27155bfda371",
+      "figmaFrame": "322:55001",
+      "note": "version 2.5.3: MP4 exported from Figma frame 322:55001 (assets section 322:55852), link valid until 2026-11-30 | version 2.6: cropped to the video area on Rei's computer — re-downloading brings back the black border"
+    },
+    "assets/projects/canoo-vehicle.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Canoo, Type=Modular Vehicle",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/videos/canoo-vehicle.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/40250d3c-eb03-4fe3-af71-5305348afe7d?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=c705a88b4ee19e36236e5f7f7c5eb610951b337435943d470efaf77cd5263192",
+      "figmaFrame": "322:54882",
+      "note": "version 2.5.3: MP4 exported from Figma frame 322:54882 (assets section 322:55852), link valid until 2026-11-30 | version 2.6: cropped to the video area on Rei's computer — re-downloading brings back the black border"
+    },
+    "assets/projects/qualcomm-dragonfly.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Qualcomm, Type=Firefly Kiosk",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/projects/google-chromeos.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Google, Type=ChromeOS Developers",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/videos/google-chromeos.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/2202249c-0e54-478c-98b5-1b79a137264c?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=40e30c9cd40d7d4a8d4432a7dc4e29902e9f0e670c0ef192f47c27cff7048042",
+      "figmaFrame": "322:55040",
+      "note": "version 2.5.3: MP4 exported from Figma frame 322:55040 (assets section 322:55852), link valid until 2026-11-30 | version 2.6: cropped to the video area on Rei's computer — re-downloading brings back the black border"
+    },
+    "assets/projects/servicenow-sdzoo.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=ServiceNow, Type=AI x SD Zoo",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/projects/chase-avatar.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Chase, Type=Digital Avatar",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/videos/chase-avatar.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/155b1430-583c-45c8-8bd0-bc620f98637b?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=d1df127438be0e82dd65f81b119d67502406f1f7b53a515585157146cf9db560",
+      "figmaFrame": "322:54916",
+      "note": "version 2.5.3: MP4 exported from Figma frame 322:54916 (assets section 322:55852), link valid until 2026-11-30 | version 2.6: cropped to the video area on Rei's computer — re-downloading brings back the black border"
+    },
+    "assets/projects/budget-plp.png": {
+      "figma": {
+        "set": "157:330301",
+        "variant": "Brand=Budge, Type=Product Listing Page",
+        "fill": "image",
+        "fallback": "render"
+      }
+    },
+    "assets/videos/budget-plp.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/be4321c5-e292-4ef9-94bf-1b5a0585ca4f?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=29a834322c09d9aee4201276953d2f3a1aec2c60fbf7512558d8f7cf44e706f4",
+      "figmaFrame": "322:54879",
+      "note": "version 2.5.3: MP4 exported from Figma frame 322:54879 (assets section 322:55852), link valid until 2026-11-30 | version 2.6: cropped to the video area on Rei's computer — re-downloading brings back the black border"
+    },
+    "assets/clients/aeir.svg": {
+      "figma": {
+        "node": "322:47272",
+        "format": "svg"
+      }
+    },
+    "assets/clients/allergan.svg": {
+      "figma": {
+        "node": "322:47270",
+        "format": "svg"
+      }
+    },
+    "assets/clients/att.svg": {
+      "figma": {
+        "node": "322:47190",
+        "format": "svg"
+      }
+    },
+    "assets/clients/avis.svg": {
+      "figma": {
+        "node": "322:47182",
+        "format": "svg"
+      }
+    },
+    "assets/clients/basic.svg": {
+      "figma": {
+        "node": "322:47242",
+        "format": "svg"
+      }
+    },
+    "assets/clients/bttr.svg": {
+      "figma": {
+        "node": "322:47250",
+        "format": "svg"
+      }
+    },
+    "assets/clients/budget.svg": {
+      "figma": {
+        "node": "322:47188",
+        "format": "svg"
+      }
+    },
+    "assets/clients/canoo.svg": {
+      "figma": {
+        "node": "322:47238",
+        "format": "svg"
+      }
+    },
+    "assets/clients/faradayfuture.svg": {
+      "figma": {
+        "node": "322:47210",
+        "format": "svg"
+      }
+    },
+    "assets/clients/fedex.svg": {
+      "figma": {
+        "node": "322:47212",
+        "format": "svg"
+      }
+    },
+    "assets/clients/fourseasons.svg": {
+      "figma": {
+        "node": "322:47192",
+        "format": "svg"
+      }
+    },
+    "assets/clients/fifa.svg": {
+      "figma": {
+        "node": "322:47216",
+        "format": "svg"
+      }
+    },
+    "assets/clients/google.svg": {
+      "figma": {
+        "node": "322:47196",
+        "format": "svg"
+      }
+    },
+    "assets/clients/instrument.svg": {
+      "figma": {
+        "node": "322:47240",
+        "format": "svg"
+      }
+    },
+    "assets/clients/mrm.svg": {
+      "figma": {
+        "node": "322:47248",
+        "format": "svg"
+      }
+    },
+    "assets/clients/medialink.svg": {
+      "figma": {
+        "node": "322:47202",
+        "format": "svg"
+      }
+    },
+    "assets/clients/meta.svg": {
+      "figma": {
+        "node": "322:47266",
+        "format": "svg"
+      }
+    },
+    "assets/clients/neumad.svg": {
+      "figma": {
+        "node": "322:47268",
+        "format": "svg"
+      }
+    },
+    "assets/clients/noblr.svg": {
+      "figma": {
+        "node": "322:47206",
+        "format": "svg"
+      }
+    },
+    "assets/clients/nike.svg": {
+      "figma": {
+        "node": "322:47214",
+        "format": "svg"
+      }
+    },
+    "assets/clients/ourrs.svg": {
+      "figma": {
+        "node": "322:47208",
+        "format": "svg"
+      }
+    },
+    "assets/clients/leftfieldlabs.svg": {
+      "figma": {
+        "node": "322:47252",
+        "format": "svg"
+      }
+    },
+    "assets/clients/reiwatanabe.svg": {
+      "figma": {
+        "node": "322:47198",
+        "format": "svg"
+      }
+    },
+    "assets/clients/salesforce.svg": {
+      "figma": {
+        "node": "322:47274",
+        "format": "svg"
+      }
+    },
+    "assets/clients/samsung.svg": {
+      "figma": {
+        "node": "322:47200",
+        "format": "svg"
+      }
+    },
+    "assets/clients/sandiegozoo.svg": {
+      "figma": {
+        "node": "322:47258",
+        "format": "svg"
+      }
+    },
+    "assets/clients/servicenow.svg": {
+      "figma": {
+        "node": "322:47256",
+        "format": "svg"
+      }
+    },
+    "assets/clients/siberiaio.svg": {
+      "figma": {
+        "node": "322:47254",
+        "format": "svg"
+      }
+    },
+    "assets/clients/spc.svg": {
+      "figma": {
+        "node": "322:47244",
+        "format": "svg"
+      }
+    },
+    "assets/clients/tacobell.svg": {
+      "figma": {
+        "node": "322:47194",
+        "format": "svg"
+      }
+    },
+    "assets/clients/uci.svg": {
+      "figma": {
+        "node": "322:47260",
+        "format": "svg"
+      }
+    },
+    "assets/clients/wemaste.svg": {
+      "figma": {
+        "node": "322:47264",
+        "format": "svg"
+      }
+    },
+    "assets/clients/32degree.svg": {
+      "figma": {
+        "node": "322:47246",
+        "format": "svg"
+      }
+    },
+    "assets/clients/ufc.svg": {
+      "figma": {
+        "node": "322:47262",
+        "format": "svg"
+      }
+    },
+    "assets/clients/matterport.svg": {
+      "figma": {
+        "node": "322:47204",
+        "format": "svg"
+      }
+    },
+    "assets/clients/qualcomm.svg": {
+      "figma": {
+        "node": "322:47276",
+        "format": "svg"
+      }
+    },
+    "assets/clients/artifactla.svg": {
+      "figma": {
+        "node": "322:47186",
+        "format": "svg"
+      }
+    },
+    "assets/clients/clutch.svg": {
+      "figma": {
+        "node": "322:47280",
+        "format": "svg"
+      }
+    },
+    "assets/clients/spaces.svg": {
+      "figma": {
+        "node": "322:47278",
+        "format": "svg"
+      }
+    },
+    "assets/clients/abg.png": {
+      "figma": {
+        "node": "322:47184",
+        "format": "svg"
+      }
+    },
+    "assets/videos-full/fourseasons-checkout.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/03087523-ecc8-486e-a1b8-86843accb7f4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=b47d55e0b06a8f27943c25c225fc91c123837bdb76dec4d698cb59c5021cfc14",
+      "figmaFrame": "322:54867",
+      "note": "version 2.8: NEW — 60-second export of the Figma frame (timeline stretched to 60s for the export, restored to 2s after). Raw file: trimmed to the video's own length + cropped into assets/videos/<id>.mp4. Link valid until 2026-11-30"
+    },
+    "assets/videos-full/fourseasons-experience.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/fbb989b1-e4d5-4a23-b12c-143bdac8fd86?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=2f1fa1a35fb5cc49ae7fe61b4b561be6b43e247555517c4b6f2a6c65a80842f3",
+      "figmaFrame": "322:53780",
+      "note": "version 2.8: NEW — 60-second export of the Figma frame (timeline stretched to 60s for the export, restored to 2s after). Raw file: trimmed to the video's own length + cropped into assets/videos/<id>.mp4. Link valid until 2026-11-30"
+    },
+    "assets/videos-full/avis-display-flow.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/d0ad9e6f-ac96-4328-ba79-d4600d870f37?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=64174e6857ee64811a1705c75f9c303bd85150e75e77fc6c9dca7c04360197c3",
+      "figmaFrame": "322:54891",
+      "note": "version 2.8: NEW — 60-second export of the Figma frame (timeline stretched to 60s for the export, restored to 2s after). Raw file: trimmed to the video's own length + cropped into assets/videos/<id>.mp4. Link valid until 2026-11-30"
+    },
+    "assets/videos-full/avis-web.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/4dbc93e1-0ba4-4dd6-b96d-04f9eb36773d?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=e5ccfa5c1d4caa59b8987b3c7478d9a20720c636ae445c86010b2cd5c93bb37f",
+      "figmaFrame": "322:54857",
+      "note": "version 2.8: NEW — 60-second export of the Figma frame (timeline stretched to 60s for the export, restored to 2s after). Raw file: trimmed to the video's own length + cropped into assets/videos/<id>.mp4. Link valid until 2026-11-30"
+    },
+    "assets/videos-full/tacobell-app.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/7b45b7b7-b76c-4345-9ee3-a09accca5f06?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=54212f0118efa1badde4e821899bafa906cf6db02d1994991385e16e739565a4",
+      "figmaFrame": "322:54888",
+      "note": "version 2.8: NEW — 60-second export of the Figma frame (timeline stretched to 60s for the export, restored to 2s after). Raw file: trimmed to the video's own length + cropped into assets/videos/<id>.mp4. Link valid until 2026-11-30"
+    },
+    "assets/videos-full/tacobell-night.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/cf7b3ee7-9b50-4d46-9fea-1f6413f94909?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=995149e4750c64507444ad3de6598e0af25546dd29ae685722fb2a37f63aeff8",
+      "figmaFrame": "322:54870",
+      "note": "version 2.8: NEW — 60-second export of the Figma frame (timeline stretched to 60s for the export, restored to 2s after). Raw file: trimmed to the video's own length + cropped into assets/videos/<id>.mp4. Link valid until 2026-11-30"
+    },
+    "assets/videos-full/budget-web.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/ca1a12f7-1b5c-4a21-addd-fb9999e8e330?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=a888f66e91efc70fcfb755cd9bb7957ada6ed0e1349bc9cf2acdb928f63bdf5b",
+      "figmaFrame": "322:54885",
+      "note": "version 2.8: NEW — 60-second export of the Figma frame (timeline stretched to 60s for the export, restored to 2s after). Raw file: trimmed to the video's own length + cropped into assets/videos/<id>.mp4. Link valid until 2026-11-30"
+    },
+    "assets/videos-full/avis-web-02.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/d4ab1003-5ba1-4063-88f6-41330b35cd6b?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=6f56ce2912637990f39128aa4b0fad9205fd76d3998b341669f827eb7689763d",
+      "figmaFrame": "322:54998",
+      "note": "version 2.8: NEW — 60-second export of the Figma frame (timeline stretched to 60s for the export, restored to 2s after). Raw file: trimmed to the video's own length + cropped into assets/videos/<id>.mp4. Link valid until 2026-11-30"
+    },
+    "assets/videos-full/abg-crm.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/85008afb-62d2-489d-8954-52623e3c6e20?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=1378d5549ed19775756a21447ddc9cd8f9b2a457099faebafc28ff2eb0b2a198",
+      "figmaFrame": "322:55004",
+      "note": "version 2.8: NEW — 60-second export of the Figma frame (timeline stretched to 60s for the export, restored to 2s after). Raw file: trimmed to the video's own length + cropped into assets/videos/<id>.mp4. Link valid until 2026-11-30"
+    },
+    "assets/videos-full/uci-app.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/ee472f41-d1f0-4bfe-9116-8ea6f0bbad4e?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=ea490a1a3506e5a483540835eadbb436089cc0fc802952cd8639e86686029150",
+      "figmaFrame": "322:55007",
+      "note": "version 2.8: NEW — 60-second export of the Figma frame (timeline stretched to 60s for the export, restored to 2s after). Raw file: trimmed to the video's own length + cropped into assets/videos/<id>.mp4. Link valid until 2026-11-30"
+    },
+    "assets/videos-full/budget-plp.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/915131c3-d39b-40d8-a905-9a59351bdb7d?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=9d0408f9a51c73aa1beff320c530a9b6977231a37f0724beff0e3ce083fcee98",
+      "figmaFrame": "322:54879",
+      "note": "version 2.8: NEW — 60-second export of the Figma frame (timeline stretched to 60s for the export, restored to 2s after). Raw file: trimmed to the video's own length + cropped into assets/videos/<id>.mp4. Link valid until 2026-11-30"
+    },
+    "assets/videos-full/medialink-event.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/32396ac5-ffcd-47d3-b11d-2701dd8c8eee?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=bd83d3ad49e79236a21ac1bd5712f77c8107c6bcd8fdd39324d3805e399b363e",
+      "figmaFrame": "322:55001",
+      "note": "version 2.8: NEW — 60-second export of the Figma frame (timeline stretched to 60s for the export, restored to 2s after). Raw file: trimmed to the video's own length + cropped into assets/videos/<id>.mp4. Link valid until 2026-11-30"
+    },
+    "assets/videos-full/canoo-vehicle.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/e6e46294-4353-4aed-85c2-e9f2e4c8042c?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=10a6f4eab6480c123f5ccaa3451a4f4c9cbac308f0130425e291b1b67354ab72",
+      "figmaFrame": "322:54882",
+      "note": "version 2.8: NEW — 60-second export of the Figma frame (timeline stretched to 60s for the export, restored to 2s after). Raw file: trimmed to the video's own length + cropped into assets/videos/<id>.mp4. Link valid until 2026-11-30"
+    },
+    "assets/videos-full/google-chromeos.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/661ce6f2-22d3-419f-88e4-243b5a0a9993?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=0a972fd16c7521a065b278af7d4d097b9675740e42f64556c93191da415b4b02",
+      "figmaFrame": "322:55040",
+      "note": "version 2.8: NEW — 60-second export of the Figma frame (timeline stretched to 60s for the export, restored to 2s after). Raw file: trimmed to the video's own length + cropped into assets/videos/<id>.mp4. Link valid until 2026-11-30"
+    },
+    "assets/videos-full/lacultura-print.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/bae43741-c329-41a2-9b04-0404adf9a023?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=7bfc07d2a261952294bae812ec58825d501c7a0eca131cf6affaefd8a981c594",
+      "figmaFrame": "322:55010",
+      "note": "version 2.8: NEW — 60-second export of the Figma frame (timeline stretched to 60s for the export, restored to 2s after). Raw file: trimmed to the video's own length + cropped into assets/videos/<id>.mp4. Link valid until 2026-11-30"
+    },
+    "assets/videos-full/ami-web.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/4caf464a-fa52-4491-b42c-fbd0aa45b438?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=59f8cd94b1660e5f150db6c47898f508898457de0fec10ba3a13bfc8df5d81c0",
+      "figmaFrame": "322:55034",
+      "note": "version 2.8: NEW — 60-second export of the Figma frame (timeline stretched to 60s for the export, restored to 2s after). Raw file: trimmed to the video's own length + cropped into assets/videos/<id>.mp4. Link valid until 2026-11-30"
+    },
+    "assets/videos-full/aeir-pitch.mp4": {
+      "url": "https://www.figma.com/blobs/us/download/figma-media-exports-us-production/media_export/3e749917-1b94-48a4-b0e6-7ee27a04028b?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3WM52WPH%2F20261122%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20261122T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=0601fcbb20909d488d1200713c2c5e9ec9968c0dc7b6d15184d75fcadf8245c3",
+      "figmaFrame": "322:55016",
+      "note": "version 2.8: NEW — 60-second export of the Figma frame (timeline stretched to 60s for the export, restored to 2s after). Raw file: trimmed to the video's own length + cropped into assets/videos/<id>.mp4. Link valid until 2026-11-30"
+    }
+  },
+  "legacy": {
+    "assets/modal/nike-v4-01.png": "https://www.figma.com/api/mcp/asset/cf593b7a-5b19-447a-aaed-65b765d931be/87564.png",
+    "assets/modal/nike-v4-02.png": "https://www.figma.com/api/mcp/asset/cf593b7a-5b19-447a-aaed-65b765d931be/a72a3.png",
+    "assets/modal/nike-v4-03.png": "https://www.figma.com/api/mcp/asset/cf593b7a-5b19-447a-aaed-65b765d931be/4e2f6.png",
+    "assets/modal/nike-v4-06.png": "https://www.figma.com/api/mcp/asset/cf593b7a-5b19-447a-aaed-65b765d931be/460cb.png",
+    "assets/modal/nike-v4-06-overlay.png": "https://www.figma.com/api/mcp/asset/cf593b7a-5b19-447a-aaed-65b765d931be/603dc.png",
+    "assets/modal/nike-v4-08.png": "https://www.figma.com/api/mcp/asset/cf593b7a-5b19-447a-aaed-65b765d931be/6a966.png",
+    "assets/modal/nike-v4-07.png": "https://www.figma.com/api/mcp/asset/cf593b7a-5b19-447a-aaed-65b765d931be/79c6a.png",
+    "assets/modal/nike-v4-explore-logo.svg": "https://www.figma.com/api/mcp/asset/cf593b7a-5b19-447a-aaed-65b765d931be/774f6.svg",
+    "assets/icons/figma-file.svg": "https://www.figma.com/api/mcp/asset/cf593b7a-5b19-447a-aaed-65b765d931be/99a28.svg",
+    "assets/icons/arrow-up-right.svg": "https://www.figma.com/api/mcp/asset/cf593b7a-5b19-447a-aaed-65b765d931be/91213.svg",
+    "assets/books/book-sheet-01.png": "https://www.figma.com/api/mcp/asset/dabaf8f8-33ad-48fa-9b48-2a9a9747c860/3f06e.png",
+    "assets/books/book-sheet-02.png": "https://www.figma.com/api/mcp/asset/dabaf8f8-33ad-48fa-9b48-2a9a9747c860/482bc.png",
+    "assets/books/book-sheet-03.png": "https://www.figma.com/api/mcp/asset/dabaf8f8-33ad-48fa-9b48-2a9a9747c860/e58bb.png",
+    "assets/books/book-sheet-04.png": "https://www.figma.com/api/mcp/asset/dabaf8f8-33ad-48fa-9b48-2a9a9747c860/253aa.png",
+    "assets/icons/union-arrow.svg": "https://www.figma.com/api/mcp/asset/c1d33599-ed1d-44e8-a2d2-482cf8cab6aa/e80f1.svg",
+    "assets/icons/close-dark.svg": "https://www.figma.com/api/mcp/asset/c1d33599-ed1d-44e8-a2d2-482cf8cab6aa/51c94.svg",
+    "assets/tools/photoshop.svg": {
+      "url": "https://www.figma.com/api/mcp/asset/800d90c7-4025-483f-8063-81e705a0fa86.svg",
+      "crop": [
+        1,
+        1,
+        20,
+        20
+      ],
+      "note": "tool chip export cropped to its 20px icon"
+    },
+    "assets/tools/blender.svg": {
+      "url": "https://www.figma.com/api/mcp/asset/9d81cdd5-8a6b-436f-8fe5-77dab8a112ec.svg",
+      "crop": [
+        1,
+        1,
+        20,
+        20
+      ],
+      "note": "tool chip export cropped to its 20px icon"
+    },
+    "assets/tools/cinema4d.svg": {
+      "url": "https://www.figma.com/api/mcp/asset/8b121f17-929b-4dec-be5b-3f1022409fbb.svg",
+      "crop": [
+        1,
+        1,
+        20,
+        20
+      ],
+      "note": "tool chip export cropped to its 20px icon"
+    },
+    "assets/tools/figma.svg": {
+      "url": "https://www.figma.com/api/mcp/asset/3a5d603f-106f-4bd5-861b-72a9dc06f79c.svg",
+      "crop": [
+        1,
+        1,
+        20,
+        20
+      ],
+      "note": "tool chip export cropped to its 20px icon"
+    },
+    "assets/tools/augmented-reality.svg": {
+      "url": "https://www.figma.com/api/mcp/asset/b450afb9-f811-4314-a7f5-b58cb760d03f.svg",
+      "crop": [
+        1,
+        1,
+        20,
+        20
+      ],
+      "note": "tool chip export cropped to its 20px icon"
+    },
+    "assets/tools/figma-weave.svg": {
+      "url": "https://www.figma.com/api/mcp/asset/b72e7408-1fc1-41d3-b344-83c5149a1a3d.svg",
+      "crop": [
+        1,
+        1,
+        20,
+        20
+      ],
+      "note": "tool chip export cropped to its 20px icon"
+    },
+    "assets/books/books-arrow.svg": "https://www.figma.com/api/mcp/asset/0466000e-ac68-456b-bd24-a14fd687e923/3e448.svg"
+  }
+}

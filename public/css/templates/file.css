@@ -1,0 +1,76 @@
+/* ///////////////////////// START public/css/templates/file.css (MODIFIED) ///////////////////////// */
+/* MODIFIED (v9): tokens only */
+/* NEW FILE (v4): public/css/templates/file.css — "Explore File" page (js/templates/rwsFile.js)
+   Full-screen layer over the board: back button + file pill, Figma embed below.
+   Selection and dragging are switched off on the whole page. */
+
+.rws-file {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-file);
+  display: flex;
+  flex-direction: column;
+  background: var(--color-explore);
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transform: translateY(var(--file-enter-offset));
+  transition: opacity var(--motion-open) var(--motion-easing),
+              transform var(--motion-open) var(--motion-easing);
+}
+
+.rws-file.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+.rws-file__header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacer02);
+  padding: var(--spacer03) var(--spacer05);
+}
+
+.rws-file__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacer01);
+  height: var(--size-tab);
+  padding: 0 var(--spacer04) 0 var(--spacer03);
+  border: var(--stroke-hair) solid var(--color-black);
+  border-radius: var(--radius-button);
+  font-family: var(--label-font-family);
+  font-size: var(--rws-label-size);
+}
+
+.rws-file__viewer {
+  position: relative;
+  flex: 1 1 auto;
+  margin: 0 var(--spacer05) var(--spacer05);
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--color-explore-dark);
+}
+
+.rws-file__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.rws-file__empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-white);
+  font-family: var(--paragraph-font-family);
+  font-size: var(--rws-text-size);
+}
+/* ///////////////////////// START full tab (NEW version 2.15) ///////////////////////// */
+/* New-tab Figma viewer: no header, the embed fills the whole tab edge to edge */
+.rws-file.rws-file--full .rws-file__header { display: none; }
+.rws-file.rws-file--full .rws-file__viewer { margin: 0; border-radius: 0; }
+/* ///////////////////////// END full tab (NEW version 2.15) ///////////////////////// */
+/* ///////////////////////// END public/css/templates/file.css (MODIFIED) ///////////////////////// */

@@ -1,0 +1,106 @@
+<!-- ///////////////////////// START public/index.html (MODIFIED) ///////////////////////// -->
+<!-- MODIFIED (v7): NEW script js/templates/rwsSearch.js (tag search page) -->
+<!-- MODIFIED (v6): project window gets id="rws-modal-window" (scale-up transition target);
+     close button is now a drawn white X on a dark circle (no close.svg needed);
+     viewport-fit=cover for phones -->
+<!-- MODIFIED (v4): nav back at the bottom; modal details row replaced by the drawer mount (#rws-drawer);
+     NEW #rws-file layer (Explore File page); NEW drawer.css / file.css; NEW scripts rwsDrawer.js, rwsBooks.js, rwsFile.js -->
+<!-- MODIFIED (v3): loads templates/rwsShell.js + templates/rwsClients.js; nav (id kept: rws-nav-bottom) now sits at the top -->
+<!-- MODIFIED: stylesheets split into css/global.css + components / modules / templates;
+     scripts load global.js, rwsMotion.js, then components -> modules -> templates -> app -->
+<!-- Purpose: Page shell. Everything lives inside .rws-stage, which is laid out at the Figma
+     design size (1920px wide) and scaled to the browser width by rwsApp.js. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />  <!-- MODIFIED (v6) -->
+  <title>Rei Watanabe — Work</title>
+  <!-- ///////////////////////// START stylesheets (MODIFIED) ///////////////////////// -->
+  <!-- css/style.css was split into these files (style.css removed) -->
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/components/card.css" />
+  <link rel="stylesheet" href="css/components/chip.css" />
+  <link rel="stylesheet" href="css/components/tab.css" />
+  <link rel="stylesheet" href="css/modules/canvas.css" />
+  <link rel="stylesheet" href="css/modules/nav.css" />
+  <link rel="stylesheet" href="css/modules/modal.css" />
+  <link rel="stylesheet" href="css/modules/drawer.css" />      <!-- NEW (v4) -->
+  <link rel="stylesheet" href="css/templates/landing.css" />
+  <link rel="stylesheet" href="css/templates/file.css" />      <!-- NEW (v4) -->
+  <!-- ///////////////////////// END stylesheets (MODIFIED) ///////////////////////// -->
+</head>
+<body>
+
+  <!-- Stage: fixed 1920px-wide design surface, scaled to fit the window -->
+  <div class="rws-stage" id="rws-stage">
+
+    <!-- Viewport: clips the pannable board (drag / wheel / trackpad to move) -->
+    <main class="rws-viewport" id="rws-viewport" aria-label="Projects">
+      <!-- Board: the 6329px-wide canvas holding every card (size set by rwsCanvas.js) -->
+      <div class="rws-board" id="rws-board"></div>
+    </main>
+
+    <!-- Bottom nav (v4; id kept from v2): page tabs left | page chips right -->
+    <nav class="rws-nav-bottom" id="rws-nav-bottom" aria-label="Filters"></nav>
+
+    <!-- Project modal (filled by rwsModal.js) -->
+    <div class="rws-modal" id="rws-modal" aria-hidden="true">
+      <!-- MODIFIED (v6): id added for the scale-up-to-fill transition -->
+      <div class="rws-modal__window" id="rws-modal-window" role="dialog" aria-modal="true" aria-label="Project">
+        <div class="rws-modal__scroll" id="rws-modal-scroll"></div>
+        <button class="rws-modal__close" id="rws-modal-close" type="button" aria-label="Close project">
+          <!-- MODIFIED (v6): Figma 783:183012 — dark circle, white X (was assets/icons/close.svg) -->
+          <span class="rws-modal__close-button">
+            <svg viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M8 8L22 22M22 8L8 22" stroke="currentColor" stroke-width="1.5"/></svg>
+          </span>
+        </button>
+        <!-- MODIFIED (v4): details drawer (rwsDrawer.js) replaces the brand / subtitle / tags row -->
+        <div class="rws-modal__drawer" id="rws-drawer"></div>
+      </div>
+    </div>
+
+    <!-- NEW (v4): Explore File page (rwsFile.js) -->
+    <div class="rws-file" id="rws-file" aria-hidden="true"></div>
+
+    <!-- Top-left status pill ("Available for work"; id kept from v1) -->
+    <div class="rws-booked" id="rws-booked"></div>
+  </div>
+
+  <!-- ///////////////////////// START scripts (MODIFIED) ///////////////////////// -->
+  <!-- Order matters: logger -> global values -> motion -> components -> modules -> templates -> app -->
+  <script src="js/rwsLog.js"></script>
+  <script src="js/global.js"></script>
+  <script src="js/rwsMotion.js"></script>
+
+  <!-- components: single UI pieces -->
+  <script src="js/components/rwsChip.js"></script>
+  <script src="js/components/rwsTab.js"></script>
+  <script src="js/components/rwsCard.js"></script>
+  <script src="js/components/rwsCursorTip.js"></script>   <!-- NEW FILE (version 2.27): label that follows the cursor on hover -->
+
+  <!-- modules: built from components -->
+  <script src="js/modules/rwsCanvas.js"></script>
+  <script src="js/modules/rwsNav.js"></script>
+  <script src="js/modules/rwsDrawer.js"></script>   <!-- NEW (v4): project details drawer -->
+  <script src="js/modules/rwsModal.js"></script>
+
+  <!-- templates: full screens built from modules -->
+  <script src="js/templates/rwsShell.js"></script>    <!-- NEW (v3): shared frame + filter state -->
+  <script src="js/templates/rwsLanding.js"></script>  <!-- Works page -->
+  <script src="js/templates/rwsClients.js"></script>  <!-- Clients page (v4: logo sections) -->
+  <script src="js/templates/rwsBooks.js"></script>    <!-- NEW (v4): Books page -->
+  <script src="js/templates/rwsFile.js"></script>     <!-- NEW (v4): Explore File page -->
+  <script src="js/templates/rwsSearch.js"></script>   <!-- NEW (v7): tag search results -->
+  <script src="js/templates/rwsInfo.js"></script>     <!-- NEW FILE (version 2): Info page -->
+  <script src="js/templates/rwsBrands.js"></script>   <!-- NEW FILE (version 2.10): Brands page -->
+
+  <script src="js/rwsApp.js"></script>
+  <script>
+    // Boot the app (data urls, sizes and timing all come from js/global.js)
+    RwsApp.init();
+  </script>
+  <!-- ///////////////////////// END scripts (MODIFIED) ///////////////////////// -->
+</body>
+</html>
+<!-- ///////////////////////// END public/index.html (MODIFIED) ///////////////////////// -->

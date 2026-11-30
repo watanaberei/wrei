@@ -1,0 +1,43 @@
+/* ///////////////////////// START public/css/templates/landing.css (MODIFIED) ///////////////////////// */
+/* MODIFIED (version 2.26): "Available for work" pill top-left (was top-right) */
+/* MODIFIED (v9): tokens only (stage width --stage-width, status inset --spacer01, layers --z-*) */
+/* MODIFIED (v7, Figma 647:25589): status pill sits top-RIGHT and pans with the board */
+/* MODIFIED (v6): reduced-motion list includes the book sheets */
+/* NEW FILE: public/css/templates/landing.css — screen-level layout */
+
+.rws-stage {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: var(--stage-width);   /* width + height set by rwsApp.js (1:1 with the window since v8) */
+  transform-origin: 0 0;
+  overflow: hidden;
+}
+
+.rws-booked {
+  position: absolute;
+  left: 0;                     /* MODIFIED (version 2.26): top-LEFT on every screen (was right: 0) */
+  right: auto;
+  top: 0;
+  z-index: var(--z-status);    /* pans under the nav */
+  will-change: transform;
+  display: flex;
+  align-items: center;
+  padding: var(--spacer01);
+  background: transparent;
+}
+
+/* The status pill hides while a project page is open */
+body.rws-modal-open .rws-booked { opacity: 0; pointer-events: none; }
+
+/* Reduced motion: drop CSS transitions (rwsMotion.js also sets duration to 0) */
+@media (prefers-reduced-motion: reduce) {
+  .rws-modal__window,
+  .rws-card,
+  .rws-card__tags,
+  .rws-card__badge-arrow,
+  .rws-chip,
+  .rws-card__sheet,
+  .rws-nav-bottom__tags { transition: none; }
+}
+/* ///////////////////////// END public/css/templates/landing.css (MODIFIED) ///////////////////////// */

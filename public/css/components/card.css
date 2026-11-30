@@ -1,0 +1,781 @@
+/* ///////////////////////// START public/css/components/card.css (MODIFIED) ///////////////////////// */
+/* MODIFIED (version 2.27): hover = dark pill + tags, subtitle follows the cursor; stack pills dark on hover */
+/* MODIFIED (version 2.25): image-only Work cards (tags on hover) + NEW book shelf (Books page) */
+/* MODIFIED (version 2.12, Figma 352:72127 update): tags hidden by default, fade in on hover */
+/* MODIFIED (version 2.10): card states 352:72127 (light pill -> dark on hover, tags bottom-left),
+   20px corners, stack thumbnails come to the top on hover */
+/* MODIFIED (version 2.6): smaller card pills (40px), videos cover their frame */
+/* MODIFIED (version 2.2): stack title centred, no hover fan, no rotation */
+/* MODIFIED (version 2, Figma v05): always-on title + tags on work cards, NEW stack cards
+   (Clients / Info), works stacked under book covers. Tokens: css/global.css */
+/* MODIFIED (v9): tokens only — every size, colour, radius, shadow and timing comes from
+   css/global.css (client pill = --padding-pill + Label text, title row = --padding-card-details,
+   book sheets = --size-book-sheet-* + --shadow-sheet). */
+/* MODIFIED (v8, Figma 647:16729 "hovered state"): hover keeps the row transparent, turns the
+   client pill dark (white logo + name), shows the arrow after the subtitle (no divider)
+   and white tag pills on the right. */
+/* MODIFIED (v7): book cards no longer clip the fanned deck and rise above other cards on hover;
+   mobile cards are half-size tiles on the 2D board */
+/* MODIFIED (v6): real logos, NEW book deck (stacked sheets that fan out on hover). */
+/* MODIFIED (v5, Figma Component 10): default title = client pill + plain subtitle. */
+/* MODIFIED (v4, Figma 503:29274): NEW client logo cards (centred logo). */
+/* MODIFIED (v3, Figma "Landing" 307:23058): details overlay the image, hover video layer.
+   Styles for js/components/rwsCard.js */
+
+.rws-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: opacity var(--motion-fade) var(--motion-easing);
+}
+
+.rws-card.is-muted { opacity: var(--opacity-muted); }
+
+/* Media block: everything (image, video, pill, details) lives inside it */
+.rws-card__media {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--color-empty);
+}
+
+.rws-card--hero .rws-card__media { background: var(--color-hero); }
+
+.rws-card__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Custom Figma crop: size + offset come from projects.json "crop" */
+.rws-card__img--crop {
+  inset: auto;
+  object-fit: fill;
+  max-width: none;
+}
+
+.rws-card__img.is-missing { display: none; }
+
+/* ///////////////////////// START hover video (NEW) ///////////////////////// */
+/* Hidden over the image until it plays; shown at once when the video's first frame
+   is the thumbnail (no image for that project) */
+.rws-card__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--motion-duration) var(--motion-easing);
+}
+
+.rws-card.is-playing .rws-card__video,
+.rws-card--video-thumb .rws-card__video { opacity: 1; }
+/* ///////////////////////// END hover video (NEW) ///////////////////////// */
+
+/* "Case Study" / "Gallery" pill, pinned top-right */
+.rws-card__badge-wrap {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: var(--spacer03);
+  z-index: 3;
+}
+
+.rws-card__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--spacer04);
+  border-radius: var(--radius-card);
+  background: var(--color-bcg-e01);
+  color: var(--color-dark-e01);
+  font-family: var(--label-font-family);
+  font-size: var(--rws-label-size);
+  line-height: var(--rws-label-line);
+  white-space: nowrap;
+}
+
+.rws-card__badge-arrow {
+  display: inline-block;
+  width: 0;
+  height: var(--size-icon-xs);
+  margin-left: 0;
+  overflow: hidden;
+  transition: width var(--motion-duration) var(--motion-easing),
+              margin-left var(--motion-duration) var(--motion-easing);
+}
+
+.rws-card:hover .rws-card__badge-arrow,
+.rws-card:focus-visible .rws-card__badge-arrow {
+  width: var(--size-icon-xs);
+  margin-left: var(--spacer01);
+}
+
+/* ///////////////////////// START overlay details (MODIFIED) ///////////////////////// */
+.rws-card__details {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacer02);
+  padding: var(--padding-card-details);
+}
+
+.rws-card--details-top .rws-card__details { top: 0; padding: var(--padding-card-details); }        /* 5px inset */
+.rws-card--details-bottom .rws-card__details { bottom: 0; padding: var(--padding-card-details); }
+
+.rws-card__details--between { justify-content: space-between; }
+
+/* ///////////////////////// START title pill (MODIFIED v5) ///////////////////////// */
+/* Default (Figma 320:61105): no background on the row, client pill + subtitle text. */
+.rws-card__title {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--color-ink-e06);
+  font-family: var(--label-font-family);
+  font-size: var(--rws-label-size);    /* Label 14px, same on every screen */
+  font-weight: var(--label-font-weight);
+  line-height: var(--rws-label-line);
+  white-space: nowrap;
+  transition: background-color var(--motion-duration) var(--motion-easing);
+}
+
+/* Client pill: 20px logo + name, fully rounded */
+.rws-card__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacer01);
+  padding: var(--padding-pill);
+  border-radius: var(--radius-round);
+  background: var(--color-bse-e04);
+  color: var(--color-ink-e06);
+  font-weight: var(--regular);
+  transition: background-color var(--motion-duration) var(--motion-easing),
+              color var(--motion-duration) var(--motion-easing);
+}
+
+.rws-card__brand-icon {
+  display: block;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  object-fit: contain;
+  transition: filter var(--motion-duration) var(--motion-easing);
+}
+
+/* Subtitle: plain text; the arrow slides in after it on hover */
+.rws-card__subtitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: var(--padding-pill-tag);
+  border-left: var(--stroke-hair) solid transparent;
+  color: var(--color-ink-e06);
+  transition: border-color var(--motion-duration) var(--motion-easing),
+              gap var(--motion-duration) var(--motion-easing);
+}
+
+.rws-card__arrow {
+  display: inline-flex;
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: width var(--motion-duration) var(--motion-easing),
+              opacity var(--motion-duration) var(--motion-easing);
+}
+
+.rws-card__arrow svg { display: block; flex-shrink: 0; }
+
+/* MODIFIED (v8): the row itself stays transparent on hover */
+.rws-card.is-hovered .rws-card__title,
+.rws-card:hover .rws-card__title { background: transparent; }
+
+/* MODIFIED (v8): client pill turns dark on hover, logo + name turn white */
+.rws-card.is-hovered .rws-card__brand,
+.rws-card:hover .rws-card__brand { background: var(--color-ink-e06); color: var(--color-bse-e06); }
+.rws-card.is-hovered .rws-card__brand-icon,
+.rws-card:hover .rws-card__brand-icon { filter: var(--filter-white); }
+
+.rws-card.is-hovered .rws-card__subtitle,
+.rws-card:hover .rws-card__subtitle {
+  gap: var(--spacer02);
+  border-left-color: transparent;
+}
+
+.rws-card.is-hovered .rws-card__arrow,
+.rws-card:hover .rws-card__arrow { width: var(--size-icon-xs); opacity: 1; }
+/* ///////////////////////// END title pill (MODIFIED v5) ///////////////////////// */
+
+/* Modal reuses the brand / subtitle classes inside its own details row */
+.rws-card__brand--outlined {
+  padding: var(--spacer04);
+  border: var(--stroke-hair) solid var(--color-bse-e00);
+  border-radius: var(--radius-xs);
+  background: var(--color-bse-e00);
+}
+/* ///////////////////////// END overlay details (MODIFIED) ///////////////////////// */
+
+/* ///////////////////////// START hover tags (MODIFIED v5) ///////////////////////// */
+/* First 3 tags, right side, 3px apart. Hidden by default; .is-hovered (set by rwsCard.js)
+   shows them while rwsMotion.js staggers each chip in / out. */
+.rws-card__tags {
+  display: flex;
+  align-items: center;
+  gap: var(--spacer-xs);
+  flex-shrink: 0;
+  margin-left: auto;
+  visibility: hidden;
+}
+
+.rws-card.is-hovered .rws-card__tags,
+.rws-card__tags--visible { visibility: visible; }
+
+.rws-card__tags .rws-chip { background: var(--color-bcg-e01); }   /* white pills (Figma hover) */
+/* ///////////////////////// END hover tags (MODIFIED v5) ///////////////////////// */
+/* ///////////////////////// START client logo card (NEW v4) ///////////////////////// */
+.rws-card--kind-client { cursor: grab; }
+.rws-card--kind-client .rws-card__media { background: var(--color-logo-card); }
+
+.rws-card__logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--size-logo);
+  height: var(--size-logo);
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
+}
+/* ///////////////////////// END client logo card (NEW v4) ///////////////////////// */
+/* ///////////////////////// START book deck (NEW v6) ///////////////////////// */
+/* Figma 653:19295 / 653:19297: book card, three sheets centred; hover moves the back /
+   front sheets apart. Sheet offsets come from projects.json books[].sheets via CSS
+   variables set in rwsCard.js. */
+.rws-card--kind-book .rws-card__media {
+  border-radius: var(--radius-book);
+  background: var(--color-book-card);
+  overflow: visible;           /* NEW (v7): hover fans the sheets past the card edge */
+}
+
+/* NEW (v7): the hovered book sits above every other card */
+.rws-card--kind-book { z-index: var(--z-card); }
+.rws-card--kind-book:hover,
+.rws-card--kind-book.is-hovered { z-index: var(--z-card-raised); }
+
+.rws-card__deck {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--size-book-sheet-w);
+  height: var(--size-book-sheet-h);
+  transform: translate(-50%, -50%) scale(var(--rws-card-fit, 1));
+  pointer-events: none;
+}
+
+.rws-card__sheet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+  background: var(--color-book-sheet);
+  transform: translate(var(--rws-sheet-x), var(--rws-sheet-y)) rotate(var(--rws-sheet-r));
+  transition: transform var(--motion-open) var(--motion-open-easing);
+}
+
+.rws-card__sheet--shadow { box-shadow: var(--shadow-sheet); }
+
+.rws-card__sheet img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rws-card__sheet-tint { position: absolute; inset: 0; }
+
+.rws-card--kind-book:hover .rws-card__sheet,
+.rws-card--kind-book.is-hovered .rws-card__sheet {
+  transform: translate(var(--rws-sheet-hx), var(--rws-sheet-hy)) rotate(var(--rws-sheet-hr));
+}
+
+/* Book hover title: dark client pill (Figma Variant2) */
+.rws-card--kind-book:hover .rws-card__brand,
+.rws-card--kind-book.is-hovered .rws-card__brand { background: var(--color-ink-e06); color: var(--color-bse-e06); }
+.rws-card--kind-book:hover .rws-card__brand-icon,
+.rws-card--kind-book.is-hovered .rws-card__brand-icon { filter: var(--filter-white); }
+.rws-card--kind-book:hover .rws-card__title,
+.rws-card--kind-book.is-hovered .rws-card__title { background: transparent; }
+/* ///////////////////////// END book deck (NEW v6) ///////////////////////// */
+/* ///////////////////////// START mobile (NEW v6) ///////////////////////// */
+/* Half-size tiles on the mobile board; logos scale with the card */
+.rws-is-mobile .rws-card__logo {
+  width: calc(var(--size-logo) * var(--rws-card-fit, 1) * var(--scale-logo-mobile));
+  height: calc(var(--size-logo) * var(--rws-card-fit, 1) * var(--scale-logo-mobile));
+}
+.rws-is-mobile .rws-card--kind-book .rws-card__media { border-radius: var(--radius-card); }
+.rws-is-mobile .rws-card__tags { display: none; }   /* no hover on touch screens */
+/* ///////////////////////// END mobile (NEW v6) ///////////////////////// */
+/* ///////////////////////// START fixed pill size (NEW v8) ///////////////////////// */
+/* The board is scaled to the window; these sizes divide the same tokens by that scale so
+   the title pill, arrow and hover tags look identical on every screen */
+.rws-board .rws-card__details {
+  padding: calc(var(--spacer01) / var(--rws-board-scale));
+  gap: calc(var(--spacer02) / var(--rws-board-scale));
+}
+.rws-board .rws-card__brand {
+  gap: calc(var(--spacer01) / var(--rws-board-scale));
+  padding: calc(var(--spacer03) / var(--rws-board-scale)) calc(var(--spacer04) / var(--rws-board-scale));
+}
+.rws-board .rws-card__brand-icon {
+  width: calc(var(--size-icon) / var(--rws-board-scale));
+  height: calc(var(--size-icon) / var(--rws-board-scale));
+}
+.rws-board .rws-card__subtitle {
+  padding: calc(var(--spacer02) / var(--rws-board-scale)) calc(var(--spacer04) / var(--rws-board-scale));
+}
+.rws-board .rws-card:hover .rws-card__subtitle,
+.rws-board .rws-card.is-hovered .rws-card__subtitle { gap: calc(var(--spacer02) / var(--rws-board-scale)); }
+.rws-board .rws-card__arrow svg {
+  width: calc(var(--size-icon-xs) / var(--rws-board-scale));
+  height: calc(var(--size-icon-xs) / var(--rws-board-scale));
+}
+.rws-board .rws-card:hover .rws-card__arrow,
+.rws-board .rws-card.is-hovered .rws-card__arrow { width: calc(var(--size-icon-xs) / var(--rws-board-scale)); }
+.rws-board .rws-card__tags { gap: calc(var(--spacer-xs) / var(--rws-board-scale)); }
+.rws-board .rws-chip {
+  padding: calc(var(--padding-chip-y) / var(--rws-board-scale)) calc(var(--padding-chip-x) / var(--rws-board-scale));
+}
+/* ///////////////////////// END fixed pill size (NEW v8) ///////////////////////// */
+/* ///////////////////////// START always-on title (NEW version 2) ///////////////////////// */
+/* Figma v05 Work grid: dark client pill, subtitle + arrow and tags show without hovering.
+   Hover only lightens the tags / pill (Figma hover state). */
+.rws-card--title-always .rws-card__brand { background: var(--color-ink-e06); color: var(--color-bse-e06); }
+.rws-card--title-always .rws-card__brand-icon { filter: var(--filter-white); }
+.rws-card--title-always .rws-card__subtitle { gap: var(--spacer02); border-left-color: transparent; }
+.rws-card--title-always .rws-card__arrow { width: var(--size-icon-xs); opacity: 1; }
+.rws-board .rws-card--title-always .rws-card__subtitle { gap: calc(var(--spacer02) / var(--rws-board-scale)); }
+.rws-board .rws-card--title-always .rws-card__arrow { width: calc(var(--size-icon-xs) / var(--rws-board-scale)); }
+.rws-card--title-always .rws-card__tags { visibility: visible; }
+.rws-card__brand--link { cursor: pointer; transition: background-color var(--motion-duration) var(--motion-easing); }
+.rws-card--title-always .rws-card__brand--link:hover { opacity: var(--opacity-pill-hover, 0.85); }
+.rws-card__tags .rws-chip { transition: background-color var(--motion-duration) var(--motion-easing); }
+.rws-card__tags .rws-chip:hover { background: var(--color-hover); }
+/* phones: tags stay hidden (v7 rule), the pill + subtitle stay on */
+/* ///////////////////////// END always-on title (NEW version 2) ///////////////////////// */
+
+/* ///////////////////////// START stack card (NEW version 2) ///////////////////////// */
+/* Figma Clients 295:45005: 625px box, thumbnails at 50% layered, no titles;
+   title pill 65px under the box. rwsCard.js places each thumb (left / top / size / rotate). */
+.rws-card--kind-stack { cursor: pointer; }
+.rws-card--kind-stack .rws-card__media {
+  overflow: visible;
+  background: transparent;
+  border-radius: 0;
+}
+.rws-stack {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--size-stack);
+  height: var(--size-stack);
+  transform: scale(var(--rws-card-fit, 1));
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.rws-stack__thumb {
+  position: absolute;
+  overflow: hidden;
+  border-radius: calc(var(--radius-card) / 2);
+  background: var(--color-bse-e04);
+  rotate: var(--rws-stack-r, 0deg);
+  box-shadow: var(--shadow-sheet);
+  transition: rotate var(--motion-duration) var(--motion-easing), translate var(--motion-duration) var(--motion-easing);
+}
+.rws-stack__thumb img,
+.rws-stack__thumb video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* REMOVED (version 2.2): hover fan on stacks (no hover motion on Clients) */
+.rws-card--kind-stack { cursor: pointer; }
+
+/* Title pill under the box */
+.rws-card.rws-card--kind-stack .rws-card__details--stack {   /* beats .rws-card--details-top */
+  position: absolute;
+  left: 0;
+  right: 0;                    /* MODIFIED (version 2.2): pill centred under the stack (Figma) */
+  justify-content: center;
+  top: calc((var(--size-stack) + var(--size-stack-title-gap)) * var(--rws-card-fit, 1));
+  padding: 0;
+}
+.rws-card--kind-stack .rws-card__brand { background: var(--color-ink-e06); color: var(--color-bse-e06); }
+.rws-card--kind-stack .rws-card__brand-icon { filter: var(--filter-white); }
+.rws-card--kind-stack .rws-card__subtitle { gap: var(--spacer02); border-left-color: transparent; }
+
+/* Info year cards: light panel with the brand pill inside (Figma 295:59832) */
+.rws-card--stack-panel .rws-card__media {
+  background: var(--color-stack-panel);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+.rws-card--stack-panel .rws-stack { transform: scale(calc(var(--rws-card-fit, 1) * 0.8)); left: 10%; top: 12%; }
+.rws-card.rws-card--stack-panel .rws-card__details--stack {
+  top: 0;
+  padding: var(--padding-card-details);
+}
+
+/* Books: works stacked under the cover, peeking out around the deck */
+.rws-stack--book {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(var(--rws-card-fit, 1));
+  transform-origin: 50% 50%;
+  z-index: 0;
+}
+.rws-card--kind-book .rws-card__deck { z-index: 1; }
+/* ///////////////////////// END stack card (NEW version 2) ///////////////////////// */
+
+/* NEW (version 2.1): a stack whose thumbnails are flying in sits above its neighbours */
+.rws-card.is-morphing { z-index: var(--z-card-raised); }
+
+/* ///////////////////////// START open fade (NEW version 2) ///////////////////////// */
+/* uff.cfda.com-like open: every other card fades while the pressed one grows */
+.rws-board .rws-card { transition: opacity var(--motion-open) var(--motion-open-easing); }
+body.rws-board-dim .rws-board .rws-card:not(.is-origin),
+body.rws-board-dim .rws-board .rws-board__heading { opacity: 0; }
+.rws-board .rws-board__heading { transition: opacity var(--motion-open) var(--motion-open-easing); }
+/* the pressed card (.is-origin) stays visible under the growing page */
+/* ///////////////////////// END open fade (NEW version 2) ///////////////////////// */
+/* ///////////////////////// START hover fit (NEW version 2.4) ///////////////////////// */
+/* Figma states 322:47174: on hover the tags (3 max) sit at the right of the title row. A long
+   subtitle (e.g. from Notion) now shortens with "…" instead of pushing the tags off the card. */
+.rws-card__details { min-width: 0; }
+.rws-card__title { flex: 0 1 auto; min-width: 0; }
+.rws-card__subtitle { min-width: 0; }
+.rws-card__subtitle-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rws-card__tags { flex-shrink: 0; }
+.rws-card__arrow { flex-shrink: 0; }
+/* ///////////////////////// END hover fit (NEW version 2.4) ///////////////////////// */
+/* ///////////////////////// START smaller pills (NEW version 2.6) ///////////////////////// */
+/* Figma 295:381899: card title row 30px tall with 5px inset; client pill 40px (5px padding,
+   logo + name), tag pills 40px (12.5 / 15). Sizes divided by the board scale as before. */
+.rws-board .rws-card__details { padding: calc(var(--spacer01) / var(--rws-board-scale)); }
+.rws-board .rws-card__brand {
+  height: calc(var(--size-card-pill) / var(--rws-board-scale));
+  padding: 0 calc(var(--spacer03) / var(--rws-board-scale)) 0 calc(var(--spacer02) / var(--rws-board-scale));
+}
+.rws-board .rws-card__subtitle { padding: 0 calc(var(--spacer02) / var(--rws-board-scale)); }
+.rws-board .rws-card__tags .rws-chip {
+  height: calc(var(--size-card-pill) / var(--rws-board-scale));
+  padding: 0 calc(var(--spacer03) / var(--rws-board-scale));
+  display: inline-flex;
+  align-items: center;
+}
+/* Videos fill the whole card / frame (Figma video fills are "Fill") */
+.rws-card__video,
+.rws-modal__video,
+.rws-drawer__related-media { object-fit: cover; object-position: 50% 50%; }
+/* Tags sit over the right side of the title row (they no longer push the title):
+   one row only — a tag that does not fit wraps to a hidden second row */
+.rws-card__details { position: absolute; }
+.rws-card__title { max-width: 100%; }
+.rws-card__brand { flex-shrink: 0; }
+.rws-board .rws-card__tags {
+  position: absolute;
+  top: calc(var(--spacer01) / var(--rws-board-scale));
+  right: calc(var(--spacer01) / var(--rws-board-scale));
+  max-width: 62%;
+  height: calc(var(--size-card-pill) / var(--rws-board-scale));
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+.rws-card.is-hovered .rws-card__title,
+.rws-card:hover .rws-card__title { max-width: 38%; }
+/* ///////////////////////// END smaller pills (NEW version 2.6) ///////////////////////// */
+/* ///////////////////////// START card states (NEW version 2.10) ///////////////////////// */
+/* Figma 352:72127 (Default / hover) + img-thumbnail 67:247913:
+   - corners 20px (--radius-card), white picture frame
+   - title row top-left: client pill (40px) + subtitle text, ALWAYS visible
+     default = light pill (#f1f2f7 / #091110), hover = dark pill (#091110 / #fbfcfd, white logo)
+   - no arrow after the subtitle
+   - up to 3 tags in a row at the BOTTOM-left, 1px apart, 40px tall, 20px side padding, #f1f2f7 */
+.rws-card--kind-project .rws-card__media { background: var(--color-white); }
+.rws-card--title-always .rws-card__brand { background: var(--color-bse-e04); color: var(--color-ink-e06); }
+.rws-card--title-always .rws-card__brand-icon { filter: none; }
+.rws-card--title-always:hover .rws-card__brand,
+.rws-card--title-always.is-hovered .rws-card__brand,
+.rws-card--title-always:focus-visible .rws-card__brand { background: var(--color-ink-e06); color: var(--color-bse-e06); }
+.rws-card--title-always:hover .rws-card__brand-icon,
+.rws-card--title-always.is-hovered .rws-card__brand-icon,
+.rws-card--title-always:focus-visible .rws-card__brand-icon { filter: var(--filter-white); }
+.rws-card--title-always .rws-card__arrow,
+.rws-board .rws-card--title-always .rws-card__arrow,
+.rws-board .rws-card--title-always:hover .rws-card__arrow { width: 0; opacity: 0; }
+.rws-card.rws-card--title-always:hover .rws-card__title,
+.rws-card.rws-card--title-always.is-hovered .rws-card__title { max-width: 100%; }
+/* tags row: bottom-left */
+.rws-card__tags.rws-card__tags--bottom {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  top: auto;
+  right: auto;
+  z-index: 2;
+  display: flex;
+  gap: var(--spacer-hair);
+  max-width: 100%;
+  margin: 0;
+  padding: var(--spacer01);
+  visibility: visible;
+  flex-wrap: wrap;
+  overflow: hidden;
+}
+.rws-board .rws-card__tags.rws-card__tags--bottom {
+  top: auto;
+  right: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc((var(--size-chip) + var(--spacer01) * 2) / var(--rws-board-scale));   /* one row; extra tags wrap out of sight */
+  padding: calc(var(--spacer01) / var(--rws-board-scale));
+  gap: calc(var(--spacer-hair) / var(--rws-board-scale));
+  justify-content: flex-start;
+}
+.rws-card__tags--bottom .rws-chip,
+.rws-board .rws-card__tags--bottom .rws-chip {
+  background: var(--color-bse-e04);
+  height: calc(var(--size-chip) / var(--rws-board-scale));
+  padding: 0 calc(var(--padding-chip-x) / var(--rws-board-scale));
+}
+.rws-card__tags--bottom .rws-chip:hover { background: var(--color-hover); }
+/* stacks: same 20px corners; each thumbnail catches the pointer (hover -> comes to the top) */
+.rws-stack__thumb {
+  border-radius: var(--radius-card);
+  pointer-events: auto;
+}
+/* ///////////////////////// START hover tags (NEW version 2.12) ///////////////////////// */
+/* Figma 352:72127 (updated): the tag row is hidden by default (opacity 0) and fades in on hover,
+   left -> right (each tag 40ms after the one before), and fades out when the pointer leaves */
+.rws-card__tags.rws-card__tags--bottom { opacity: 0; pointer-events: none; transition: opacity var(--motion-duration) var(--motion-easing); }
+.rws-card__tags--bottom .rws-chip { opacity: 0; transform: translateY(4px); transition: opacity var(--motion-duration) var(--motion-easing), transform var(--motion-duration) var(--motion-easing), background-color var(--motion-duration) var(--motion-easing); }
+.rws-card:hover .rws-card__tags.rws-card__tags--bottom,
+.rws-card.is-hovered .rws-card__tags.rws-card__tags--bottom,
+.rws-card:focus-visible .rws-card__tags.rws-card__tags--bottom { opacity: 1; pointer-events: auto; }
+.rws-card:hover .rws-card__tags--bottom .rws-chip,
+.rws-card.is-hovered .rws-card__tags--bottom .rws-chip,
+.rws-card:focus-visible .rws-card__tags--bottom .rws-chip { opacity: 1; transform: none; }
+.rws-card:hover .rws-card__tags--bottom .rws-chip:nth-child(2) { transition-delay: 40ms; }
+.rws-card:hover .rws-card__tags--bottom .rws-chip:nth-child(3) { transition-delay: 80ms; }
+/* ///////////////////////// END hover tags (NEW version 2.12) ///////////////////////// */
+/* book top card = Figma file thumbnail (rwsCard.js) — no colour tint over it */
+.rws-card__sheet--figma .rws-card__sheet-tint { display: none; }
+.rws-card__sheet--figma img { object-fit: cover; object-position: 50% 0; }
+/* ///////////////////////// END card states (NEW version 2.10) ///////////////////////// */
+/* ///////////////////////// START brand cell (NEW version 2.15) ///////////////////////// */
+/* Figma Brands 352:64517: transparent cell, logo centred (188px), pill top-left, sectors bottom-left.
+   Hover: light #f1f2f7 cell, the brand's work rises in over the logo, bottom -> top
+   (--rws-reveal-delay per thumbnail, rwsCard.js); hovering a thumbnail still brings it to the top. */
+.rws-card--kind-brand .rws-card__media { background: transparent; transition: background-color var(--motion-duration) var(--motion-easing); }
+.rws-card--kind-brand:hover .rws-card__media,
+.rws-card--kind-brand.is-hovered .rws-card__media { background: var(--color-bse-e04); }
+.rws-card__brand-logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--size-brand-logo);
+  height: var(--size-brand-logo);
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
+}
+.rws-stack.rws-stack--brand {
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%) scale(var(--rws-brand-stack-scale, 0.9));
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+.rws-stack--brand .rws-stack__thumb {
+  opacity: 0;
+  translate: 0 60px;
+  pointer-events: none;
+  transition: opacity var(--motion-duration) var(--motion-easing) var(--rws-reveal-delay, 0ms),
+              translate var(--motion-duration) var(--motion-easing) var(--rws-reveal-delay, 0ms);
+}
+.rws-card--kind-brand:hover .rws-stack--brand .rws-stack__thumb,
+.rws-card--kind-brand.is-hovered .rws-stack--brand .rws-stack__thumb {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+/* leaving: all fade out together (no delay) */
+.rws-card--kind-brand:not(:hover):not(.is-hovered) .rws-stack--brand .rws-stack__thumb { transition-delay: 0ms; }
+.rws-card--kind-brand .rws-card__details,
+.rws-card--kind-brand .rws-card__tags { z-index: 3; }
+/* ///////////////////////// END brand cell (NEW version 2.15) ///////////////////////// */
+/* ///////////////////////// START image-only cards (NEW version 2.25) ///////////////////////// */
+/* Figma notion>cards 448:336033: Work card default = the picture only (no client pill, no
+   subtitle); hover = the 3 tags fade in at the bottom-left (see "hover tags" above). */
+/* MODIFIED (version 2.26, Figma "hovered"): the title (light client pill + subtitle) fades in with the tags on hover */
+.rws-card--image-only .rws-card__details {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-duration) var(--motion-easing);
+}
+.rws-card--image-only:hover .rws-card__details,
+.rws-card--image-only.is-hovered .rws-card__details,
+.rws-card--image-only:focus-visible .rws-card__details { opacity: 1; pointer-events: auto; }
+.rws-card.rws-card--image-only:hover .rws-card__brand,
+.rws-card.rws-card--image-only.is-hovered .rws-card__brand,
+.rws-card.rws-card--image-only:focus-visible .rws-card__brand { background: var(--color-bse-e04); color: var(--color-ink-e06); }
+.rws-card.rws-card--image-only:hover .rws-card__brand-icon,
+.rws-card.rws-card--image-only.is-hovered .rws-card__brand-icon,
+.rws-card.rws-card--image-only:focus-visible .rws-card__brand-icon { filter: none; }
+/* ///////////////////////// END image-only cards (NEW version 2.25) ///////////////////////// */
+/* ///////////////////////// START book shelf (NEW version 2.25) ///////////////////////// */
+/* Figma Books 295:369340: one book per row, no card background. The 1840 x 860 step pictures
+   sit centred, --rws-book-top above the 625 book box, drawn at --rws-book-scale (rwsCanvas.js).
+   Only the current step shows (rwsCard.js moves .is-current as the pointer crosses the book). */
+.rws-card.rws-card--shelf { cursor: pointer; }
+.rws-card--shelf .rws-card__media {
+  background: transparent;
+  border-radius: 0;
+  overflow: visible;
+}
+.rws-book {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rws-book__stage {
+  position: absolute;
+  left: 50%;
+  top: var(--rws-book-top, 0px);
+  width: var(--size-book-stage-w);
+  height: var(--size-book-stage-h);
+  transform: translateX(-50%) scale(var(--rws-book-scale, 1));
+  transform-origin: 50% 0;
+  pointer-events: auto;
+}
+.rws-book__step {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  user-select: none;
+}
+.rws-book__step.is-current { opacity: 1; }
+.rws-book__step.is-missing { display: none; }
+/* closed book (no steps yet): cover picture + spine shading + soft shadow under it */
+.rws-book__cover {
+  position: absolute;
+  left: 50%;
+  top: var(--size-book-cover-top);
+  width: var(--size-book-cover-w);
+  height: var(--size-book-cover-h);
+  overflow: hidden;
+  border-radius: var(--radius-book-cover);
+  background: var(--color-book-cover);
+  box-shadow: var(--shadow-book-cover);
+  transform: translateX(-50%);
+}
+.rws-book__cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rws-book__spine {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--size-book-spine);
+  background: var(--gradient-book-spine);
+}
+/* title pill centred under the book (Figma title 672: light pill + subtitle text) */
+.rws-card.rws-card--shelf .rws-card__details--book {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + var(--rws-book-title-gap, 0px));   /* card height = the book box */
+  justify-content: center;
+  padding: 0;
+  z-index: 2;
+}
+.rws-card--shelf .rws-card__brand { background: var(--color-bse-e04); color: var(--color-ink-e06); }
+.rws-card--shelf .rws-card__brand-icon { filter: none; }
+.rws-card--shelf .rws-card__arrow { width: 0; opacity: 0; }
+.rws-card--shelf .rws-card__subtitle { border-left-color: transparent; }
+.rws-card--shelf:hover .rws-card__brand,
+.rws-card--shelf:focus-visible .rws-card__brand { background: var(--color-ink-e06); color: var(--color-bse-e06); }
+.rws-card--shelf:hover .rws-card__brand-icon,
+.rws-card--shelf:focus-visible .rws-card__brand-icon { filter: var(--filter-white); }
+/* phones: no grey book card (overrides the v6 mobile rule) */
+.rws-is-mobile .rws-card--shelf .rws-card__media { border-radius: 0; }
+/* ///////////////////////// END book shelf (NEW version 2.25) ///////////////////////// */
+/* ///////////////////////// START hover v2.27 (NEW version 2.27) ///////////////////////// */
+/* Figma interaction 322:47174 "hovered":
+   - Work card: DARK client pill (logo + name, no subtitle) top-left + the 3 light tags bottom-left;
+     the subtitle moves to the label that follows the cursor (rwsCursorTip.js)
+   - Agency / Info stack: the title pill under the stack turns dark while the stack is hovered */
+.rws-card--image-only .rws-card__subtitle { display: none; }
+.rws-card.rws-card--image-only:hover .rws-card__brand,
+.rws-card.rws-card--image-only.is-hovered .rws-card__brand,
+.rws-card.rws-card--image-only:focus-visible .rws-card__brand { background: var(--color-ink-e06); color: var(--color-bse-e06); }
+.rws-card.rws-card--image-only:hover .rws-card__brand-icon,
+.rws-card.rws-card--image-only.is-hovered .rws-card__brand-icon,
+.rws-card.rws-card--image-only:focus-visible .rws-card__brand-icon { filter: var(--filter-white); }
+.rws-card.rws-card--kind-stack .rws-card__brand { background: var(--color-bse-e04); color: var(--color-ink-e06); transition: background-color var(--motion-duration) var(--motion-easing), color var(--motion-duration) var(--motion-easing); }
+.rws-card.rws-card--kind-stack .rws-card__brand-icon { filter: none; }
+.rws-card.rws-card--kind-stack:hover .rws-card__brand { background: var(--color-ink-e06); color: var(--color-bse-e06); }
+.rws-card.rws-card--kind-stack:hover .rws-card__brand-icon { filter: var(--filter-white); }
+/* the label that follows the cursor */
+.rws-cursor-tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: var(--z-cursor-tip);
+  display: flex;
+  align-items: center;
+  gap: var(--spacer-xs);
+  padding: var(--spacer02);
+  border-radius: var(--radius-caption);
+  background: var(--color-ink-e06);
+  color: var(--color-cursor-tip-ink);
+  font-family: var(--paragraph-font-family);
+  font-size: var(--paragraph-font-size);
+  line-height: var(--paragraph-line-height);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--motion-duration) var(--motion-easing);
+  will-change: transform;
+}
+.rws-cursor-tip.is-visible { opacity: 1; }
+.rws-cursor-tip__label { padding: 0 var(--spacer-xs); }
+.rws-cursor-tip__arrow { display: flex; width: var(--size-icon-xs); height: var(--size-icon-xs); }
+.rws-cursor-tip--previous { flex-direction: row-reverse; }   /* NEW (version 2.28): "< Previous" */
+.rws-is-mobile .rws-cursor-tip { display: none; }
+/* ///////////////////////// END hover v2.27 (NEW version 2.27) ///////////////////////// */
+/* ///////////////////////// END public/css/components/card.css (MODIFIED) ///////////////////////// */

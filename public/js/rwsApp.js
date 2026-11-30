@@ -1,0 +1,214 @@
+///////////////////////// START public/js/rwsApp.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.27): starts the cursor label (RwsCursorTip.init)
+// MODIFIED (version 2): NEW route '#/info' -> RwsInfo (templates/rwsInfo.js)
+// MODIFIED (v8): the page itself is no longer scaled. Only the card board scales to the window
+//   (rwsCanvas.js applies `scale` to #rws-board), so every font, pill, tab and drawer keeps the
+//   same size on every screen and device. --rws-scale on :root is always 1; the board's scale
+//   is written to --rws-board-scale (text inside the board divides by it to stay fixed).
+// MODIFIED (v7): phones held sideways stay mobile (coarse pointer + short side <= breakpoint);
+//   NEW route '#/search/<tag>' -> RwsSearch (templates/rwsSearch.js); <html> gets
+//   rws-is-portrait / rws-is-landscape for the book "Flip Phone" screen
+// MODIFIED (v6): phones (window width <= RwsGlobal.values.mobile.breakpoint) skip the 1920px
+//   stage scaling and get <html class="rws-is-mobile">; the shell / canvas read isMobile()
+//   for the single-column layout. "Projects" route is now '#/work' (old links still work).
+// MODIFIED (v5): applyScale() also writes --rws-scale so UI text can stay 12px on screen
+// MODIFIED (v4): adds #/books and #/file/<projectId> (Figma preview); #/works still works
+// MODIFIED (v3): builds the shared screen shell once (templates/rwsShell.js) and routes
+//   between pages with the URL hash: #/works -> RwsLanding, #/clients -> RwsClients.
+//   Back / forward buttons and shared links work.
+// MODIFIED (v2):
+//   - Reads every value from RwsGlobal.values (global.js) and calls RwsGlobal.apply() first
+//   - Screen wiring moved into templates/rwsLanding.js; this file only boots
+// Purpose : Boots the site.
+//           1. Applies global values to CSS
+//           2. Scales the 1920px design stage to the browser window
+//           3. Loads projects.json (from /api/projects, falls back to the static file)
+//           4. Builds the shell and renders the page for the current URL hash
+// Usage   : RwsApp.init();   // optional overrides: { dataUrl, fallbackDataUrl }
+
+// RwsApp -> modular object with ONE function: init(config)
+const RwsApp = {
+  async init(config) {
+    const FILE = 'rwsApp.js';
+
+    // ---------------------------------------------------------------
+    // 1. Global values -> CSS custom properties
+    // ---------------------------------------------------------------
+    RwsGlobal.apply();
+    const G = RwsGlobal.values;
+    const settings = Object.assign(
+      {
+        dataUrl: G.data.url,
+        fallbackDataUrl: G.data.fallbackUrl,
+        designWidth: G.design.width,
+        minScale: G.design.minScale
+      },
+      config || {}
+    );
+    RwsLog.log(FILE, 'Booting app', settings);
+
+    const stageEl = document.getElementById(G.dom.stage);
+
+    // ---------------------------------------------------------------
+    // 2. Stage scaling: 1 CSS px inside the stage = 1 Figma px
+    // ---------------------------------------------------------------
+    let scale = 1;
+    let isMobile = false;                     // NEW (v6)
+    const applyScale = () => {
+      ///////////////////////// START mobile switch (NEW v6) /////////////////////////
+      // Phones: 1 CSS px = 1 screen px (the Figma mobile frames are drawn at 402px wide)
+      const wasMobile = isMobile;
+      // MODIFIED (v7): narrow window, or a touch phone on its side (874 x 402)
+      const coarse = window.matchMedia('(pointer: coarse)').matches;
+      const shortSide = Math.min(window.innerWidth, window.innerHeight);
+      isMobile = window.innerWidth <= G.mobile.breakpoint || (coarse && shortSide <= G.mobile.breakpoint);
+      const portrait = window.innerHeight >= window.innerWidth;
+      document.documentElement.classList.toggle('rws-is-portrait', portrait);     // NEW (v7)
+      document.documentElement.classList.toggle('rws-is-landscape', !portrait);   // NEW (v7)
+      document.documentElement.classList.toggle('rws-is-mobile', isMobile);
+      if (wasMobile !== isMobile) RwsLog.log(FILE, `Layout mode -> ${isMobile ? 'mobile' : 'desktop'}`, { width: window.innerWidth });
+      ///////////////////////// END mobile switch (NEW v6) /////////////////////////
+      ///////////////////////// START board scale (MODIFIED v8) /////////////////////////
+      // `scale` now only sizes the card board; the stage stays 1:1 with the window
+      // MODIFIED (version 2.13): G.design.fixedScale -> always 1 (card size never follows the window width)
+      scale = (isMobile || G.design.fixedScale) ? 1 : Math.max(window.innerWidth / settings.designWidth, settings.minScale);
+      stageEl.style.width = `${window.innerWidth}px`;
+      stageEl.style.height = `${window.innerHeight}px`;
+      stageEl.style.transform = 'none';
+      document.documentElement.style.setProperty('--rws-scale', '1');
+      document.documentElement.style.setProperty('--rws-board-scale', G.text.scaleWithLayout ? '1' : String(scale));
+      ///////////////////////// END board scale (MODIFIED v8) /////////////////////////
+      RwsLog.log(FILE, 'Board scaled (page stays 1:1)', {
+        boardScale: Number(scale.toFixed(4)),
+        width: window.innerWidth,
+        height: window.innerHeight,
+        mobile: isMobile      // NEW (v6)
+      });
+    };
+    applyScale();
+    window.addEventListener('resize', applyScale);
+
+    // ---------------------------------------------------------------
+    // 3. Load data (API first, static JSON second)
+    // ---------------------------------------------------------------
+    const loadJson = async (url) => {
+      const response = await fetch(url, { cache: 'no-cache' });
+      if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
+      return response.json();
+    };
+
+    let data;
+    try {
+      data = await loadJson(settings.dataUrl);
+      RwsLog.log(FILE, `Data loaded from ${settings.dataUrl}`);
+    } catch (apiError) {
+      RwsLog.log(FILE, `API unavailable (${apiError.message}) — trying ${settings.fallbackDataUrl}`);
+      try {
+        data = await loadJson(settings.fallbackDataUrl);
+        RwsLog.log(FILE, `Data loaded from ${settings.fallbackDataUrl}`);
+      } catch (fileError) {
+        RwsLog.log(FILE, 'Could not load project data — stopping', fileError.message);
+        return;
+      }
+    }
+
+    ///////////////////////// START routing (MODIFIED v4) /////////////////////////
+    // ---------------------------------------------------------------
+    // 4. Shell + hash routing
+    //    #/work -> RwsLanding (MODIFIED v6, was #/projects)   #/clients -> RwsClients   #/books -> RwsBooks
+    //    #/info -> RwsInfo (NEW version 2)
+    //    #/file/<projectId> -> RwsFile over the current page (NEW v4)
+    //    #/works (v3) and #/projects (v4/v5) links still open Work
+    // ---------------------------------------------------------------
+    const shell = RwsShell.create({
+      data: data,
+      getScale: () => scale,
+      isMobile: () => isMobile,               // NEW (v6)
+      onNavigate: (pageId, param) => {
+        const target = G.routes[pageId];
+        if (!target) return;
+        window.location.hash = param ? `${target}${encodeURIComponent(param)}` : target;
+      }
+    });
+
+    ///////////////////////// START cursor label (NEW version 2.27) /////////////////////////
+    // Figma 322:47174: the work / book subtitle follows the cursor on hover (components/rwsCursorTip.js)
+    if (window.RwsCursorTip) RwsCursorTip.init();
+    ///////////////////////// END cursor label (NEW version 2.27) /////////////////////////
+
+    const templates = {
+      works: RwsLanding,
+      clients: RwsClients,
+      brands: RwsBrands,                      // NEW (version 2.10): templates/rwsBrands.js
+      books: RwsBooks,
+      info: RwsInfo                           // NEW (version 2): templates/rwsInfo.js
+    };
+
+    let currentRoute = null;
+    let lastPageHash = G.routes.works;
+    const route = () => {
+      const hash = window.location.hash;
+
+      ///////////////////////// START search route (NEW v7) /////////////////////////
+      if (hash.indexOf(G.routes.search) === 0) {
+        const term = decodeURIComponent(hash.slice(G.routes.search.length));
+        RwsFile.render(null);
+        const searchRoute = `search:${term}`;
+        if (searchRoute === currentRoute) return;
+        currentRoute = searchRoute;
+        lastPageHash = hash;
+        RwsLog.log(FILE, `Route -> search "${term}"`);
+        RwsSearch.render({ data: data, shell: shell, term: term });
+        return;
+      }
+      ///////////////////////// END search route (NEW v7) /////////////////////////
+
+      // File preview page sits on top of whatever page was open
+      if (hash.indexOf(G.routes.file) === 0) {
+        const projectId = decodeURIComponent(hash.slice(G.routes.file.length));
+        RwsLog.log(FILE, `Route -> file "${projectId}"`);
+        if (!currentRoute) {
+          currentRoute = 'works';
+          templates.works.render({ data: data, shell: shell });
+        }
+        RwsFile.render({
+          data: data,
+          projectId: projectId,
+          onBack: () => {
+            if (window.history.length > 1) window.history.back();
+            else window.location.hash = lastPageHash;
+          }
+        });
+        return;
+      }
+      RwsFile.render(null);
+
+      const pageId = Object.keys(templates).find((id) => G.routes[id] === hash)
+        || G.legacyRoutes[hash]
+        || 'works';
+      ///////////////////////// START hidden pages (NEW version 2.18) /////////////////////////
+      // #/brands while the Brands page is switched off -> Agency (#/clients)
+      if (pageId === 'brands' && !G.features.brandsPage) {
+        RwsLog.log(FILE, 'Brands page is switched off (G.features.brandsPage) -> Agency');
+        window.location.hash = G.routes.clients;
+        return;
+      }
+      ///////////////////////// END hidden pages (NEW version 2.18) /////////////////////////
+      lastPageHash = G.routes[pageId];
+      if (pageId === currentRoute) return;
+      currentRoute = pageId;
+      RwsLog.log(FILE, `Route -> "${pageId}"`, { hash: hash || '(none)' });
+      templates[pageId].render({ data: data, shell: shell });
+    };
+
+    window.addEventListener('hashchange', route);
+    route();
+    ///////////////////////// END routing (MODIFIED v4) /////////////////////////
+
+    RwsLog.log(FILE, 'App ready');
+  }
+};
+
+window.RwsApp = RwsApp;
+RwsLog.log('rwsApp.js', 'RwsApp module loaded');
+///////////////////////// END public/js/rwsApp.js (MODIFIED) /////////////////////////

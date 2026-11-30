@@ -1,0 +1,85 @@
+/* ///////////////////////// START public/css/components/chip.css (MODIFIED) ///////////////////////// */
+/* MODIFIED (v9): every value comes from css/global.css tokens (Figma badge-expertise:
+   badge 10px + title 10/15px -> 49px tall chip, Paragraph text, 1px row gap) */
+/* MODIFIED (v7): search-link chips (cursor + hover) and the dark search chip with an x */
+/* MODIFIED (v6, Figma 711:73931): chips #f1f2f7 with #151615 text */
+/* MODIFIED (v3): top-nav filter chips (Figma 307:23175)
+   public/css/components/chip.css — styles for js/components/rwsChip.js
+   Default: grey pill. Active (Figma "user presses product design tag"): ink, rounded,
+   bold label + regular count, light text. */
+
+.rws-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: var(--padding-chip-y) var(--padding-chip-x);   /* MODIFIED (v9): tokens (was 17px 25px) */
+  border-radius: var(--radius-round);
+  background: var(--color-bse-e04);
+  color: var(--color-ink-e06);
+  font-family: var(--paragraph-font-family);
+  font-size: var(--rws-text-size);     /* Paragraph 12px (fixed on every screen) */
+  font-weight: var(--paragraph-font-weight);
+  line-height: var(--rws-text-line);
+  white-space: nowrap;
+  transition: background-color var(--motion-duration) var(--motion-easing),
+              color var(--motion-duration) var(--motion-easing),
+              border-radius var(--motion-duration) var(--motion-easing);
+}
+
+.rws-chip__inner { display: flex; align-items: center; }
+
+.rws-chip__count { display: none; }          /* count only shows while active */
+
+/* Client chip: 20px logo + label */
+.rws-chip--client { padding: var(--padding-badge); }
+.rws-chip--client .rws-chip__inner { padding: 0 var(--spacer01); }
+.rws-chip--client .rws-chip__label { padding: var(--spacer02) var(--spacer01); }
+
+.rws-chip__icon {
+  display: flex;
+  align-items: center;
+  padding: var(--spacer01);
+  width: var(--size-icon-l);
+}
+
+.rws-chip__icon img {
+  display: block;
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+/* Filter chip states */
+.rws-chip--filter { background: var(--color-bse-e04); }   /* NEW (v3) */
+.rws-chip--filter:hover { background: var(--color-hover); }
+.rws-chip--filter.is-related { background: var(--color-related); }
+/* NEW (v5): chip with no matching project stays on the bar, dimmed */
+.rws-chip--filter.is-unavailable { opacity: var(--opacity-dim); }
+
+.rws-chip--filter.is-active {
+  background: var(--color-ink-e06);
+  color: var(--color-bse-e00);
+  border-radius: var(--radius-card);
+}
+
+.rws-chip--filter.is-active .rws-chip__name { font-weight: var(--paragraphB-font-weight); }
+.rws-chip--filter.is-active .rws-chip__count { display: inline; font-weight: var(--paragraph-font-weight); }
+/* ///////////////////////// START search chips (NEW v7) ///////////////////////// */
+.rws-chip--link { cursor: pointer; }
+.rws-chip--link:hover { background: var(--color-hover); }
+
+/* Searched tag, top-left (Figma 840:185024): dark, logo, name, x */
+.rws-chip--search,
+.rws-chip--search:hover {
+  gap: var(--spacer02);
+  background: var(--color-ink-e06);
+  color: var(--color-white);
+  border-radius: var(--radius-round);
+}
+.rws-chip--search .rws-chip__inner { gap: var(--spacer02); }
+.rws-chip--search .rws-chip__icon { width: auto; padding: 0; }
+.rws-chip--search .rws-chip__icon img { filter: var(--filter-white); }
+.rws-chip--search .rws-chip__name { font-weight: var(--paragraph-font-weight); }
+.rws-chip__clear { display: block; width: var(--size-icon-s); height: var(--size-icon-s); }
+/* ///////////////////////// END search chips (NEW v7) ///////////////////////// */
+/* ///////////////////////// END public/css/components/chip.css (MODIFIED) ///////////////////////// */

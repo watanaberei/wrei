@@ -1,0 +1,394 @@
+///////////////////////// START public/js/modules/rwsNav.js (MODIFIED) /////////////////////////
+// MODIFIED (v8, Figma Nav02 455:83217 / Search 840:185024):
+//   - The searched tag is no longer in the chip row: it sits on its own at the top-left of
+//     the screen (dark chip + x); the chip row only lists tags tied to that search
+//   - Desktop: no round button after the chips (Nav02 desktop variants)
+//   - Mobile: page tabs + a round chevron button along the bottom; the chevron opens a tray
+//     with every chip of the page and pushes the whole page up (--rws-nav-push)
+// MODIFIED (v7, Figma Search 840:185024 / 840:185222):
+//   - NEW setSearch(term): the searched tag leads the chip row as a dark chip with an x
+//     (config.onClearSearch); no page tab is active; the bar gets .is-search
+//     (mobile: chips move to the top, page tabs to the bottom)
+// MODIFIED (v6, Figma 711:73931):
+//   - Tabs read "Work / Clients / Books" (labels from data.pages); inactive #f1f2f7,
+//     active = page accent (Work yellow, Clients red, Books blue)
+//   - NEW round "+" button after the chips: expands the chip row so every chip of the
+//     page wraps into view (press again to collapse); it turns into "x" while open
+//   - Mobile: tabs + status pill sit at the top, chips + "+" stay at the bottom (nav.css)
+// MODIFIED (v5): chips stay on the bar at all times —
+//   - no fade while the board scrolls (RwsGlobal.values.nav.fadeOnScroll = false)
+//   - filtering no longer removes chips; chips with no match are dimmed instead
+//     (nav.hideUnavailableChips = false, nav.dimUnavailableChips = true)
+// MODIFIED (v4, Figma Nav02 455:83218):
+//   - Bar back at the BOTTOM: page tabs left (Projects / Clients / Books), chips right
+//   - Active tab uses that page's accent colour (Projects yellow, Clients red, Books ink)
+//   - Tab label regular + count bold ("Projects 23"); no divider
+//   - Status pill top-left: "Available for work" + green dot (replaces "Booked until Q2")
+// MOVED (v2): public/js/rwsNav.js -> public/js/modules/rwsNav.js (file and object names unchanged)
+// MODIFIED (v3, Figma "Landing" 307:23058 — new navigation structure):
+//   - Bar moved to the TOP: page tabs (Works / Clients / Visuals / Resources), a divider,
+//     then the filter chips for the current page. (Element id "rws-nav-bottom" kept.)
+//   - NEW setPage(pageId, groups, counts): swaps the chip set with the stagger motion
+//   - NEW setTabCount(pageId, count)
+//   - Visuals + Resources are rendered but disabled for now
+//   - "Booked until Q2" only renders when RwsGlobal.values.layout.showBooked is true
+// Kept from v2: update(), highlight(), setScrolling() (same behaviour).
+// Usage   : const nav = RwsNav.init({ mountEl, bookedEl, data, onPage, onToggle, onClear });
+//           (v4: data.status drives the top-left pill)
+//           await nav.setPage('works', [{ name: 'expertise', items: [...] }], counts);
+//           await nav.update({ activeKeys, availableKeys, visibleCount });
+
+// RwsNav -> modular object with ONE function: init(config)
+const RwsNav = {
+  init(config) {
+    const FILE = 'modules/rwsNav.js';
+    const G = RwsGlobal.values;
+    const data = config.data;
+    const onPage = config.onPage || (() => {});
+    const onToggle = config.onToggle || (() => {});
+    const onClear = config.onClear || (() => {});
+    const onClearSearch = config.onClearSearch || (() => {});   // NEW (v7)
+    let searchTerm = null;                                       // NEW (v7)
+    RwsLog.log(FILE, 'Initialising nav', { pages: Object.keys(data.pages || {}) });
+
+    ///////////////////////// START status pill (MODIFIED v4) /////////////////////////
+    // 1. Top-left status (Figma 332:78317): bold label + regular note + 10px dot
+    if (config.bookedEl) {
+      config.bookedEl.hidden = !G.layout.showBooked;
+      const status = data.status;
+      if (G.layout.showBooked && status) {
+        const pill = document.createElement('div');
+        pill.className = 'rws-status';
+        const label = document.createElement('span');
+        label.className = 'rws-status__label';
+        label.textContent = status.label;
+        const note = document.createElement('span');
+        note.className = 'rws-status__note';
+        note.textContent = status.note || '';
+        const dot = document.createElement('span');
+        dot.className = 'rws-status__dot';
+        dot.setAttribute('aria-hidden', 'true');
+        pill.appendChild(label);
+        pill.appendChild(note);
+        pill.appendChild(dot);
+        config.bookedEl.appendChild(pill);
+        RwsLog.log(FILE, `Status pill rendered: "${status.label} ${status.note || ''}"`);
+      } else {
+        RwsLog.log(FILE, 'Status pill hidden (layout.showBooked = false or no data.status)');
+      }
+    }
+    ///////////////////////// END status pill (MODIFIED v4) /////////////////////////
+
+    ///////////////////////// START page tabs (NEW) /////////////////////////
+    // ---------------------------------------------------------------
+    // 2. Bar: [page tabs] | divider | [filter chips]
+    // ---------------------------------------------------------------
+    const bar = document.createElement('div');
+    bar.className = 'rws-nav-bottom__bar';
+
+    const pagesRow = document.createElement('div');
+    pagesRow.className = 'rws-nav-bottom__pages';
+    pagesRow.setAttribute('role', 'tablist');
+    pagesRow.setAttribute('aria-label', 'Pages');
+
+    const tabsById = {};
+    Object.entries(data.pages || {}).forEach(([pageId, page]) => {
+      ///////////////////////// START hidden pages (NEW version 2.18) /////////////////////////
+      // a page switched off in RwsGlobal.values.features (or "hidden": true in projects.json) gets no tab
+      if (page.hidden || (pageId === 'brands' && !RwsGlobal.values.features.brandsPage)) {
+        RwsLog.log(FILE, `Tab hidden: "${pageId}"`);
+        return;
+      }
+      ///////////////////////// END hidden pages (NEW version 2.18) /////////////////////////
+      const tabButton = document.createElement('button');
+      tabButton.type = 'button';
+      tabButton.className = 'rws-nav-bottom__page';
+      tabButton.dataset.page = pageId;
+      // NEW (v4): accent colour per page from global.js
+      tabButton.style.setProperty('--rws-tab-accent', `var(--rws-accent-${pageId}, var(--rws-ink))`);
+      // REMOVED (v9): --rws-tab-accent-ink is no longer set here — nav.css uses --rws-accent-ink (global.css)
+      tabButton.setAttribute('role', 'tab');
+      tabButton.setAttribute('aria-selected', 'false');
+      tabButton.appendChild(RwsTab.create({
+        label: page.label,
+        note: page.note || undefined,
+        count: page.count ? 0 : undefined,
+        variant: 'nav'                        // MODIFIED (v4): label regular + count bold
+      }));
+
+      if (page.disabled) {
+        tabButton.disabled = true;
+        tabButton.classList.add('is-disabled');
+        tabButton.title = page.note ? `${page.label} ${page.note}` : `${page.label} (not available yet)`;
+      } else {
+        tabButton.addEventListener('click', () => {
+          RwsLog.log(FILE, `Page tab pressed "${pageId}"`);
+          onPage(pageId);
+        });
+      }
+
+      tabsById[pageId] = tabButton;
+      pagesRow.appendChild(tabButton);
+    });
+    bar.appendChild(pagesRow);
+
+    // REMOVED (v4): the divider between tabs and chips is gone from the Figma nav
+    ///////////////////////// END page tabs (NEW) /////////////////////////
+
+    const tagsRow = document.createElement('div');
+    tagsRow.className = 'rws-nav-bottom__tags';
+    bar.appendChild(tagsRow);
+
+    ///////////////////////// START more button (NEW v6) /////////////////////////
+    // Figma: 50px round "+" after the chips. Expands / collapses the chip row.
+    const moreButton = document.createElement('button');
+    moreButton.type = 'button';
+    moreButton.className = 'rws-nav-bottom__more';
+    moreButton.setAttribute('aria-expanded', 'false');
+    moreButton.setAttribute('aria-label', 'Show all tags');
+    // MODIFIED (v8): chevron (Figma Frame 2147226044); the "+" only showed on v6 desktop
+    moreButton.innerHTML =
+      '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true">' +
+      '<path d="M1 14.5L10 5.5L19 14.5" stroke="currentColor" stroke-width="1"/></svg>';
+    moreButton.addEventListener('click', () => {
+      const expanded = !bar.classList.contains('is-expanded');
+      bar.classList.toggle('is-expanded', expanded);
+      moreButton.setAttribute('aria-expanded', String(expanded));
+      moreButton.setAttribute('aria-label', expanded ? 'Show fewer tags' : 'Show all tags');
+      updatePush();                           // NEW (v8): mobile tray pushes the page up
+      RwsLog.log(FILE, `Chevron pressed -> chip tray ${expanded ? 'expanded' : 'collapsed'}`);
+    });
+    bar.appendChild(moreButton);
+
+    // NEW (v8): updatePush(): how far the open mobile tray lifts the page (0 when closed)
+    const updatePush = () => {
+      const open = bar.classList.contains('is-expanded') && document.documentElement.classList.contains('rws-is-mobile');
+      const push = open ? Math.max(0, bar.offsetHeight - G.layout.navHeight) : 0;
+      document.documentElement.style.setProperty('--rws-nav-push', `${push}px`);
+      RwsLog.log(FILE, `Nav push ${push}px`);
+    };
+    window.addEventListener('resize', updatePush);
+    ///////////////////////// END more button (NEW v6) /////////////////////////
+
+    ///////////////////////// START search slot (NEW v8) /////////////////////////
+    // The searched tag lives top-left on its own (Figma 840:185024)
+    const searchSlot = document.createElement('div');
+    searchSlot.className = 'rws-search-slot';
+    searchSlot.hidden = true;
+    (config.mountEl.parentNode || document.body).appendChild(searchSlot);
+    ///////////////////////// END search slot (NEW v8) /////////////////////////
+
+    // Vertical wheel over the chip row scrolls it sideways
+    tagsRow.addEventListener(
+      'wheel',
+      (event) => {
+        if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+          event.preventDefault();
+          tagsRow.scrollLeft += event.deltaY;
+        }
+      },
+      { passive: false }
+    );
+
+    config.mountEl.appendChild(bar);
+    RwsLog.log(FILE, `Nav ready with ${Object.keys(tabsById).length} page tabs`);
+
+    // ---------------------------------------------------------------
+    // 3. Chip set for the current page (rebuilt on page change)
+    // ---------------------------------------------------------------
+    let chipsByKey = {};
+    let groups = [];
+    let currentPage = null;
+    let runToken = 0;
+
+    const buildChips = (pageGroups, counts) => {
+      chipsByKey = {};
+      groups = [];
+      tagsRow.innerHTML = '';
+      ///////////////////////// START search chip (NEW v7) /////////////////////////
+      if (searchTerm) {
+        const searchChip = document.createElement('button');
+        searchChip.type = 'button';
+        searchChip.className = 'rws-chip rws-chip--filter rws-chip--search is-active';
+        searchChip.setAttribute('aria-label', `Clear search "${searchTerm}"`);
+        const searchIcon = (RwsNav.icons || {})[searchTerm];
+        searchChip.innerHTML =
+          '<span class="rws-chip__inner">' +
+          (searchIcon ? `<span class="rws-chip__icon"><img src="${searchIcon}" alt="" width="20" height="20"></span>` : '') +
+          `<span class="rws-chip__label"><span class="rws-chip__name"></span></span>` +
+          '<svg class="rws-chip__clear" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="1.3"/></svg>' +
+          '</span>';
+        searchChip.querySelector('.rws-chip__name').textContent = searchTerm;
+        searchChip.addEventListener('click', () => {
+          RwsLog.log(FILE, `Search chip x pressed ("${searchTerm}")`);
+          onClearSearch();
+        });
+        searchSlot.innerHTML = '';
+        searchSlot.appendChild(searchChip);   // MODIFIED (v8): top-left, not in the chip row
+      }
+      searchSlot.hidden = !searchTerm;          // NEW (v8)
+      ///////////////////////// END search chip (NEW v7) /////////////////////////
+      pageGroups.forEach((pageGroup) => {
+        const group = document.createElement('div');
+        group.className = 'rws-nav-bottom__group';
+        group.dataset.group = pageGroup.name;
+        group.setAttribute('role', 'group');
+        group.setAttribute('aria-label', pageGroup.name);
+
+        pageGroup.items.forEach((item) => {
+          const key = `${item.group}:${item.label}`;
+          const chip = RwsChip.create({
+            key: key,
+            label: item.label,
+            icon: item.icon,
+            count: counts[key] || 0,
+            interactive: true
+          });
+          chip.addEventListener('click', () => {
+            RwsLog.log(FILE, `Chip pressed "${key}"`);
+            onToggle(key);
+          });
+          chipsByKey[key] = chip;
+          group.appendChild(chip);
+        });
+
+        groups.push(group);
+        tagsRow.appendChild(group);
+      });
+      RwsLog.log(FILE, `Built ${Object.keys(chipsByKey).length} chips for "${currentPage}"`);
+    };
+
+    // ---------------------------------------------------------------
+    // 4. Controller handed back to the screen shell
+    // ---------------------------------------------------------------
+    return {
+      ///////////////////////// START setPage (NEW) /////////////////////////
+      // Mark the active tab and swap the chip set (OFF right->left, ON left->right)
+      async setPage(pageId, pageGroups, counts) {
+        runToken += 1;
+        const myToken = runToken;
+        currentPage = pageId;
+
+        bar.dataset.page = pageId;            // NEW (v4): lets CSS react to the current page
+        Object.entries(tabsById).forEach(([id, tabButton]) => {
+          const active = id === pageId;
+          tabButton.classList.toggle('is-active', active);
+          tabButton.setAttribute('aria-selected', String(active));
+        });
+        RwsLog.log(FILE, `setPage "${pageId}"`);
+
+        await RwsMotion.stagger({ elements: Object.values(chipsByKey), direction: 'off', label: 'chips (page change)' });
+        if (myToken !== runToken) return;
+
+        buildChips(pageGroups, counts || {});
+        tagsRow.hidden = !pageGroups.length;      // MODIFIED (v8): search chip moved to the top-left slot
+        moreButton.hidden = !pageGroups.length;   // NEW (v6)
+        bar.classList.remove('is-expanded');      // NEW (v6): new page starts collapsed
+        moreButton.setAttribute('aria-expanded', 'false');
+        updatePush();                             // NEW (v8)
+        tagsRow.scrollTo({ left: 0 });
+        await RwsMotion.stagger({ elements: Object.values(chipsByKey), direction: 'on', label: 'chips (page change)' });
+      },
+      ///////////////////////// END setPage (NEW) /////////////////////////
+
+      ///////////////////////// START setSearch (NEW v7) /////////////////////////
+      // term = searched tag, or null on normal pages. Call before setPage().
+      setSearch(term) {
+        searchTerm = term || null;
+        bar.classList.toggle('is-search', Boolean(searchTerm));
+        RwsLog.log(FILE, `setSearch: ${searchTerm ? `"${searchTerm}"` : 'off'}`);
+      },
+      ///////////////////////// END setSearch (NEW v7) /////////////////////////
+
+      ///////////////////////// START setTabCount (NEW) /////////////////////////
+      setTabCount(pageId, count) {
+        const tabButton = tabsById[pageId];
+        const countEl = tabButton && tabButton.querySelector('.rws-tab__count:not(.rws-tab__note)');
+        if (countEl) countEl.textContent = ` ${count}`;
+      },
+      ///////////////////////// END setTabCount (NEW) /////////////////////////
+
+      // Redraw chips for a new filter state (v2 behaviour)
+      //   activeKeys    : Set of pressed chip keys
+      //   availableKeys : Set of keys found in the visible projects (null = show every chip)
+      async update(state) {
+        runToken += 1;
+        const myToken = runToken;
+        const activeKeys = state.activeKeys;
+        const availableKeys = state.availableKeys;
+
+        Object.entries(chipsByKey).forEach(([key, chip]) => {
+          const active = activeKeys.has(key);
+          chip.classList.toggle('is-active', active);
+          chip.setAttribute('aria-pressed', String(active));
+        });
+
+        ///////////////////////// START keep chips (MODIFIED v5) /////////////////////////
+        const isAvailable = (key) => activeKeys.has(key) || availableKeys === null || availableKeys.has(key);
+        const shouldShow = (key) => !G.nav.hideUnavailableChips || isAvailable(key);
+        Object.entries(chipsByKey).forEach(([key, chip]) => {
+          chip.classList.toggle('is-unavailable', G.nav.dimUnavailableChips && !isAvailable(key));
+        });
+        ///////////////////////// END keep chips (MODIFIED v5) /////////////////////////
+        const leaving = [];
+        const entering = [];
+        Object.entries(chipsByKey).forEach(([key, chip]) => {
+          if (!chip.hidden && !shouldShow(key)) leaving.push(chip);
+          if (chip.hidden && shouldShow(key)) entering.push(chip);
+        });
+        RwsLog.log(FILE, 'Nav update', {
+          page: currentPage,
+          active: Array.from(activeKeys),
+          visibleCount: state.visibleCount,
+          leaving: leaving.length,
+          entering: entering.length
+        });
+
+        await RwsMotion.stagger({ elements: leaving, direction: 'off', label: 'chips' });
+        if (myToken !== runToken) {
+          RwsLog.log(FILE, 'Nav update superseded, stopping');
+          return;
+        }
+        leaving.forEach((chip) => {
+          chip.hidden = true;
+          chip.getAnimations().forEach((running) => running.cancel());
+        });
+        entering.forEach((chip) => { chip.hidden = false; });
+        groups.forEach((group) => {
+          group.hidden = !Array.from(group.children).some((chip) => !chip.hidden);
+        });
+        tagsRow.scrollTo({ left: 0, behavior: 'smooth' });
+
+        await RwsMotion.stagger({ elements: entering, direction: 'on', label: 'chips' });
+        RwsLog.log(FILE, 'Nav update done', {
+          chipsVisible: Object.values(chipsByKey).filter((chip) => !chip.hidden).length
+        });
+      },
+
+      // Mark the chips that belong to the hovered card
+      highlight(project) {
+        Object.values(chipsByKey).forEach((chip) => chip.classList.remove('is-related'));
+        if (!project) return;
+        (project.filterKeys || []).forEach((key) => {
+          if (chipsByKey[key]) chipsByKey[key].classList.add('is-related');
+        });
+      },
+
+      // Figma note: "as user's scroll, the tags fade away"
+      setScrolling(isScrolling) {
+        // MODIFIED (v5): chips stay visible unless nav.fadeOnScroll is turned back on
+        if (!G.nav.fadeOnScroll) {
+          tagsRow.classList.remove('is-scroll-hidden');
+          return;
+        }
+        tagsRow.classList.toggle('is-scroll-hidden', isScrolling);
+        RwsLog.log(FILE, `Tags row ${isScrolling ? 'faded out' : 'faded in'} (scroll)`);
+      }
+    };
+  }
+};
+
+RwsNav.icons = {};   // NEW (v7): label -> logo, filled by rwsShell.js (search chip logo)
+window.RwsNav = RwsNav;
+RwsLog.log('modules/rwsNav.js', 'RwsNav module loaded');
+///////////////////////// END public/js/modules/rwsNav.js (MODIFIED) /////////////////////////

@@ -1,0 +1,291 @@
+<!-- MODIFIED: README.md (version 2.5: one Notion row per brand, videos) -->
+## Version 2.5: one Notion row per brand
+- **One row per brand:** all cards of a brand share one details page, as annotated on the Figma `_assets` page. Each brand's row lists its cards in **Site ID**, e.g. `avis-web, avis-display-flow, avis-plp`.
+- **Media column (version 2.8, was Video):** holds your card thumbnails AND the card videos/GIFs. The site sorts them by file type: `.mp4 .mov .webm .gif` → card motion, any other picture → card thumbnail. When Media has pictures they are the thumbnails; the Card column is only used for brands with no pictures in Media. `npm run notion:assets` never removes a file you added — it only replaces files named `<card id>` of the same kind.
+- **Card and Video columns:** these hold one file per card, named after the card, e.g. `avis-plp.png` or `tacobell-night.mp4`. A file you add by hand goes to the card whose name or id is in the file name, e.g. `night-mode.mp4` → Taco Bell Night Mode. Other files go to the brand's cards in order.
+- **Figma column:** a Figma link here shows the **Explore** section, with the file name from **Text** and the brand logo, and opens the file page.
+- **Card titles:** these stay the Figma names. Notion **Text** is the Explore file name.
+- **Videos:** these play by themselves on cards (while on screen), as the work-page hero, and in the same-brand row. Figma's API does not hand out video fill files, so put each MP4 into the brand row's **Media** column in Notion. Alternatively, add `"assets/videos/<id>.mp4": { "from": "~/path/clip.mp4" }` to `scripts/asset-manifest.json` and run `npm run notion:assets`.
+- **Cleanup:** `npm run notion:assets` moves the extra per-card rows it created earlier to the Notion trash and fills each brand row.
+
+<!-- MODIFIED: README.md (version 2.3: card pictures + videos uploaded into Notion) -->
+## Put the assets into Notion (version 2.3)
+`npm run notion:assets` copies every work's card picture and hover video into your Notion Book database. Notion then holds them, and the site pulls them from there.
+
+1. Have both tokens ready:
+   - **Figma:** `.figma-token` in the project folder (or the `FIGMA_TOKEN` variable). It's used to fetch files that aren't on your computer yet.
+   - **Notion:** `notion.config.json`, as described in the Notion CMS section below.
+2. In your Notion integration's **Capabilities**, tick Read, **Update** and **Insert** content.
+3. Run `npm run notion:assets`. It will:
+   - add **Card** (files), **Media** (files; an old **Video** column is still used if Media is missing) and **Site ID** (text) columns if they're missing;
+   - write each work's id into **Site ID** on its Notion page;
+   - create a page for each work that doesn't have one yet;
+   - upload the picture to **Card** and the video to **Media** (your own files in Media are kept).
+4. Open `http://localhost:3000/api/notion/refresh` and the site uses the Notion files.
+
+Options:
+- `--only=avis` processes only the works whose id contains "avis".
+- `--force` replaces files already in Notion.
+- `--dry` shows what would happen and changes nothing.
+
+Notion's free plan allows files up to 5 MB, so larger videos need a paid workspace. Files over 20 MB are uploaded in parts automatically.
+
+<!-- MODIFIED: README.md (version 2.2: Notion CMS, Figma-exact stacks, Details panel) -->
+## Notion CMS (version 2.2)
+Your Notion **Book** database is the content source: edit text, tags, details, credits, images and videos in Notion, and the site updates without any code changes. `projects.json` still holds the layout (Figma card sizes and order, agency stacks, books, the Info page).
+
+**Setup (one time)**
+1. Go to https://www.notion.so/my-integrations and click **New integration**. Name it "rws site", give it read access, and copy the **Internal Integration Secret**.
+2. Open the Book database in Notion, then **⋯ > Connections > Connect to > rws site**.
+3. Copy the database id. It is the 32-character part of the database link (`notion.so/<workspace>/<THIS-PART>?v=...`).
+4. Create `notion.config.json` in the project folder. It is git-ignored and must never be shared or committed:
+   `{ "token": "secret_xxx", "databaseId": "406154d1892580f1b4cfd532a0a9c005", "refreshMinutes": 5 }`
+5. Run `npm start`. The server syncs at start and then every few minutes. After an edit, open `http://localhost:3000/api/notion/refresh` to update right away.
+   - For static hosting with no Node server, run `npm run notion -- --bake` to write the Notion content into `projects.json`.
+
+**How Notion maps to the site** (column names are not case sensitive, and every column is optional)
+
+| Notion column | On the site |
+|---|---|
+| Projects (title) | Matched to a work by brand name. With more than one card of the same brand, the first card gets the content; add a **Site ID** column (e.g. `avis-plp`) to choose the card. |
+| Text | Card subtitle |
+| Pitch | Headline on the work page |
+| Description | Description |
+| Expertise | Tags |
+| Industry | Industry chips |
+| Clients | Clients |
+| Role, Contribution, Delivery, Outcome, Tools (+ Skills) | Details rows |
+| Credits | Format `Name/Company/Role, Name/Company/Role` |
+| Card, Thumbnail or Cover (files column), or a child page named "Card" | Card picture |
+| Media (files) | Thumbnails (pictures) + card motion (videos / GIFs) — version 2.8, was Video |
+| Images in the page body (or in a child page named "Project") | Work-page gallery. Each image's caption becomes the dark caption box. |
+| Publish | `Hidden` or `Archived` removes the work. A page that matches no existing work is **added** to the Work grid only when Publish = `Published`. Optional extras for new works: **Size** (tall, wide, portrait, landscape, square) and **Agency**. |
+
+- Notion file links expire after an hour, so the server downloads each file once into `public/assets/notion/`.
+- `public/data/notion-cache.json` keeps the last good sync, so the site still works if Notion is down.
+
+<!-- MODIFIED: README.md (version 2.1: downloads images + videos with fresh Figma links) -->
+## Downloading assets (version 2.1)
+The old links in `asset-manifest.json` were short-lived Figma exports, so after about a week every one of them returned 404, images included. The manifest now stores where each asset is in Figma, and the script asks Figma for fresh links every time it runs.
+
+1. In Figma, go to Settings > Security > Personal access tokens and generate a token with "File content: Read only".
+2. Run `FIGMA_TOKEN=<token> npm run assets`, or save the token in a file named `.figma-token` in the project folder and run `npm run assets`.
+   - Thumbnails go to `assets/projects/<id>.png` and videos to `assets/videos/<id>.mp4`.
+   - Cards with only a video get a still frame rendered as their thumbnail.
+   - Client logos go to `assets/clients/*.svg`.
+3. If Figma won't hand out a video file, add the original clip to `asset-manifest.json` as `"assets/videos/<id>.mp4": { "from": "~/Downloads/clip.mp4" }` and run again.
+4. Options: `--only=videos` downloads only the matching paths. `--legacy` also tries the old v04 links for the Nike page, books, tools and icons; those links have expired.
+
+<!-- MODIFIED: README.md (version 2: Figma v05 295:381899) -->
+# files.reiwatanabe.com — version 2
+
+Version 1 = the v9 build (files-reiwatanabe-version1.zip). Version 2 follows Figma v05 (page "DEV", section 295:381899) and its annotations.
+
+## What changed in version 2
+- **Nav**: Work / Clients / Books / Info, no counts. Info accent `#bdbbc9` (`--color-utl-v03`).
+- **Work**: 35 cards in the Figma order and sizes (750x1250, 1250x750, 810x1080, 1080x810, 900x900). The board is 6105 wide. The client pill, subtitle + arrow and tags always show. The pill searches that client.
+- **Opening a work**: 900ms grow from the card while the board fades (uff.cfda.com reference). The page has a top header (pill, subtitle, tags, close), gallery captions (`gallery[].caption`) and a Details panel under the gallery. There is no bottom bar.
+- **Clients**: one stack per agency (`agencies` in projects.json). Coming from Work, the cards fly into their stacks at 50% with no title. Pressing a stack searches that agency.
+- **Books**: works tied to a book (`books[].projects`) stack under its cover. The prototype bar goes transparent while the prototype is in use.
+- **Info** (NEW, `js/templates/rwsInfo.js`): bio, year sections (`info.years` — **placeholder years, please set**), then the Creation / Brand / Agency logo sections.
+
+## Data to fill in (public/data/projects.json)
+- The 13 works marked `"_v2": "NEW in version 2 ..."` need a thumbnail, video, gallery and details.
+- `agencies[].years`: only Rei Watanabe ("12 Years") is known. The others show the work count.
+- `info.years`: placeholders.
+- `books[].projects`: Portfolio / Pitch / Deck are placeholders. Figma shows 9 books; 6 exist.
+- Spaces (not on the v05 grid) moved to `_archived.projects`.
+
+<!-- MODIFIED: README.md (v9: css/global.css is the single token file) -->
+# files.reiwatanabe.com v04
+
+1. `npm run assets` (= `node scripts/download-assets.js --force`) downloads every logo, card image, Nike page image, book sheet and tool icon from Figma into `public/assets/`. The links were exported on Oct 25, 2026 and expire around **Nov 1, 2026**.
+   - Backup: if `rws-assets-bundle.bin` is in your Downloads folder, `npm run unpack` writes the same files without Figma.
+2. Put one hover video per project in `public/assets/videos/<project-id>.mp4` (see the README in that folder).
+3. `node server.js` opens http://localhost:3000 — `#/work`, `#/clients`, `#/books`; `#/file/<project-id>` previews a Figma file. Old `#/projects` / `#/works` links still work.
+
+## Design tokens (v9)
+`public/css/global.css` holds every style value; all other stylesheets only use its variables.
+- **Colors** `--color-*` (Figma Light/RWS-* names), **fonts** `--font*`, **type styles** `--header-*`, `--title-*`, `--titleB-*`, `--titleM-*`, `--paragraph-*`, `--paragraphB-*`, `--label-*` (Figma text styles), plus `.rws-type-*` classes.
+- **Spacers** `--spacer-hair` (1px), `--spacer-xs` (3px), `--spacer01`…`--spacer17` (5 → 300px).
+- **Paddings** named after the Figma layers: `--padding-tab`, `--padding-tab-container`, `--padding-label`, `--padding-badge`, `--padding-badge-title`, `--padding-chip-*`, `--padding-pill`…
+- **Sizes / radii / layers / motion / effects**: `--size-*`, `--radius-*`, `--z-*`, `--motion-*`, `--shadowm/l/s-box-shadow`.
+- `js/global.js` reads motion + layout tokens from this file at boot (`RwsGlobal.apply()`), so change a value once in CSS and the scripts follow.
+- Old `--rws-*` names still work (aliases at the bottom of the token block).
+
+## What's new in v8
+- One set of font sizes on every screen and device (12px chips/body, 14px tabs/pills/status, 70px/105px headings). Only the card board scales with the window now.
+- Colours from Nav02 (ink #151615 on every accent, 1px #f1f3f6 tab outline, #f1f2f7 chips).
+- Card hover: dark client pill, new arrow glyph, white tag pills.
+- Search: the searched tag sits alone at the top-left; the chips only list tags tied to it.
+- Mobile nav: tabs + chevron at the bottom; the chevron opens a tray of chips and pushes the page up.
+- "Flip Phone": 15 labels, then stops; labels stay.
+
+## What's new in v7
+- Every tag (card hover tags, drawer pills, industry / tool / person / company chips) opens `#/search/<tag>`: Work, Agency and Brand sections; the nav only offers tags found in the results; the dark chip's × returns to Work.
+- Books open their Figma prototype (`books[].prototype` in projects.json) with no controls. On a phone held upright the prototype shows as a band with "Flip Phone" labels (one every 100ms, each lives 1s); sideways it plays full screen.
+- Mobile board scrolls in every direction (half-size cards, Figma 719:91620). Phones held sideways stay on the mobile layout.
+- "Available for work" sits top-right on desktop and scrolls with the cards.
+- Book hover can spill past its card and sits above the other cards.
+
+## What's new in v6
+- "Projects" → "Work" (label + route `#/work`; the page id stays `works`).
+- Mobile layout (≤ 768px wide): tabs + status on top, one column of cards, chips fixed at the bottom, stacked project page + drawer.
+- Opening a card scales it up to fill the screen (and back down into the card on close).
+- Project page: 100px white bar (client pill, subtitle, tags, "+"); the drawer adds headline, description, industries, Details (incl. Tools) and Credits.
+- Books: stacked-deck cards that fan out on hover, Process / Case Study / Portfolio / Pitch / Deck chips, dark placeholder page.
+- Real client logos everywhere (card pills, Clients cards, drawer company chips).
+
+## Structure
+- `public/js/global.js` — every shared value (grid, colours, sizes, motion timing, mobile, open transition, ids, data urls)
+- `public/js/rwsMotion.js` — staggered ON (left→right) / OFF (right→left) transitions
+- `public/js/components/` — single pieces: `rwsChip`, `rwsTab`, `rwsCard`
+- `public/js/modules/` — built from components: `rwsCanvas`, `rwsNav`, `rwsModal`, `rwsDrawer`
+- `public/js/templates/` — screens: `rwsShell` (shared nav + board + modal + filters), `rwsLanding` (Work), `rwsClients` (Clients), `rwsBooks` (Books), `rwsFile` (Explore File)
+- `public/js/rwsApp.js` — boot + desktop/mobile switch; `public/js/rwsLog.js` — console logger
+- `public/css/` mirrors the same split: `global.css`, `components/`, `modules/`, `templates/`
+
+Edit projects, tags, sectors, clients, books and credits in `public/data/projects.json`.
+
+## Notion = CMS for cards (version 2.17)
+
+- **Add a picture or video to a brand's Media column** → a NEW work card for that brand appears (Work, Brands, Agency, Info by Year), with the brand's Details page (Notion text, tags, credits, page-body gallery).
+  - Picture + video with the same file name (`dreamforce-2025.png` + `dreamforce-2025.mp4`) = one card (picture = thumbnail, video plays).
+  - The card's shape (tall / portrait / square / landscape / wide) comes from the picture's own size.
+  - The card's title comes from the file name (`fsy-cuisine-thumbnail.png` → "Fsy Cuisine") — rename the file in Notion to change it.
+  - A file named after an existing card id (`avis-web.png`) **replaces** that card's picture; a file named only `<brand>-thumbnail` is the brand's first card's thumbnail; a file whose words match a card's title goes to that card.
+  - Remove the file in Notion → the card disappears on the next sync.
+- **Add a new row** (a brand not on the site) → its Media files become cards. Added unless Publish is Hidden / Archived / Draft. Optional columns: **Logo** (files) for the brand logo, **Sector** for the nav chips.
+- The server re-reads Notion every 2 minutes (`refreshMinutes` in notion.config.json), or right away at http://localhost:3000/api/notion/refresh. Reload the page to see new cards.
+
+## Notion "Cards" database — edit every card in Notion (version 2.19)
+
+Run once: `npm run notion:cards` (creates a **Cards** database next to your Book database, links it to the brand rows, saves `cardsDatabaseId` in notion.config.json and adds one row per card on the site, with its picture). Then:
+
+1. **Open a card's row** in Cards — its property table:
+   - **Card** — the card subtext ("Dreamforce 2025")
+   - **Aspect Ratio** — 3x2 · 2x3 · 1x1 · 5x3 · 3x5
+   - **Description** — image description, bottom-left of the Details page hero (25px in)
+   - **Image** / **Video** — drop a new file to change the card's picture / video
+   - **Brand** — the brand row whose Details page the card opens · **Publish** — Hidden removes the card
+2. **New card**: add a row, fill Card, Brand, Image (+ Aspect Ratio, Description), leave **Site ID** empty.
+3. Open http://localhost:3000/api/notion/refresh (or wait 2 minutes) and reload the site.
+
+The brand row gets a linked **Cards** column, so from a brand you can open each of its cards.
+
+### version 2.21 — Cards live INSIDE each brand row
+`npm run notion:cards` now builds one card template and, inside every brand row page, a **Cards** database made from it — one card page per picture (2 pictures on a row = 2 cards). Open a brand row → its Cards list → click a card to change Image, Aspect Ratio, Card (subtext), Description. New card: add a row to that brand's Cards (Card + Image). Tip: set the Cards view to Gallery with "Card preview: Image".
+
+## How to find, edit and add cards in Notion (version 2.22)
+
+**Find a card**
+1. Open the **Book** database in Notion.
+2. Click a brand row (e.g. *Avis*) to open it as a page.
+3. Scroll down the page: the **Cards** table lists one row per card on the site.
+4. Click a card row (its name, e.g. *Luxury Car Rental*) — it opens with its settings table.
+
+**Edit a card** (in that settings table)
+- **Image** — click it, remove the old file, upload the new picture
+- **Aspect Ratio** — pick 3x2 · 2x3 · 1x1 · 5x3 · 3x5
+- **Card** (the page title) — the subtext next to the brand pill
+- **Description** — the note bottom-left of the Details page
+- **Publish** — Hidden takes the card off the site
+- Leave **Site ID** and **Order** as they are
+
+**Add a new card**
+1. Open the brand row → its **Cards** table → click **+ New** at the bottom of the table.
+2. Type the subtext as the title, add the **Image**, pick the **Aspect Ratio**, write a **Description**.
+3. Leave **Site ID** empty — the site gives the card its id on the next sync.
+
+**New brand**: add a row to Book (title = brand name, fill its text columns), open it, then run `npm run notion:cards` once to give it a Cards table (or copy a Cards table from another brand), and add cards as above.
+
+**See it on the site**: open http://localhost:3000/api/notion/refresh (or wait 2 minutes), then reload the site.
+
+**Duplicates** (a "<brand>-thumbnail" card next to the real card): `npm run notion:cards -- --merge` shows the plan; `npm run notion:cards -- --merge --confirm` moves each picture into its real card and hides the duplicate row (nothing is deleted).
+
+## Notion structure (version 2.23 — Figma 448:339442 annotations)
+
+**Book** database = one row per brand (the Details page):
+- row title = the brand pill on every card ("books>avis: project name")
+- **Text** = Details headline · **Description** = Details paragraph · **Expertise** = the card tags (top 3, same on every card of the brand)
+- **Works** / **Media** columns = files (pictures / videos)
+
+Inside each brand row: **"<Brand> Works"** database = one row per card:
+| Column | What it does |
+|---|---|
+| **Name** | your label for the work ("Avis Homepage") |
+| **Status** | Published = on the site · Drafts = not on the site |
+| **Summary** | the card subtext next to the brand pill ("Luxury Car Rental") |
+| **Aspect Ratio** | 3x2 · 2x3 · 1x1 · 5x3 · 3x5 |
+| **Description** | bottom-left of the Details hero |
+| **Media** | the card picture (+ a video) |
+| Site ID / Order | filled by the script — leave them |
+
+`npm run notion:cards` creates the Works database in every brand (or renames an existing "Cards" one to this layout — nothing deleted) and adds a row per picture. Add a card = **+ New** in the brand's Works table. A "<Brand> Works" sub-page holding the database also works.
+
+Details page: the same-brand row shows the brand's OTHER published cards (not the one open); **Related** at the bottom is a carousel of other brands (same agency first, then a shared sector).
+
+
+## Notion card pages — `npm run notion:works` (v2.24)
+
+Adds one Notion page per card on the site, in the Figma 448:339584 layout:
+**Book → brand row → page "<Brand> Works" → heading "Card" → database "<Brand> Works" → one row per card**
+(Name · Status · Summary · Aspect Ratio · Description · Media · Site ID · Order).
+
+1. `npm run notion:works -- --dry` — lists what it would make, changes nothing.
+2. `npm run notion:works` — makes the pages and uploads each card's picture and video (`--no-media` skips uploads, `--only=avis` does one brand).
+3. Open `http://localhost:3000/api/notion/refresh` to see the changes on the site.
+
+Running it again is safe: cards whose Site ID already has a row are skipped. A brand that already has a "Cards"/"Works" database keeps it (renamed to the Works layout, nothing deleted). To fold duplicates left by earlier runs, use `npm run notion:cards -- --merge` (preview) and then `-- --merge --confirm`.
+
+## Version 2.25 — image-only cards, new Books page, phone layouts, Notion "Book" database
+
+**Site**
+- Work cards show only the picture; the 3 tags fade in on hover (`G.card.showTitle: false` brings the client pill back).
+- Books page (Figma 295:369340): one book per row, vertical scroll only. Move the pointer across a book to flip through its pages (left edge = front cover, right edge = back cover); moving away closes it again. Click opens the prototype. On a phone, drag a finger across the book.
+  - Pages are `books[].steps` in `public/data/projects.json` — the AT&T book's 13 pictures (exported from Figma `ATT/Book/Pages` 485:65025) are in `public/assets/books/book-att-midfunnel/`.
+  - A book without steps shows a closed book with its Figma thumbnail as the cover.
+- Phones only (desktop unchanged), from the Figma 402px frames: Work cards at 25% in 2485px rows you can pan; Agency stacks in one centred column; Books one per row; status pill top-left; Details header floats over the picture with the tags and a dark round close button.
+
+**Notion — `npm run notion:books`**
+1. `npm run notion:books -- --dry` — shows what it would do.
+2. `npm run notion:books` —
+   - renames your brand database **Book → Work** (title only: same rows, same id, nothing else changes; `--no-rename` skips this),
+   - makes a new **Book** database next to it with the same columns as Work (+ Site ID, Status, Prototype),
+   - adds the row **AT&T** → page **AT&T Pages** → heading **Page** → database **AT&T Pages** with one row per page picture (Name, Status, Summary, Description, Media, Order),
+   - saves `bookDatabaseId` in `notion.config.json`.
+3. Open `http://localhost:3000/api/notion/refresh`.
+
+Editing a book in Notion: **Book → AT&T → AT&T Pages**. Swap a picture in **Media**, change **Order** to move a page, set **Status = Drafts** to leave a page out. The **Prototype** column on the AT&T row is the Figma file the book opens. Running the script again only adds what is missing and never deletes anything.
+
+## Version 2.26
+- "Available for work" sits top-left on every screen; a searched tag (e.g. "Instrument ×") sits top-right.
+- Work cards: picture only; on hover the light client pill + subtitle (top-left) and the 3 tags (bottom-left) fade in.
+- Details page (Figma 295:374726): the header floats over the picture (light tags; the white bar comes back once you scroll). The image description stays bottom-left on screen while you scroll the hero, then leaves with it.
+  - **Clients** (was "Related") shows only the names in the work's Notion **Clients** column: an agency shows as its Agency stack (click = search that agency), a brand as its logo cell.
+  - **Explore** module (Figma 495:75961): grey panel + file card + "See the full project →". Hover lifts it; clicking opens the Figma file right there (page picker, zoom, full screen). `G.file.inline: false` = the old new-tab behaviour. Needs the Figma link in Notion.
+- Info: the bio uses the same text style as "Info"; the logo sections at the bottom are off (`G.info.logoSections`).
+
+## Version 2.27 — hover states (Figma 322:47174)
+- Work card hover: dark client pill top-left + the 3 tags bottom-left; the subtitle is a small dark label that follows the cursor.
+- Agency / Info stacks: hovering a thumbnail shows that work's subtitle next to the cursor; the stack's title pill turns dark.
+- Books: the book's subtitle follows the cursor while you flip through it.
+- NEW FILE `public/js/components/rwsCursorTip.js` (the label); settings in `global.js` → `cursorTip` (enabled, offsetX, offsetY).
+
+## Version 2.27b — Details sections (Figma 295:374726, 2026-11-29)
+- Three sections, 125px under each: 1. headline + intro + the brand's other work, 2. Details + Credits + Clients, 3. **Explore File** (75px title above the grey module).
+- Clients: every client is a logo cell (agencies too) — default = the client's logo + a light pill under it; hover = the logo fades, that client's work rises in stacked (the work's subtitle follows the cursor) and the pill turns dark. A Notion Clients value like "ABG / Avis" is split by "/" into two clients.
+
+## Version 2.28 — Details picture carousel (Figma 495:93892)
+- The big picture on a Details page steps through the brand's cards (this card first). Pointer on the left half of the window: "‹ Previous" follows the cursor and the previous card peeks in the bottom-right corner at 25%; right half: "Next ›" and the next card. Click to move. Only the picture reacts.
+- The label bottom-left of the picture is now the card's subtext (e.g. "Luxury Car Rentals") and changes with the picture. `G.hero.captionFrom: 'caption'` brings back the Notion Description.
+- Settings: `global.js` → `hero` (carousel, previousLabel, nextLabel, peekScale, captionFrom).
+
+## Going live — Vercel + GitHub + your GoDaddy domain (version 2.29)
+- `vercel.json` + `api/projects.js` (NEW): Vercel serves `public/` and answers `/api/projects` by reading Notion live. Edits in Notion appear on the site within ~5 minutes — no code change, no redeploy.
+- Files (pictures / videos) stay in Notion; the site uses Notion's links (`remoteFiles`). `public/assets/notion/` and `public/assets/videos-full/` are local-only (see `.gitignore` / `.vercelignore`).
+- Vercel environment variables: `NOTION_TOKEN` (secret — paste it yourself), `NOTION_DATABASE_ID`, `NOTION_CARDS_DATABASE_ID` (if set in notion.config.json), `NOTION_BOOK_DATABASE_ID` (after `npm run notion:books`).
+- `.github/workflows/keep-warm.yml` (NEW): pings the site every 20 min so the Notion copy stays fresh. Set the repo variable `SITE_URL` (e.g. `https://reiwatanabe.com`).
+- Locally nothing changes: `npm start` still runs server.js with downloads into public/assets/notion.
+- Security (version 2.29): `/api/projects` is read-only (GET/HEAD), ignores query strings (no cache-busting of Notion), never shows error details, sends no CORS headers; the Notion token exists only in Vercel's environment variables. `vercel.json` adds HTTPS-only (HSTS), nosniff, referrer and permissions headers. Only `public/` and `api/` are served — `scripts/` (the Notion write scripts) and `server.js` are never reachable on the live site.
+- License: MIT for the code (`LICENSE`). The portfolio content (images, videos, text, logos) is © Rei Watanabe / the clients, all rights reserved.

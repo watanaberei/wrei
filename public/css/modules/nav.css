@@ -1,0 +1,273 @@
+/* ///////////////////////// START public/css/modules/nav.css (MODIFIED) ///////////////////////// */
+/* MODIFIED (version 2.26): searched tag top-right on every screen (status pill top-left, landing.css) */
+/* MODIFIED (version 2.25): phones — status pill top-left (Figma mobile frames) */
+/* MODIFIED (version 2.10, Figma Nav03 295:36673): 40px tabs + tags, one active colour, Agency + Brands tabs */
+/* MODIFIED (v9): tokens only — Figma Nav02 spacing: bar 5px (--spacer01), tabs 1px apart
+   (--spacer-hair), tab-item 10px (--padding-tab) > container 5/10 > label 5/3, chips 49px
+   (--size-chip), Label 14px tab text, Paragraph 12px chips */
+/* MODIFIED (v8, Figma Nav02 455:83217): no round button on desktop, tabs get a 1px outline,
+   mobile tray (tabs + chevron at the bottom), search tag slot top-left */
+/* MODIFIED (v6, Figma 711:73931): inactive tabs + status pill #f1f2f7 / #151615 */
+/* MODIFIED (v4, Figma Nav02 455:83218): bar at the BOTTOM, page tabs left, chips right.
+   Styles for js/modules/rwsNav.js — class names kept from v2/v3. */
+
+.rws-nav-bottom {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: var(--z-nav);
+  width: 100%;
+  height: var(--size-nav);
+  background: transparent;     /* cards show behind the gaps, as in Figma */
+  pointer-events: none;        /* only the tabs / chips catch clicks */
+}
+
+.rws-nav-bottom__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacer05);        /* Figma Nav02 gap 25 */
+  width: 100%;
+  height: 100%;
+  padding: var(--spacer01);
+}
+
+/* ///////////////////////// START page tabs (MODIFIED v4) ///////////////////////// */
+.rws-nav-bottom__pages {
+  display: flex;
+  align-items: center;
+  gap: var(--spacer-hair);
+  flex-shrink: 0;
+  pointer-events: auto;
+}
+
+/* Figma tab-item: 50px, 10px padding, 1px outline, 15px radius */
+.rws-nav-bottom__page {
+  display: flex;
+  align-items: center;
+  height: var(--size-tab);
+  padding: var(--padding-tab);
+  border: var(--stroke-hair) solid var(--color-bse-e05);
+  border-radius: var(--radius-tab);
+  background: var(--color-bse-e04);
+  color: var(--color-ink-e06);
+  transition: background-color var(--motion-duration) var(--motion-easing),
+              color var(--motion-duration) var(--motion-easing);
+}
+
+.rws-nav-bottom__page:not(.is-active):not(.is-disabled):hover { background: var(--color-hover); }
+
+/* Accent per page (rwsNav.js sets --rws-tab-accent from the page id) */
+.rws-nav-bottom__page.is-active {
+  background: var(--rws-tab-accent);
+  color: var(--rws-accent-ink);
+}
+
+.rws-nav-bottom__page.is-disabled { cursor: default; opacity: var(--opacity-disabled); }
+
+/* REMOVED (v4): .rws-nav-bottom__divider (kept as a no-op so old markup stays harmless) */
+.rws-nav-bottom__divider { display: none; }
+/* ///////////////////////// END page tabs (MODIFIED v4) ///////////////////////// */
+
+/* Kept from v2 (bottom-bar Work pill), unused */
+.rws-nav-bottom__work {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: var(--spacer02);
+  border-radius: var(--radius-card);
+  background: var(--color-ink-e06);
+}
+
+.rws-nav-bottom__tags {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;   /* chips sit at the right */
+  margin-left: auto;
+  gap: var(--spacer-hair);
+  flex: 0 1 auto;
+  min-width: var(--spacer-hair);
+  max-width: var(--width-chip-row);
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: var(--radius-round);
+  scrollbar-width: none;
+  pointer-events: auto;
+  transition: opacity var(--motion-scroll-fade) var(--motion-easing);
+}
+
+.rws-nav-bottom__tags::-webkit-scrollbar { display: none; }
+
+/* Figma note: "as user's scroll, the tags fade away" */
+.rws-nav-bottom__tags.is-scroll-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rws-nav-bottom__group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacer-hair);
+  flex-shrink: 0;
+}
+
+/* NEW (v8): desktop has no round button after the chips (Nav02 desktop variants) */
+html:not(.rws-is-mobile) .rws-nav-bottom__more { display: none; }
+
+/* NEW (v8): the searched tag, top-left of the screen (Figma 840:185024)
+   MODIFIED (version 2.26): top-RIGHT — the status pill now owns the top-left */
+.rws-search-slot {
+  position: absolute;
+  right: var(--spacer01);
+  left: auto;
+  top: var(--spacer01);
+  z-index: var(--z-search);
+}
+body.rws-modal-open .rws-search-slot { opacity: 0; pointer-events: none; }
+
+/* ///////////////////////// START more button (NEW v6) ///////////////////////// */
+/* 50px round button (mobile chevron) */
+.rws-nav-bottom__more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--size-button);
+  height: var(--size-button);
+  margin-left: calc(var(--spacer-hair) - var(--spacer05));   /* sits 1px after the chips */
+  border-radius: var(--radius-circle);
+  background: var(--color-bse-e04);
+  color: var(--color-ink-e06);
+  pointer-events: auto;
+  transition: background-color var(--motion-duration) var(--motion-easing);
+}
+
+.rws-nav-bottom__more:hover { background: var(--color-hover); }
+
+.rws-nav-bottom__more svg {
+  display: block;
+  width: var(--size-icon-l);
+  height: var(--size-icon-l);
+  transition: transform var(--motion-duration) var(--motion-easing);
+}
+
+.rws-nav-bottom__bar.is-expanded .rws-nav-bottom__more svg { transform: rotate(45deg); }
+
+/* Expanded: the bar grows upwards and every chip wraps into view */
+.rws-nav-bottom__bar.is-expanded {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: auto;
+  min-height: 100%;
+  align-items: flex-end;
+}
+
+.rws-nav-bottom__bar.is-expanded .rws-nav-bottom__tags {
+  flex-wrap: wrap;
+  max-width: var(--width-chip-row);
+  overflow: visible;
+  border-radius: 0;
+  row-gap: var(--spacer-hair);
+}
+
+.rws-nav-bottom__bar.is-expanded .rws-nav-bottom__group {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  flex-shrink: 1;
+}
+/* ///////////////////////// END more button (NEW v6) ///////////////////////// */
+
+/* ///////////////////////// START status pill (NEW v4) ///////////////////////// */
+/* Figma 332:78317: "Available for work" + 10px green dot, 15px radius */
+.rws-status {
+  display: flex;
+  align-items: center;
+  gap: var(--spacer-xs);
+  padding: var(--padding-status);
+  border-radius: var(--radius-tab);
+  background: var(--color-bse-e04);
+  color: var(--color-ink-e06);
+  font-family: var(--label-font-family);
+  font-size: var(--rws-label-size);
+  line-height: var(--rws-label-line);
+  white-space: nowrap;
+}
+
+.rws-status__label { font-weight: var(--bold); }
+
+.rws-status__dot {
+  width: var(--size-dot);
+  height: var(--size-dot);
+  margin-left: var(--spacer-xs);
+  border-radius: var(--radius-circle);
+  background: var(--color-utl-g03);
+}
+/* ///////////////////////// END status pill (NEW v4) ///////////////////////// */
+/* ///////////////////////// START mobile (MODIFIED v8) ///////////////////////// */
+/* Figma Nav02 mobile (866:155591 / 866:155902): page tabs + 50px chevron along the bottom,
+   chips hidden until the chevron opens the tray (chips wrap under the tabs, 25px apart);
+   the open tray pushes the whole page up (rwsNav.js writes --rws-nav-push). */
+.rws-is-mobile .rws-nav-bottom { height: auto; min-height: var(--size-nav); }
+.rws-is-mobile .rws-nav-bottom__bar {
+  display: grid;
+  grid-template-columns: auto var(--size-button);
+  justify-content: space-between;
+  align-items: center;
+  row-gap: var(--spacer05);
+  height: auto;
+  padding: var(--spacer01);
+}
+.rws-is-mobile .rws-nav-bottom__pages { grid-column: 1; grid-row: 1; }
+.rws-is-mobile .rws-nav-bottom__more {
+  grid-column: 2;
+  grid-row: 1;
+  margin-left: 0;
+  background: var(--color-bse-e04);
+}
+.rws-is-mobile .rws-nav-bottom__more svg { width: var(--size-icon); height: var(--size-icon); }
+.rws-is-mobile .rws-nav-bottom__tags { display: none; }
+/* Open tray */
+.rws-is-mobile .rws-nav-bottom__bar.is-expanded {
+  position: relative;
+  min-height: 0;
+  background: var(--color-bcg-e01);
+}
+.rws-is-mobile .rws-nav-bottom__bar.is-expanded .rws-nav-bottom__more { background: var(--color-ink-e06); color: var(--color-bse-e04); }
+.rws-is-mobile .rws-nav-bottom__bar.is-expanded .rws-nav-bottom__more svg { transform: rotate(180deg); }
+.rws-is-mobile .rws-nav-bottom__bar.is-expanded .rws-nav-bottom__tags {
+  display: flex;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  max-width: none;
+  margin-left: 0;
+  overflow: visible;
+}
+.rws-is-mobile .rws-nav-bottom__bar.is-expanded .rws-nav-bottom__group { flex-wrap: wrap; justify-content: flex-start; flex-shrink: 1; row-gap: var(--spacer-hair); }
+/* The page slides up by the tray height */
+.rws-is-mobile .rws-viewport,
+.rws-is-mobile .rws-booked { transition: translate var(--motion-duration) var(--motion-easing); translate: 0 calc(var(--rws-nav-push) * -1); }
+/* Status pill: MODIFIED (version 2.25, Figma 359:56830 Frame 2147226244): top-LEFT on phones (was top-right) */
+.rws-is-mobile .rws-booked { top: 0; right: auto; left: 0; }
+/* ///////////////////////// END mobile (MODIFIED v8) ///////////////////////// */
+/* ///////////////////////// START nav 03 (NEW version 2.10) ///////////////////////// */
+/* Figma Nav03 295:36673: Work / Agency / Brands / Books / Info, 1px apart. Every tab and tag is
+   40px tall: tab-item 5/10 > container 5/10 > label 5/3 (23px each side), 10px corners,
+   #f1f2f7 / #151615, no outline. Active = ONE colour on every page (ink #151615, #f1f2f7 text). */
+.rws-nav-bottom__page {
+  height: var(--size-tab);
+  padding: var(--padding-tab);
+  border: 0;
+  border-radius: var(--radius-tab);
+}
+.rws-nav-bottom__page.is-active {
+  background: var(--color-ink-e06);
+  color: var(--color-bse-e04);
+}
+.rws-nav-bottom__page.is-active .rws-tab__label { color: var(--color-bse-e04); }
+.rws-nav-bottom__tags .rws-chip { height: var(--size-chip); padding: 0 var(--padding-chip-x); }
+.rws-nav-bottom__tags .rws-chip--filter.is-active { background: var(--color-ink-e06); color: var(--color-bse-e04); }
+/* ///////////////////////// END nav 03 (NEW version 2.10) ///////////////////////// */
+/* ///////////////////////// END public/css/modules/nav.css (MODIFIED) ///////////////////////// */

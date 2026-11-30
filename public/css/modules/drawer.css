@@ -1,0 +1,411 @@
+/* ///////////////////////// START public/css/modules/drawer.css (MODIFIED) ///////////////////////// */
+/* MODIFIED (version 2): NEW header layout (top bar on work pages), book chevron, bar goes
+   transparent while the prototype is used */
+/* MODIFIED (v9): tokens only — headline = Figma "Header" (75/70), Details / Credits = "Title"
+   (50/45), body copy = "Paragraph" (12/15), labels = "Paragraph(B)"; rows 50px apart
+   (--spacer10), bar padding --padding-drawer (25), chips 5px radius */
+/* MODIFIED (v6, Figma 675:73136 bar / 669:72083 open / 669:65287 mobile):
+   - Collapsed: 100px white bar — light client pill + subtitle | light tags | "+"
+   - Open: white sheet; header row (dark client pill, subtitle, tags, dark round X),
+     headline, description, dark industry chips, "Details" + "Credits", dark tool /
+     company chips, light person chips
+   - Mobile: header wraps, rows stack (label above value) */
+/* NEW FILE (v4): public/css/modules/drawer.css — styles for js/modules/rwsDrawer.js */
+
+/* Mount inside the project window: covers it, lets clicks through except on the drawer */
+.rws-modal__drawer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rws-drawer {
+  pointer-events: auto;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;                  /* open sheet covers the page close button */
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--color-white);
+  /* collapsed: only the bar is visible */
+  transform: translateY(calc(100% - var(--size-drawer-bar)));
+  transition: transform var(--motion-drawer) var(--motion-drawer-easing);
+}
+
+.rws-drawer.is-open { transform: translateY(0); }
+
+/* ///////////////////////// START bar (MODIFIED v6) ///////////////////////// */
+/* Bar: client pill + subtitle (left), tags (right), toggle — 25px padding, 50px items */
+.rws-drawer__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacer05);
+  flex-shrink: 0;
+  height: var(--size-drawer-bar);
+  padding: var(--padding-drawer);
+  cursor: pointer;
+}
+
+.rws-drawer.is-open .rws-drawer__bar { cursor: default; }
+
+.rws-drawer__bar-main {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacer05);
+  flex: 1 0 0;
+  min-width: var(--spacer-hair);
+}
+
+.rws-drawer__heading {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+}
+
+/* Client pill (Figma "Clients" pill): logo 20px + name, fully round, 50px tall */
+.rws-drawer__client-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacer02);
+  height: var(--size-tab);
+  padding: 0 var(--spacer04) 0 var(--spacer03);
+  border-radius: var(--radius-round);
+  background: var(--color-bse-e04);
+  color: var(--color-ink-e06);
+  font-family: var(--label-font-family);
+  font-size: var(--rws-label-size);
+  line-height: var(--rws-label-line);
+  white-space: nowrap;
+  transition: background-color var(--motion-drawer) var(--motion-drawer-easing),
+              color var(--motion-drawer) var(--motion-drawer-easing);
+}
+
+.rws-drawer__client-icon {
+  display: block;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  object-fit: contain;
+  transition: filter var(--motion-drawer) var(--motion-drawer-easing);
+}
+
+/* Open: dark pill, white logo (Figma 669:72083) */
+.rws-drawer.is-open .rws-drawer__client-pill { background: var(--color-ink-e06); color: var(--color-white); }
+.rws-drawer.is-open .rws-drawer__client-icon { filter: var(--filter-white); }
+
+/* Subtitle next to the pill (name "title" kept from v4) */
+.rws-drawer__title {
+  margin: 0;
+  padding: 0 var(--spacer04);
+  overflow: hidden;
+  color: var(--color-ink-e06);
+  font-family: var(--label-font-family);
+  font-size: var(--rws-label-size);
+  font-weight: var(--label-font-weight);
+  line-height: var(--rws-label-line);
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rws-drawer__tags {
+  display: flex;
+  align-items: center;
+  gap: var(--spacer-xs);
+  flex-shrink: 0;
+}
+
+.rws-drawer__tags .rws-chip { background: var(--color-bse-e04); }
+
+/* Toggle: "+" (no background) when collapsed, dark round X when open */
+.rws-drawer__toggle { flex-shrink: 0; }
+
+.rws-drawer__toggle-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-button);
+  height: var(--size-button);
+  border-radius: var(--radius-circle);
+  background: transparent;
+  color: var(--color-ink-e06);
+  transition: background-color var(--motion-drawer) var(--motion-drawer-easing),
+              color var(--motion-drawer) var(--motion-drawer-easing);
+}
+
+.rws-drawer__toggle:hover .rws-drawer__toggle-button { background: var(--color-bse-e04); }
+.rws-drawer.is-open .rws-drawer__toggle-button { background: var(--color-close-dark); color: var(--color-white); }
+
+.rws-drawer__toggle svg { display: block; width: var(--size-icon-l); height: var(--size-icon-l); }
+.rws-drawer__icon-open,
+.rws-drawer__icon-close { transition: opacity var(--motion-duration) var(--motion-easing); }
+.rws-drawer__icon-close { opacity: 0; }
+.rws-drawer.is-open .rws-drawer__icon-open { opacity: 0; }
+.rws-drawer.is-open .rws-drawer__icon-close { opacity: 1; }
+/* The open sheet has its own X -> hide the page close button underneath it */
+.rws-modal__window:has(.rws-drawer.is-open) .rws-modal__close { opacity: 0; pointer-events: none; }
+/* ///////////////////////// END bar (MODIFIED v6) ///////////////////////// */
+
+/* ///////////////////////// START body (MODIFIED v9) ///////////////////////// */
+.rws-drawer__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--spacer05) var(--spacer05) var(--spacer15);
+  color: var(--color-black);
+}
+
+.rws-drawer__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacer05);
+  padding: var(--spacer05) 0 var(--spacer10);
+}
+
+/* Figma text style "Header" (headline) */
+.rws-drawer__headline {
+  margin: 0;
+  color: var(--color-black);
+  font-family: var(--header-font-family);
+  font-size: var(--header-font-size);          /* MODIFIED (v9): 75px (was 70px) */
+  font-weight: var(--header-font-weight);
+  font-style: var(--header-font-style-reg);
+  line-height: var(--header-line-height);
+  letter-spacing: var(--header-letter-spacing);
+}
+
+/* Figma text style "Title" (Details / Credits) */
+.rws-drawer__section-title {
+  margin: 0;
+  color: var(--color-black);
+  font-family: var(--title-font-family);
+  font-size: var(--title-font-size);           /* MODIFIED (v9): 50px (was 70px) */
+  font-weight: var(--title-font-weight);
+  font-style: var(--title-font-style);
+  line-height: var(--title-line-height);
+  letter-spacing: var(--title-letter-spacing);
+}
+
+/* Figma text style "Paragraph" */
+.rws-drawer__description {
+  max-width: var(--size-text-max);
+  margin: 0;
+  color: var(--color-black);
+  font-family: var(--paragraph-font-family);
+  font-size: var(--rws-text-size);
+  font-weight: var(--paragraph-font-weight);
+  line-height: var(--rws-text-line);
+}
+
+.rws-drawer__industries,
+.rws-drawer__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacer-xs);
+}
+
+/* Small dark chip (industries, tools, companies): 5px radius, light text */
+.rws-drawer__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacer01);
+  padding: var(--padding-chip-small);
+  border-radius: var(--radius-small);
+  background: var(--color-ink-e06);
+  color: var(--color-bse-e04);
+  font-family: var(--paragraph-font-family);
+  font-size: var(--rws-text-size);
+  line-height: var(--rws-text-line);
+  white-space: nowrap;
+}
+
+.rws-drawer__industry { background: var(--color-industry); }
+/* Figma tools chip: 1px padding, 20px round icon, 5px around the label */
+.rws-drawer__tool,
+.rws-drawer__company { gap: 0; padding: var(--padding-chip-icon); }
+.rws-drawer__tool > span,
+.rws-drawer__company > span { padding: 0 0 0 var(--spacer01); }
+
+.rws-drawer__chip-icon {
+  display: block;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  object-fit: contain;
+  border-radius: var(--radius-circle);
+}
+
+/* Company logos are drawn dark in Figma's logo set -> show them white on the dark chip */
+.rws-drawer__company .rws-drawer__chip-icon { filter: var(--filter-white); border-radius: 0; }
+
+/* Sections: "Details" / "Credits" */
+.rws-drawer__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacer10);
+  padding: var(--spacer10) 0;
+}
+
+/* Details rows: label (Paragraph(B), "Role:") | value — two equal columns, 50px apart */
+.rws-drawer__props {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacer10);
+  margin: 0;
+  color: var(--color-black);
+  font-family: var(--paragraph-font-family);
+  font-size: var(--rws-text-size);
+  line-height: var(--rws-text-line);
+}
+
+.rws-drawer__prop {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--spacer10);
+}
+
+.rws-drawer__props dt { font-weight: var(--paragraphB-font-weight); }
+.rws-drawer__props dt::after { content: ":"; }
+.rws-drawer__props dd { margin: 0; max-width: var(--size-value-max); }
+
+/* Credits: group | (role | person , company) */
+.rws-drawer__credits-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacer10);
+  font-family: var(--paragraph-font-family);
+  font-size: var(--rws-text-size);
+  line-height: var(--rws-text-line);
+}
+
+.rws-drawer__credit-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--spacer10);
+}
+
+.rws-drawer__credit-title { margin: 0; font-weight: var(--paragraphB-font-weight); }
+.rws-drawer__credit-title::after { content: ":"; }
+
+.rws-drawer__credit-rows { display: flex; flex-direction: column; gap: var(--spacer01); }
+
+.rws-drawer__credit-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  column-gap: var(--spacer05);
+}
+
+.rws-drawer__credit-who {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacer-xs);
+}
+
+/* Person chip: light, name + up-right arrow */
+.rws-drawer__person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacer-xs);
+  padding: var(--padding-person);
+  border-radius: var(--radius-small);
+  background: var(--color-bse-e04);
+  color: var(--color-ink-e06);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* MODIFIED (v7): every chip in the drawer is a search link */
+.rws-drawer [data-search] {
+  cursor: pointer;
+  transition: background-color var(--motion-duration) var(--motion-easing),
+              opacity var(--motion-duration) var(--motion-easing);
+}
+.rws-drawer__person:hover { background: var(--color-hover); }
+.rws-drawer__chip[data-search]:hover { opacity: var(--opacity-hover); }
+.rws-drawer__client-pill[data-search]:hover { opacity: var(--opacity-hover); }
+.rws-drawer__person-arrow svg { display: block; }
+.rws-drawer__credit-sep { color: var(--color-ink-e06); }
+/* ///////////////////////// END body (MODIFIED v9) ///////////////////////// */
+
+/* ///////////////////////// START mobile (NEW v6) ///////////////////////// */
+/* Figma 669:65287 (402px): header wraps (pill, subtitle, X on line one, tags below),
+   rows stack with the label above the value; type sizes stay the same as desktop */
+.rws-is-mobile .rws-drawer__bar { height: auto; min-height: var(--size-drawer-bar); padding: var(--spacer03); align-items: flex-start; }
+.rws-is-mobile .rws-drawer__bar-main { flex-wrap: wrap; gap: var(--spacer02); }
+.rws-is-mobile .rws-drawer__tags { display: none; flex-wrap: wrap; flex-shrink: 1; width: 100%; }
+.rws-is-mobile .rws-drawer.is-open .rws-drawer__tags { display: flex; }
+.rws-is-mobile .rws-drawer__title { padding: 0 var(--spacer02); }
+.rws-is-mobile .rws-drawer:not(.is-open) { transform: translateY(calc(100% - var(--size-drawer-bar-mobile))); }
+.rws-is-mobile .rws-drawer:not(.is-open) .rws-drawer__bar { min-height: var(--size-drawer-bar-mobile); }
+.rws-is-mobile .rws-drawer__body { padding: var(--spacer03) var(--spacer03) var(--spacer13); }
+.rws-is-mobile .rws-drawer__intro { gap: var(--spacer04); padding: var(--spacer04) 0 var(--spacer06); }
+.rws-is-mobile .rws-drawer__section { gap: var(--spacer06); padding: var(--spacer06) 0; }
+.rws-is-mobile .rws-drawer__props,
+.rws-is-mobile .rws-drawer__credits-list { gap: var(--spacer06); }
+.rws-is-mobile .rws-drawer__prop,
+.rws-is-mobile .rws-drawer__credit-group { grid-template-columns: 1fr; row-gap: var(--spacer-xs); }
+.rws-is-mobile .rws-drawer__props dt::after,
+.rws-is-mobile .rws-drawer__credit-title::after { content: ""; }
+.rws-is-mobile .rws-drawer__credit-row { display: flex; flex-wrap: wrap; gap: var(--spacer-xs); }
+.rws-is-mobile .rws-drawer__credit-role::after { content: ":"; }
+.rws-is-mobile.rws-is-landscape .rws-drawer__tags { display: flex; flex-wrap: nowrap; width: auto; }   /* phone sideways shows the tags in the bar */
+/* ///////////////////////// END mobile (NEW v6) ///////////////////////// */
+/* ///////////////////////// START header layout (NEW version 2) ///////////////////////// */
+/* Figma v05 Work/details 295:370371: 80px TOP header bar — dark client pill + subtitle left,
+   light tags, the page's dark round close at the right (rwsModal.js). The details body is
+   moved into the page as the Details panel (modal.css .rws-modal__panel). */
+.rws-drawer.rws-drawer--header {
+  top: 0;
+  bottom: auto;
+  height: auto;
+  transform: none;
+  background: var(--color-white);
+}
+.rws-drawer--header .rws-drawer__bar {
+  position: absolute;
+  height: var(--size-header-bar);
+  padding: var(--spacer03) calc(var(--size-close-frame) + var(--spacer01)) var(--spacer03) var(--spacer03);
+  cursor: default;
+}
+.rws-drawer--header .rws-drawer__client-pill { background: var(--color-ink-e06); color: var(--color-white); }
+.rws-drawer--header .rws-drawer__client-icon { filter: var(--filter-white); }
+.rws-drawer--header .rws-drawer__toggle { display: none; }
+/* Scrolled variant: dark tags */
+.rws-drawer--header.is-scrolled .rws-drawer__tags .rws-chip { background: var(--color-ink-e06); color: var(--color-white); }
+.rws-drawer--header .rws-drawer__tags .rws-chip { transition: background-color var(--motion-duration) var(--motion-easing), color var(--motion-duration) var(--motion-easing); }
+
+/* Books: the toggle is a 50px round chevron (Figma Books bar) */
+.rws-drawer__icon-chevron { display: none; }
+.rws-drawer--book .rws-drawer__icon-open { display: none; }
+.rws-drawer--book .rws-drawer__icon-chevron { display: inline; }
+.rws-drawer--book .rws-drawer__toggle-button { background: var(--color-bse-e04); }
+.rws-drawer--book.is-open .rws-drawer__icon-chevron { display: none; }
+
+/* Books: the bar background goes away while the visitor uses the prototype (annotation) */
+.rws-drawer--book .rws-drawer__bar { transition: background-color var(--motion-duration) var(--motion-easing); }
+.rws-modal__window--proto.is-proto-active .rws-drawer--book:not(.is-open) { background: transparent; }
+
+.rws-is-mobile .rws-drawer.rws-drawer--header { transform: none; }
+.rws-is-mobile .rws-drawer--header .rws-drawer__bar {
+  height: auto;
+  min-height: var(--size-drawer-bar-mobile);
+  padding: var(--spacer01) calc(var(--size-close-mobile) + var(--spacer01)) var(--spacer01) var(--spacer01);
+}
+.rws-is-mobile .rws-drawer--header .rws-drawer__tags { display: none; }
+/* ///////////////////////// END header layout (NEW version 2) ///////////////////////// */
+/* ///////////////////////// START active tags (NEW version 2.14) ///////////////////////// */
+/* An open work page: every tag in the header is black (active state) from the start */
+.rws-drawer--header .rws-drawer__tags .rws-chip,
+.rws-drawer--header .rws-drawer__client-pill { background: var(--color-ink-e06); color: var(--color-white); }
+.rws-drawer--header .rws-drawer__tags .rws-chip:hover { opacity: var(--opacity-pill-hover, 0.85); }
+/* ///////////////////////// END active tags (NEW version 2.14) ///////////////////////// */
+/* ///////////////////////// END public/css/modules/drawer.css (MODIFIED) ///////////////////////// */

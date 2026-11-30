@@ -1,0 +1,67 @@
+/* ///////////////////////// START public/css/components/tab.css (MODIFIED) ///////////////////////// */
+/* MODIFIED (v9): tokens only (Figma tab-item > container 5/10 > label 5/3, gap 3px, Label 14px) */
+/* MODIFIED (v3): page-tab variant for the top nav (no dot, ink text when inactive)
+   public/css/components/tab.css — styles for js/components/rwsTab.js
+   ("Booked until Q2" + "Work" pill: indicator dot + bold label + regular count) */
+
+.rws-tab__inner {
+  display: flex;
+  align-items: center;
+  padding: var(--padding-tab-container);
+}
+
+.rws-tab__indicator {
+  position: relative;
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+/* Fallback dot shown until the Figma icon loads */
+.rws-tab__indicator::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--size-dot);
+  height: var(--size-dot);
+  border-radius: var(--radius-circle);
+  background: var(--color-bcg-e01);
+  transform: translate(-50%, -50%);
+}
+
+.rws-tab__inner--booked .rws-tab__indicator::before { background: var(--color-utl-g03); }
+
+.rws-tab__indicator img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--size-dot);
+  height: var(--size-dot);
+  transform: translate(-50%, -50%);
+}
+
+.rws-tab__label {
+  display: inline-flex;
+  gap: var(--spacer-xs);               /* Figma label gap 3px */
+  padding: var(--padding-label);
+  color: var(--color-bcg-e01);
+  font-family: var(--label-font-family);
+  font-size: var(--rws-label-size);    /* Label 14px, same on every screen */
+  line-height: var(--rws-label-line);
+  white-space: nowrap;
+}
+
+.rws-tab__name { font-weight: var(--bold); }
+.rws-tab__count { font-weight: var(--regular); }
+/* ///////////////////////// START page tab (NEW) ///////////////////////// */
+.rws-tab__inner--page { padding: var(--padding-tab-container); }
+.rws-tab__inner--page .rws-tab__label { color: var(--color-ink-e06); }
+/* ///////////////////////// END page tab (NEW) ///////////////////////// */
+/* ///////////////////////// START nav tab (NEW v4) ///////////////////////// */
+/* Figma 346:78861: label regular + count bold, 3px apart */
+.rws-tab__inner--nav { padding: var(--padding-tab-container); }
+.rws-tab__inner--nav .rws-tab__label { color: inherit; }
+.rws-tab__inner--nav .rws-tab__name { font-weight: var(--regular); }
+.rws-tab__inner--nav .rws-tab__count { font-weight: var(--bold); letter-spacing: var(--label-count-letter-spacing); }
+/* ///////////////////////// END nav tab (NEW v4) ///////////////////////// */
+/* ///////////////////////// END public/css/components/tab.css (MODIFIED) ///////////////////////// */

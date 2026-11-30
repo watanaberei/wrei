@@ -1,0 +1,17 @@
+# MODIFIED (version 2.29): keep secrets and the big local media out of GitHub / Vercel
+# secrets — never commit
+.figma-token
+.figd-token-mistake.txt
+notion.config.json
+.env
+.env.*
+# installed packages
+node_modules
+# Notion copies made by the local server (on Vercel the files come straight from Notion)
+public/data/notion-cache.json
+public/assets/notion/
+# 60-second video exports (445 MB, local only)
+public/assets/videos-full/
+# Vercel / macOS
+.vercel
+.DS_Store

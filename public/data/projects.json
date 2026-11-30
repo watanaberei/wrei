@@ -1,0 +1,3807 @@
+{
+  "_note": "MODIFIED (v7): books[].prototype = Figma prototype link (shown without controls); Avis / ABG / Budget gain details + credits (Instrument); NEW ABG client card; client section titles Agency / Brand / Creation. MODIFIED (v6): 'works' page reads 'Work' (route #/work); client logos ship in assets/clients/<slug>.svg (Figma logo_set 75:55995) and are used by filters.clients (card pills, drawer chips) + clientCards; Nike gains 'headline', 'industries', a 'Tools' property and the new credits; NEW books[].sheets (stacked deck) + books[].bookTypes with filters.bookType chips (Process / Case Study / Portfolio / Pitch / Deck). Credits people: [role, person, company, separator?, url?]. MODIFIED (v4): card order + sizes from Figma 503:29274 (tall 716x1074, hero 1100x660, square 840x840, wide 1050x700); 'kind' on every card; Nike gains description / properties / figma; NEW 'status', 'clientCards', 'books'; pages: works (Projects) / clients / books, each with its own chip groups. 'figma.url' = the Figma file or prototype link shown on the Explore File page (null = not set yet). | version 2 (Figma v05 295:381899): 35 work cards, agencies, info, books[].projects, pages.info",
+  "board": {
+    "width": 6105,
+    "height": 4547,
+    "bottomInset": 75
+  },
+  "booked": {
+    "label": "Available for work",
+    "icon": "assets/icons/indicator-booked.svg"
+  },
+  "work": {
+    "label": "Work",
+    "icon": "assets/icons/indicator-work.svg"
+  },
+  "pages": {
+    "works": {
+      "label": "Work",
+      "title": "Work",
+      "route": "works",
+      "chips": [
+        "expertise"
+      ]
+    },
+    "clients": {
+      "label": "Agency",
+      "title": "Agency",
+      "route": "clients",
+      "chips": [
+        "sector"
+      ],
+      "_v2_10": "version 2.10: label + title \"Clients\" -> \"Agency\" (page id / route kept)"
+    },
+    "brands": {
+      "label": "Brands",
+      "title": "Brands",
+      "route": "brands",
+      "chips": [
+        "sector"
+      ],
+      "_v2_10": "NEW version 2.10: one stack per brand (templates/rwsBrands.js)"
+    },
+    "books": {
+      "label": "Books",
+      "title": "Book",
+      "route": "books",
+      "chips": [
+        "bookType"
+      ]
+    },
+    "info": {
+      "label": "Info",
+      "title": "Info",
+      "route": "info",
+      "chips": [
+        "year"
+      ],
+      "_v2_10": "version 2.10: year chips (Present, 2025, 2024 ...) built from the Notion Year column"
+    }
+  },
+  "filters": {
+    "expertise": [
+      "Ecommerce",
+      "3D",
+      "UX",
+      "Product Design",
+      "Systems",
+      "Pitch",
+      "Marketing",
+      "Motion",
+      "Visual",
+      "Branding",
+      "Phasing",
+      "Experiencial",
+      "Experiential",
+      "Typography",
+      "UI"
+    ],
+    "sector": [
+      "Health",
+      "Auto",
+      "Services",
+      "Beauty",
+      "Tech",
+      "Social",
+      "Telecom",
+      "Finance"
+    ],
+    "clients": [
+      {
+        "label": "Aeir",
+        "icon": "assets/clients/aeir.svg"
+      },
+      {
+        "label": "Allergan",
+        "icon": "assets/clients/allergan.svg"
+      },
+      {
+        "label": "AT&T",
+        "icon": "assets/clients/att.svg"
+      },
+      {
+        "label": "Avis",
+        "icon": "assets/clients/avis.svg"
+      },
+      {
+        "label": "Basic",
+        "icon": "assets/clients/basic.svg"
+      },
+      {
+        "label": "Bttr",
+        "icon": "assets/clients/bttr.svg"
+      },
+      {
+        "label": "Budget",
+        "icon": "assets/clients/budget.svg"
+      },
+      {
+        "label": "Canoo",
+        "icon": "assets/clients/canoo.svg"
+      },
+      {
+        "label": "FF",
+        "icon": "assets/clients/faradayfuture.svg"
+      },
+      {
+        "label": "FedEx",
+        "icon": "assets/clients/fedex.svg"
+      },
+      {
+        "label": "Four Seasons",
+        "icon": "assets/clients/fourseasons.svg"
+      },
+      {
+        "label": "FIFA26",
+        "icon": "assets/clients/fifa.svg"
+      },
+      {
+        "label": "Google",
+        "icon": "assets/clients/google.svg"
+      },
+      {
+        "label": "Instrument",
+        "icon": "assets/clients/instrument.svg"
+      },
+      {
+        "label": "MRM",
+        "icon": "assets/clients/mrm.svg"
+      },
+      {
+        "label": "Medialink",
+        "icon": "assets/clients/medialink.svg"
+      },
+      {
+        "label": "Meta",
+        "icon": "assets/clients/meta.svg"
+      },
+      {
+        "label": "Neumad",
+        "icon": "assets/clients/neumad.svg"
+      },
+      {
+        "label": "Noblr",
+        "icon": "assets/clients/noblr.svg"
+      },
+      {
+        "label": "Nike",
+        "icon": "assets/clients/nike.svg"
+      },
+      {
+        "label": "Ourrs",
+        "icon": "assets/clients/ourrs.svg"
+      },
+      {
+        "label": "Left Field Labs",
+        "icon": "assets/clients/leftfieldlabs.svg"
+      },
+      {
+        "label": "Rei Watanabe",
+        "icon": "assets/clients/reiwatanabe.svg"
+      },
+      {
+        "label": "Salesforce",
+        "icon": "assets/clients/salesforce.svg"
+      },
+      {
+        "label": "Samsung",
+        "icon": "assets/clients/samsung.svg"
+      },
+      {
+        "label": "San Diego Zoo",
+        "icon": "assets/clients/sandiegozoo.svg"
+      },
+      {
+        "label": "ServiceNow",
+        "icon": "assets/clients/servicenow.svg"
+      },
+      {
+        "label": "Siberia.io",
+        "icon": "assets/clients/siberiaio.svg"
+      },
+      {
+        "label": "SPC",
+        "icon": "assets/clients/spc.svg"
+      },
+      {
+        "label": "Tacobell",
+        "icon": "assets/clients/tacobell.svg"
+      },
+      {
+        "label": "UCI",
+        "icon": "assets/clients/uci.svg"
+      },
+      {
+        "label": "Wemaste",
+        "icon": "assets/clients/wemaste.svg"
+      },
+      {
+        "label": "32Degree",
+        "icon": "assets/clients/32degree.svg"
+      },
+      {
+        "label": "UFC",
+        "icon": "assets/clients/ufc.svg"
+      },
+      {
+        "label": "Matterport",
+        "icon": "assets/clients/matterport.svg"
+      },
+      {
+        "label": "Qualcomm",
+        "icon": "assets/clients/qualcomm.svg"
+      },
+      {
+        "label": "ArtifactLA",
+        "icon": "assets/clients/artifactla.svg"
+      },
+      {
+        "label": "Clutch.co",
+        "icon": "assets/clients/clutch.svg"
+      },
+      {
+        "label": "Spaces",
+        "icon": "assets/clients/spaces.svg"
+      },
+      {
+        "label": "ABG",
+        "icon": "assets/clients/abg.png"
+      }
+    ],
+    "bookType": [
+      "Process",
+      "Case Study",
+      "Portfolio",
+      "Pitch",
+      "Deck"
+    ]
+  },
+  "projects": [
+    {
+      "id": "avis-web",
+      "figmaNode": "223:70408",
+      "layout": "tall",
+      "x": 0,
+      "y": 0,
+      "width": 750,
+      "mediaHeight": 1250,
+      "brand": "Avis",
+      "subtitle": "Luxury Car Rental",
+      "badge": "Case Study",
+      "tags": [
+        "Branding",
+        "Phasing",
+        "Product Design",
+        "Systems",
+        "Visual"
+      ],
+      "sectors": [
+        "Auto"
+      ],
+      "clients": [
+        "Avis",
+        "ABG",
+        "Instrument"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/avis-web.png"
+      },
+      "video": {
+        "src": "assets/videos/avis-web.mp4",
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": "As part of Avis Budget Group’s larger rebrand, Avis underwent a complete redesign of its digital experience to modernize the brand, elevate usability, and create a more seamless booking journey. While the Parenting Design System established the shared foundation across ABG’s brands, this work focused specifically on bringing the Avis identity to life across key touchpoints. The effort centered on refining the visual system, enhancing core booking flows, and ensuring the distinctive Avis brand voice carried consistently throughout the entire web experience.",
+      "properties": [
+        {
+          "label": "Role",
+          "text": "Product Designer"
+        },
+        {
+          "label": "Contribution",
+          "text": "I contributed to the redesign of Avis by shaping key user flows and applying the Parenting Design System to elevate the brand’s digital experience. I designed core pages including the Home Page, Vehicle Listing Page, Search, and other foundational booking screens. In collaboration with Strategy, I helped pitch concepts, prototype interactions, and deliver development-ready designs that reflected Avis’s updated brand direction. My work ensured that the Avis experience remained distinct while remaining aligned with the broader ABG design framework."
+        },
+        {
+          "label": "Delivery",
+          "text": "We delivered a refreshed digital experience for Avis grounded in the newly established Parenting Design System. This included redesigned core booking journeys—such as Vehicle Listings, Vehicle Detail, Search, and Checkout—ensuring consistency, clarity, and improved usability. We also defined the visual language and interaction patterns specific to the Avis brand, balancing its distinct identity with the shared ABG framework. The result was a scalable, cohesive set of components and screens that modernized the Avis user experience and set the foundation for future enhancements."
+        },
+        {
+          "label": "Outcome",
+          "text": "The Parenting Design System became the unifying framework across the Avis and Budget digital ecosystems, enabling teams to scale design efficiently while maintaining brand cohesion. The refreshed experience modernized key booking flows, improved usability, and established a consistent visual language across both sub-brands. The system supported a 10+ person design team, accelerated implementation, and provided ABG with a scalable foundation for future product and marketing initiatives."
+        },
+        {
+          "label": "Tools",
+          "tools": [
+            "After Effects",
+            "CMS",
+            "Design Systems",
+            "Features",
+            "Figma",
+            "Photoshop",
+            "Prototype",
+            "Strategy",
+            "Theme",
+            "Tokens"
+          ]
+        },
+        {
+          "label": "Credit",
+          "credits": [
+            {
+              "group": "Design",
+              "people": [
+                [
+                  "Creative Director (Design)",
+                  "Andy A",
+                  "Instrument"
+                ],
+                [
+                  "Lead Designer",
+                  "Rei Watanabe",
+                  "Rei Watanabe"
+                ]
+              ]
+            },
+            {
+              "group": "Motion",
+              "people": [
+                [
+                  "Creative Director (Motion)",
+                  "Shane Z",
+                  "Instrument"
+                ],
+                [
+                  "Motion + 3D",
+                  "Motion Team",
+                  "Instrument"
+                ],
+                [
+                  "Lead Designer",
+                  "Rei Watanabe",
+                  "AT&T",
+                  "/"
+                ]
+              ]
+            },
+            {
+              "group": "Production",
+              "people": [
+                [
+                  "Production",
+                  "Production Team",
+                  "Rei Watanabe"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "headline": "Reimagine luxury car rentals",
+      "industries": [
+        "Services",
+        "Transportation"
+      ],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "Instrument",
+      "gallery": [
+        {
+          "type": "full",
+          "src": "assets/projects/avis01.png",
+          "fallback": "assets/projects/avis-web.png",
+          "aspect": "1918 / 2877",
+          "caption": "Avis homepage design was something we took as the core branding language in which its design was intended to be applied across the product"
+        }
+      ],
+      "notionId": "page-12-Avis",
+      "notionText": "Digital Refresh for Luxury Car Rental"
+    },
+    {
+      "id": "aeir-pitch",
+      "figmaNode": "223:70420",
+      "layout": "wide",
+      "x": 0,
+      "y": 0,
+      "width": 1250,
+      "mediaHeight": 750,
+      "brand": "Aeir",
+      "subtitle": "Personalized Scent",
+      "badge": "Case Study",
+      "tags": [
+        "Visual",
+        "Pitch",
+        "Motion"
+      ],
+      "sectors": [
+        "Beauty"
+      ],
+      "clients": [
+        "Aeir"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/aeir-pitch.png"
+      },
+      "video": {
+        "src": "assets/videos/aeir-pitch.mp4",
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": null,
+      "properties": [],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "Rei Watanabe"
+    },
+    {
+      "id": "salesforce-dreamforce",
+      "figmaNode": "223:70426",
+      "layout": "portrait",
+      "x": 0,
+      "y": 0,
+      "width": 810,
+      "mediaHeight": 1080,
+      "brand": "Salesforce",
+      "subtitle": "Dreamforce 2025",
+      "badge": "Case Study",
+      "tags": [
+        "Experiencial",
+        "Marketing",
+        "Visual"
+      ],
+      "sectors": [
+        "Tech"
+      ],
+      "clients": [
+        "Salesforce"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/salesforce-dreamforce.png"
+      },
+      "video": {
+        "src": null,
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": null,
+      "properties": [],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "Left Field Labs",
+      "notionId": "page-3-Salesforce",
+      "notionText": "DF25 City"
+    },
+    {
+      "id": "nike-caitlin1",
+      "figmaNode": "223:71592",
+      "layout": "wide",
+      "x": 0,
+      "y": 0,
+      "width": 1250,
+      "mediaHeight": 750,
+      "brand": "Nike",
+      "subtitle": "Caitlin1’s AR Release",
+      "badge": "Case Study",
+      "tags": [
+        "Experiential",
+        "Marketing",
+        "Visual",
+        "Motion",
+        "3D"
+      ],
+      "sectors": [
+        "Services"
+      ],
+      "clients": [
+        "Nike",
+        "Left Field Labs"
+      ],
+      "thumbnail": {
+        "src": "assets/notion/nike-card-n-shoes-55897c70f3.png"
+      },
+      "gallery": [
+        {
+          "type": "full",
+          "src": "assets/notion/nike-project-n-shoes-fc00d27bed.png",
+          "caption": "N: Shoes"
+        },
+        {
+          "type": "full",
+          "src": "assets/notion/nike-project-viewfinder-front-7cad51ea2f.png",
+          "caption": "Viewfinder: Front"
+        },
+        {
+          "type": "full",
+          "src": "assets/notion/nike-project-viewfinder-back-f61d020c4b.png",
+          "caption": "Viewfinder: Back"
+        }
+      ],
+      "video": {
+        "src": null,
+        "poster": null
+      },
+      "kind": "project",
+      "description": "Part of Nike’s most anticipated launch of the new Caitlin1’s, we created an immersive experience how Caitlin Clark can be larger than life.",
+      "properties": [
+        {
+          "label": "Role",
+          "text": "Lead Designer"
+        },
+        {
+          "label": "Contribution",
+          "text": "From concept to production, I was responsible for creating the initial designs, floor plans, final designs, handoff to developers. Additionally, I created / sourced some of the 3D objects and the motion graphics for 2D elements."
+        },
+        {
+          "label": "Delivery",
+          "text": "Working through 3 rounds of client feedback / approval, final dev ready delivery, animation / flat assets handoff to motion team, printed material, and several updates throughout project."
+        },
+        {
+          "label": "Outcome",
+          "text": "Successful launch of the Caitlin 1 launch campaign with press coverage"
+        },
+        {
+          "label": "Tools",
+          "tools": [
+            "AR",
+            "After Effects",
+            "Blender",
+            "Cinema4D",
+            "Figma",
+            "Figma Weave",
+            "Photoshop",
+            "After Effects",
+            "Blender",
+            "C4D",
+            "Comfy UI",
+            "Figma",
+            "Figma Weave"
+          ]
+        },
+        {
+          "label": "Credit",
+          "credits": [
+            {
+              "group": "Team",
+              "people": [
+                [
+                  "Creative Director (Design)",
+                  "Andy D.",
+                  "Left Field Labs"
+                ],
+                [
+                  "Developement",
+                  "Dev Team",
+                  "Clutch.co"
+                ],
+                [
+                  "Motion + 3D",
+                  "Motion Team",
+                  "Left Field Labs"
+                ],
+                [
+                  "Production",
+                  "Production Team",
+                  "Left Field Labs"
+                ],
+                [
+                  "Lead Designer",
+                  "Rei Watanabe",
+                  "Rei Watanabe"
+                ],
+                [
+                  "Creative Director (Motion)",
+                  "Shane Z",
+                  "Left Field Labs"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "figma": {
+        "name": "NikeCC.fig",
+        "url": null,
+        "preview": "assets/modal/nike-v4-08.png",
+        "previewLogo": "assets/modal/nike-v4-explore-logo.svg",
+        "icon": "assets/icons/figma-file.svg"
+      },
+      "headline": "Augmented reality experience for the Nike Caitlin1",
+      "industries": [
+        "Apparel",
+        "Technology"
+      ],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "Left Field Labs",
+      "notionId": "page-24-Nike",
+      "notionText": "Caitlin1:Larger than Life"
+    },
+    {
+      "id": "avis-display-flow",
+      "figmaNode": null,
+      "kind": "project",
+      "badge": "Case Study",
+      "tags": [
+        "Branding",
+        "Phasing",
+        "Product Design",
+        "Systems",
+        "Visual"
+      ],
+      "sectors": [
+        "Auto"
+      ],
+      "clients": [
+        "Avis",
+        "ABG",
+        "Instrument"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/avis-display-flow.png"
+      },
+      "video": {
+        "src": "assets/videos/avis-display-flow.mp4",
+        "poster": null
+      },
+      "figma": null,
+      "description": "As part of Avis Budget Group’s larger rebrand, Avis underwent a complete redesign of its digital experience to modernize the brand, elevate usability, and create a more seamless booking journey. While the Parenting Design System established the shared foundation across ABG’s brands, this work focused specifically on bringing the Avis identity to life across key touchpoints. The effort centered on refining the visual system, enhancing core booking flows, and ensuring the distinctive Avis brand voice carried consistently throughout the entire web experience.",
+      "properties": [
+        {
+          "label": "Role",
+          "text": "Product Designer"
+        },
+        {
+          "label": "Contribution",
+          "text": "I contributed to the redesign of Avis by shaping key user flows and applying the Parenting Design System to elevate the brand’s digital experience. I designed core pages including the Home Page, Vehicle Listing Page, Search, and other foundational booking screens. In collaboration with Strategy, I helped pitch concepts, prototype interactions, and deliver development-ready designs that reflected Avis’s updated brand direction. My work ensured that the Avis experience remained distinct while remaining aligned with the broader ABG design framework."
+        },
+        {
+          "label": "Delivery",
+          "text": "We delivered a refreshed digital experience for Avis grounded in the newly established Parenting Design System. This included redesigned core booking journeys—such as Vehicle Listings, Vehicle Detail, Search, and Checkout—ensuring consistency, clarity, and improved usability. We also defined the visual language and interaction patterns specific to the Avis brand, balancing its distinct identity with the shared ABG framework. The result was a scalable, cohesive set of components and screens that modernized the Avis user experience and set the foundation for future enhancements."
+        },
+        {
+          "label": "Outcome",
+          "text": "The Parenting Design System became the unifying framework across the Avis and Budget digital ecosystems, enabling teams to scale design efficiently while maintaining brand cohesion. The refreshed experience modernized key booking flows, improved usability, and established a consistent visual language across both sub-brands. The system supported a 10+ person design team, accelerated implementation, and provided ABG with a scalable foundation for future product and marketing initiatives."
+        },
+        {
+          "label": "Tools",
+          "tools": [
+            "After Effects",
+            "CMS",
+            "Design Systems",
+            "Features",
+            "Figma",
+            "Photoshop",
+            "Prototype",
+            "Strategy",
+            "Theme",
+            "Tokens"
+          ]
+        }
+      ],
+      "_v2": "NEW in version 2 (Figma v05) — add thumbnail / video / gallery / details",
+      "brand": "Avis",
+      "subtitle": "Product Display Flow",
+      "agency": "Basic",
+      "layout": "portrait",
+      "width": 810,
+      "mediaHeight": 1080,
+      "x": 0,
+      "y": 0,
+      "notionText": "Digital Refresh for Luxury Car Rental",
+      "headline": "Reimagine luxury car rentals",
+      "industries": [
+        "Services",
+        "Transportation"
+      ],
+      "notionId": "page-12-Avis"
+    },
+    {
+      "id": "budget-web",
+      "figmaNode": "223:70424",
+      "layout": "square",
+      "x": 0,
+      "y": 0,
+      "width": 900,
+      "mediaHeight": 900,
+      "brand": "Budget",
+      "subtitle": "Affordable Car Rentals",
+      "badge": null,
+      "tags": [
+        "Branding",
+        "Phasing",
+        "Product Design",
+        "Systems",
+        "Visual"
+      ],
+      "sectors": [
+        "Auto"
+      ],
+      "clients": [
+        "Budget",
+        "ABG",
+        "Instrument"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/budget-web.png"
+      },
+      "video": {
+        "src": "assets/videos/budget-web.mp4",
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": "Budget is one of the core sub-brands within Avis Budget Group, serving customers with accessible, value-driven rental experiences. As part of ABG’s broader transformation, Budget underwent a full refresh of its digital identity and user experience. Our team was tasked with redefining the brand’s visual language, modernizing its booking journey, and aligning it with the new Parenting Design System while preserving Budget’s distinct personality within the ABG ecosystem.",
+      "properties": [
+        {
+          "label": "Role",
+          "text": "Product Designer"
+        },
+        {
+          "label": "Contribution",
+          "text": "I played a key role in bringing the new Parenting Design System into the Budget ecosystem, adapting and extending it to match the brand’s unique visual and experiential identity. I collaborated across design and strategy teams to refine core flows—such as search, vehicle listings, and checkout—ensuring they aligned with Budget’s brand principles while maintaining system-wide consistency. I also contributed to the componentization and documentation efforts that enabled the larger team to scale the work efficiently across additional Budget screens and features."
+        },
+        {
+          "label": "Delivery",
+          "text": "We delivered a fully adapted version of the Parenting Design System tailored to Budget’s brand expression, ensuring consistency with ABG’s overarching framework while giving Budget its own distinct visual voice. This included applying the updated design language across key booking flows—Search, Vehicle Listings, Vehicle Detail, Discovery, and Checkout—as well as refining components, typography, color, and interaction patterns specific to Budget. The work resulted in a cohesive, scalable system that supported rapid production of additional screens throughout the broader redesign effort."
+        },
+        {
+          "label": "Outcome",
+          "text": "The adapted design system provided Budget with a clear, scalable foundation for its refreshed digital experience. By extending the Parenting Design System into a Budget-specific variant, the team was able to rapidly produce new screens, maintain visual cohesion, and streamline collaboration across design and development. The result was a more consistent, modern, and efficient ecosystem that supported Budget’s brand goals while remaining tightly aligned with the broader ABG framework"
+        },
+        {
+          "label": "Tools",
+          "tools": [
+            "CMS",
+            "Design Systems",
+            "Features",
+            "Figma",
+            "Photoshop",
+            "Prototype",
+            "Strategy",
+            "Theme",
+            "Tokens"
+          ]
+        },
+        {
+          "label": "Credit",
+          "credits": [
+            {
+              "group": "Design",
+              "people": [
+                [
+                  "Creative Director (Design)",
+                  "Andy A",
+                  "Instrument"
+                ],
+                [
+                  "Lead Designer",
+                  "Rei Watanabe",
+                  "Rei Watanabe"
+                ]
+              ]
+            },
+            {
+              "group": "Motion",
+              "people": [
+                [
+                  "Creative Director (Motion)",
+                  "Shane Z",
+                  "Instrument"
+                ],
+                [
+                  "Motion + 3D",
+                  "Motion Team",
+                  "Instrument"
+                ],
+                [
+                  "Lead Designer",
+                  "Rei Watanabe",
+                  "AT&T",
+                  "/"
+                ]
+              ]
+            },
+            {
+              "group": "Production",
+              "people": [
+                [
+                  "Production",
+                  "Production Team",
+                  "Rei Watanabe"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "headline": "Budget web experience",
+      "industries": [
+        "Services",
+        "Transportation"
+      ],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "Instrument",
+      "notionId": "page-13-Budget",
+      "notionText": "Digital Refresh for affordable Car Rentals"
+    },
+    {
+      "id": "tacobell-app",
+      "figmaNode": "223:70411",
+      "layout": "wide",
+      "x": 0,
+      "y": 0,
+      "width": 1250,
+      "mediaHeight": 750,
+      "brand": "Taco Bell",
+      "subtitle": "Purchase Flow",
+      "badge": "Case Study",
+      "tags": [
+        "Product Design",
+        "Visual",
+        "UX"
+      ],
+      "sectors": [
+        "Services"
+      ],
+      "clients": [
+        "Tacobell"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/tacobell-app.png"
+      },
+      "video": {
+        "src": "assets/videos/tacobell-app.mp4",
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": "Taco Bell has continually evolved its digital presence to reflect its bold, playful brand while meeting the expectations of a rapidly growing mobile-first audience. I was engaged to help reimagine key elements of their digital ecosystem—elevating the visual expression, refining user flows, and introducing new interaction patterns that aligned with Taco Bell’s distinct personality and modern customer experience.",
+      "properties": [
+        {
+          "label": "Contribution",
+          "text": "I helped define the visual direction, user experience, system, and framework for Taco Bell’s updated digital experience. Working closely with the creative and product teams, I explored new ways to translate the brand’s bold, expressive identity into UI elements, motion behaviors, and user flows across key moments of the mobile and web experience. My contributions focused on elevating the visual language, refining navigation and ordering pathways, and shaping concepts that informed the next phase of Taco Bell’s digital evolution."
+        },
+        {
+          "label": "Delivery",
+          "text": "We delivered a refined digital direction that modernized Taco Bell’s mobile and web experience. This included updated visual treatments, new interaction patterns, and reimagined user flows across key ordering and navigation moments. The work also introduced a strengthened motion and UI language that brought the brand’s bold, playful personality into the product experience. These concepts served as foundations for future development and informed the next iteration of Taco Bell’s digital ecosystem."
+        },
+        {
+          "label": "Outcome",
+          "text": "The refreshed digital direction provided Taco Bell with a clearer, more expressive vision for its next-generation mobile and web experience. The updated visual language and interaction patterns helped align cross-functional teams around a unified design direction, informing future product development and brand initiatives. The work strengthened the connection between Taco Bell’s bold identity and its digital touchpoints, setting the stage for a more cohesive and engaging customer experience."
+        }
+      ],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "Basic",
+      "notionId": "page-7-Taco Bell (1)",
+      "notionText": "App Redesign"
+    },
+    {
+      "id": "nike-caitlin1-specs",
+      "figmaNode": null,
+      "kind": "project",
+      "badge": "Case Study",
+      "tags": [
+        "Experiential",
+        "Marketing",
+        "Visual",
+        "Motion",
+        "3D"
+      ],
+      "sectors": [
+        "Services"
+      ],
+      "clients": [
+        "Nike",
+        "Left Field Labs"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/nike-caitlin1-specs.png"
+      },
+      "video": {
+        "src": null,
+        "poster": null
+      },
+      "figma": null,
+      "description": "Part of Nike’s most anticipated launch of the new Caitlin1’s, we created an immersive experience how Caitlin Clark can be larger than life.",
+      "properties": [
+        {
+          "label": "Role",
+          "text": "Lead Designer"
+        },
+        {
+          "label": "Contribution",
+          "text": "From concept to production, I was responsible for creating the initial designs, floor plans, final designs, handoff to developers. Additionally, I created / sourced some of the 3D objects and the motion graphics for 2D elements."
+        },
+        {
+          "label": "Delivery",
+          "text": "Working through 3 rounds of client feedback / approval, final dev ready delivery, animation / flat assets handoff to motion team, printed material, and several updates throughout project."
+        },
+        {
+          "label": "Outcome",
+          "text": "Successful launch of the Caitlin 1 launch campaign with press coverage"
+        },
+        {
+          "label": "Tools",
+          "tools": [
+            "AR",
+            "After Effects",
+            "Blender",
+            "Cinema4D",
+            "Figma",
+            "Figma Weave",
+            "Photoshop",
+            "After Effects",
+            "Blender",
+            "C4D",
+            "Comfy UI",
+            "Figma",
+            "Figma Weave"
+          ]
+        },
+        {
+          "label": "Credit",
+          "credits": [
+            {
+              "group": "Team",
+              "people": [
+                [
+                  "Creative Director (Design)",
+                  "Andy D.",
+                  "Left Field Labs"
+                ],
+                [
+                  "Developement",
+                  "Dev Team",
+                  "Clutch.co"
+                ],
+                [
+                  "Motion + 3D",
+                  "Motion Team",
+                  "Left Field Labs"
+                ],
+                [
+                  "Production",
+                  "Production Team",
+                  "Left Field Labs"
+                ],
+                [
+                  "Lead Designer",
+                  "Rei Watanabe",
+                  "Rei Watanabe"
+                ],
+                [
+                  "Creative Director (Motion)",
+                  "Shane Z",
+                  "Left Field Labs"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "_v2": "NEW in version 2 (Figma v05) — add thumbnail / video / gallery / details",
+      "brand": "Nike",
+      "subtitle": "Caitlin1’s Release: Specs",
+      "agency": "Left Field Labs",
+      "layout": "wide",
+      "width": 1250,
+      "mediaHeight": 750,
+      "x": 0,
+      "y": 0,
+      "notionText": "Caitlin1:Larger than Life",
+      "headline": "Augmented reality experience for the Nike Caitlin1",
+      "gallery": [
+        {
+          "type": "full",
+          "src": "assets/notion/nike-project-n-shoes-fc00d27bed.png",
+          "caption": "N: Shoes"
+        },
+        {
+          "type": "full",
+          "src": "assets/notion/nike-project-viewfinder-front-7cad51ea2f.png",
+          "caption": "Viewfinder: Front"
+        },
+        {
+          "type": "full",
+          "src": "assets/notion/nike-project-viewfinder-back-f61d020c4b.png",
+          "caption": "Viewfinder: Back"
+        }
+      ],
+      "notionId": "page-24-Nike"
+    },
+    {
+      "id": "ourrs-ecommerce",
+      "figmaNode": "223:70416",
+      "layout": "landscape",
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "mediaHeight": 810,
+      "brand": "Ourrs",
+      "subtitle": "Themed Local Ceramics",
+      "badge": "Gallery",
+      "tags": [
+        "Branding",
+        "Ecommerce",
+        "Product Design",
+        "Systems",
+        "UX",
+        "Visual"
+      ],
+      "sectors": [
+        "Services"
+      ],
+      "clients": [
+        "Ourrs",
+        "Rei Watanabe"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/ourrs-ecommerce.png"
+      },
+      "video": {
+        "src": null,
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": "Ourrs is a online store that provides momentary experience that articulate culture, space, and time through the stories and representation of the unique qualities behind the form of the art, artist, audience.",
+      "properties": [
+        {
+          "label": "Contribution",
+          "text": "I am the creator and developer of Ourrs. In a span of around a year and a half, we created wireframes, design prototypes, and developed prototypes to validate ideas. I worked hard with my partner, Miriam to shape the brand and identity system. I am also the developer which was a part of me trying to understand more about what I am designing for and the challenges that may come with the deliveries."
+        },
+        {
+          "label": "Delivery",
+          "text": "A functional web application / theme that works off of Shopify’s CMS that was created specifically for management of data, editing, social functionality, etc. With that, we implemented a modular product grid and a semi automated workflow to upload new collections which has its unique generated partnership-branding, collaterals, imagery, product details, and artist profiles."
+        },
+        {
+          "label": "Outcome",
+          "text": "Ourrs is currently being developed and is in route to be available to the public by the end of 2027."
+        }
+      ],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "Rei Watanabe",
+      "notionId": "page-0-Ourrs",
+      "notionText": "Handmade Homegood Essentials"
+    },
+    {
+      "id": "fourseasons-experience",
+      "figmaNode": null,
+      "kind": "project",
+      "badge": "Case Study",
+      "tags": [
+        "Product Design",
+        "UX",
+        "Visual"
+      ],
+      "sectors": [
+        "Services"
+      ],
+      "clients": [
+        "Four Seasons",
+        "MRM"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/fourseasons-experience.png"
+      },
+      "video": {
+        "src": null,
+        "poster": null
+      },
+      "figma": null,
+      "description": "Four Seasons Yacht provides beyond luxury cruise vacations which comes with legendary service & ultra-luxe suites. As a part of the largely anticipated launch, they wanted to also provide the exceptional experience Four Seasons is known for, on their digital experience through a beautifully curated experience that is personalized to the user’s needs. Additionally, we created a way for customers to book reservations online.",
+      "properties": [
+        {
+          "label": "Role",
+          "text": "Product Designer"
+        },
+        {
+          "label": "Contribution",
+          "text": "I was brought onto the project after the core brand and visual direction had been established. My role focused on expanding the Four Seasons Yacht digital experience—designing new pages, extending existing components, and refining the UX to support additional content and features. I translated the established visual system into a broader set of layouts and interactions, ensuring consistency, elegance, and cohesion as the site grew beyond the initial design phase."
+        },
+        {
+          "label": "Delivery",
+          "text": "We delivered an expanded suite of digital assets and page designs that extended the existing Four Seasons Yacht visual system while supporting new features and content needs. This included designing self-service booking flows integrated with a third-party provider, as well as new sections for food and beverage offerings, personalization options, and interactive floor-plan explorations. I also created clear entry points and UX pathways that guided users into these expanded experiences. All work aligned seamlessly with the established brand direction, enabling the site to scale cohesively as the digital ecosystem evolved."
+        },
+        {
+          "label": "Outcome",
+          "text": "The expanded experience provided Four Seasons Yachts with a more robust and scalable digital platform capable of supporting its evolving offerings. By introducing self-service booking, personalized journey paths, enhanced food and beverage content, and an interactive floor plan, the site became far more informative, intuitive, and engaging for prospective guests. The new modules and entry points strengthened the storytelling of the yacht experience and offered clearer pathways to conversion, all while maintaining the refined visual standards of the Four Seasons brand."
+        }
+      ],
+      "_v2": "NEW in version 2 (Figma v05) — add thumbnail / video / gallery / details",
+      "brand": "Four Seasons",
+      "subtitle": "Personalizing Luxury Experience",
+      "agency": "MRM",
+      "layout": "landscape",
+      "width": 1080,
+      "mediaHeight": 810,
+      "x": 0,
+      "y": 0,
+      "industries": [
+        "Hospitality"
+      ],
+      "notionId": "page-19-Four Seasons",
+      "notionText": "Luxury Online Experience",
+      "_videoNote": "version 2.6: the Figma export of this frame came out black — add the clip in Notion (Video column) or ask for a re-export"
+    },
+    {
+      "id": "faradayfuture-ff01",
+      "figmaNode": "223:70423",
+      "layout": "wide",
+      "x": 0,
+      "y": 0,
+      "width": 1250,
+      "mediaHeight": 750,
+      "brand": "FF01",
+      "subtitle": "Car of Concepts",
+      "badge": "Gallery",
+      "tags": [
+        "Branding",
+        "Motion",
+        "Typography",
+        "Visual"
+      ],
+      "sectors": [
+        "Auto"
+      ],
+      "clients": [
+        "FF"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/faradayfuture-ff01.png"
+      },
+      "video": {
+        "src": null,
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": null,
+      "properties": [
+        {
+          "label": "Role",
+          "text": "Lead Designer"
+        },
+        {
+          "label": "Tools",
+          "tools": [
+            "After Effects",
+            "Figma",
+            "Identity Systems",
+            "Typography"
+          ]
+        }
+      ],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "SPC",
+      "industries": [
+        "Automotive",
+        "Technology"
+      ],
+      "notionId": "page-17-FF01",
+      "notionText": "Car of Concepts"
+    },
+    {
+      "id": "avis-web-02",
+      "figmaNode": "223:70410",
+      "layout": "portrait",
+      "x": 0,
+      "y": 0,
+      "width": 810,
+      "mediaHeight": 1080,
+      "brand": "AT&T",
+      "subtitle": "Reimagined: Wireless",
+      "badge": "Case Study",
+      "tags": [
+        "Marketing",
+        "Systems",
+        "UX",
+        "Visual"
+      ],
+      "sectors": [
+        "Telecom"
+      ],
+      "clients": [
+        "AT&T",
+        "Basic"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/avis-web-02.png"
+      },
+      "video": {
+        "src": "assets/videos/avis-web-02.mp4",
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": "AT&T engaged digital as a primary commercial lever to modernize its customer journey. The work combined deep low- to mid-funnel audits with actionable design strategy, mapping the end-to-end ecosystem and translating insights into recommendations that were both strategically grounded and operationally feasible.",
+      "properties": [
+        {
+          "label": "Role",
+          "text": "Product Designer"
+        },
+        {
+          "label": "Contribution",
+          "text": "I contributed to the initial phase of the engagement, focusing on AT&T’s core web experiences—specifically low- and mid-funnel flows and the site’s navigation paradigm. I helped redesign key surfaces including the homepage, PLPs, and PDPs, with an emphasis on clarifying purchase paths, reducing friction, and increasing customer confidence throughout the decision-making journey."
+        },
+        {
+          "label": "Delivery",
+          "text": "I delivered a comprehensive set of foundational outputs, including a site-wide experience audit, UX frameworks and mental models, system behaviors, and scalable UI patterns. The work also included targeted, high-impact design updates and continuity considerations across platforms to ensure consistency and usability at scale."
+        },
+        {
+          "label": "Outcome",
+          "text": "The engagement resulted in updated low- and mid-funnel experiences across the homepage, PLPs, and PDPs—creating clearer purchase paths, reducing friction, and improving overall customer confidence. In addition, the work established a durable framework for future visual design updates, enabling AT&T teams to continue evolving the experience with consistency and clarity."
+        },
+        {
+          "label": "Tools",
+          "tools": [
+            "Audit",
+            "CMS",
+            "Design Systems",
+            "Figma",
+            "Modules",
+            "User Journey",
+            "Wireframe"
+          ]
+        }
+      ],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "Basic",
+      "industries": [
+        "Technology",
+        "Telecommunications"
+      ],
+      "notionId": "page-11-ATT",
+      "notionText": "Mid-funnel"
+    },
+    {
+      "id": "uci-app",
+      "figmaNode": "223:70425",
+      "layout": "portrait",
+      "x": 0,
+      "y": 0,
+      "width": 810,
+      "mediaHeight": 1080,
+      "brand": "UCI",
+      "subtitle": "First Hospital App",
+      "badge": "Case Study",
+      "tags": [
+        "Product Design",
+        "Systems",
+        "UX",
+        "Visual"
+      ],
+      "sectors": [
+        "Health"
+      ],
+      "clients": [
+        "UCI"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/uci-app.png"
+      },
+      "video": {
+        "src": "assets/videos/uci-app.mp4",
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": "UC irvine sets out to shape the future of hospital experiences by taking a bold step towards technology, launching their very first patient facing App and Management Portal for their Care Connect staff. CareConnect+ was designed to bridge the gap between patients, providers, and hospital operations—bringing clarity, accessibility, and modern digital workflows to an experience that had traditionally been fragmented. The app empowers patients to seamlessly manage their healthcare from their phones, including scheduling appointments, joining video visits , messaging clinicians, reviewing records, and coordinating follow-up care. Built in parallel with an internal CareConnect staff portal, the platform supports both sides of the healthcare journey, creating a unified ecosystem that elevates the quality, transparency, and efficiency of the hospital experience.",
+      "properties": [
+        {
+          "label": "Contribution",
+          "text": "I served as the lead product designer responsible for shaping the end-to-end patient and staff experience for UC Irvine’s first hospital app. Working alongside a creative director and a lead brand designer, I defined the UX architecture, designed the full UI system, and delivered development-ready flows spanning appointment scheduling, video visits via Epic, secure messaging, record management, and CareConnect staff tools. My role extended from early research and beta-user feedback through final specifications, ensuring the product launched as a cohesive, intuitive, and clinically reliable experience for both patients and hospital staff."
+        },
+        {
+          "label": "Delivery",
+          "text": "I delivered a fully realized, launch-ready product ecosystem that included the complete patient-facing CareConnect+ app and the accompanying CareConnect staff management portal. This covered end-to-end UX workflows, high-fidelity UI design, design system components, accessibility considerations, interaction patterns, and detailed developer specifications aligned with Epic’s technical constraints. I also collaborated closely with engineering and clinical stakeholders throughout beta testing, iterating on flows for scheduling, video visits, messaging, and record access to ensure the experience met both hospital requirements and real patient needs."
+        },
+        {
+          "label": "Outcome",
+          "text": "The project resulted in UC Irvine’s first fully launched, patient-facing mobile app and staff management portal—establishing a new digital standard for the hospital’s care ecosystem. Early beta adoption validated the usability and clarity of the experience, with patients successfully scheduling visits, joining Epic-powered video appointments, and communicating directly with their care teams. For staff, the portal streamlined calendar management, follow-up coordination, and patient communication. The launch provided UC Irvine with a scalable digital foundation that modernized their care delivery model and set the stage for ongoing feature expansion across the health system."
+        }
+      ],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "Rei Watanabe",
+      "notionId": "page-8-UCI (1)",
+      "notionText": "First Hospital App"
+    },
+    {
+      "id": "noblr-app",
+      "figmaNode": "223:70421",
+      "layout": "landscape",
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "mediaHeight": 810,
+      "brand": "Noblr",
+      "subtitle": "Telematic Auto Insurance",
+      "badge": "Case Study",
+      "tags": [
+        "Product Design",
+        "Systems",
+        "UX",
+        "Visual"
+      ],
+      "sectors": [
+        "Finance"
+      ],
+      "clients": [
+        "Noblr",
+        "Rei Watanabe"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/noblr-app.png"
+      },
+      "video": {
+        "src": null,
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": "Noblr is an app-based auto insurance startup company that tracks users data, providing drivers with rates based on their driving patterns. The app reimagines how drivers engage with their insurance through real-time data, transparent pricing, and a modern digital experience. Built around the idea of rewarding safer driving habits, the product combines telematics, personalized insights, and seamless policy management inside a single mobile app. Designed to feel more like a smart, everyday tool than a traditional insurance product, Noblr empowers users to track their driving performance, adjust behavior, manage coverage, and access support—all with a clean, intuitive interface that aligns with the brand’s forward-thinking approach to mobility.",
+      "properties": [
+        {
+          "label": "Contribution",
+          "text": "As a lead product designer on the Noblr team, I was responsible for shaping key parts of the mobile experience and extending the brand’s visual system across new and existing features. My work spanned user flows, high-fidelity UI, interaction patterns, documentation, UXand data-driven components that helped drivers understand their behavior scores, manage policies, and navigate claims more intuitively. Collaborating closely with product, engineering, and data science, I translated complex telematics insights into approachable, user-friendly interfaces that reinforced Noblr’s mission to make car insurance smarter, clearer, and more engaging."
+        },
+        {
+          "label": "Delivery",
+          "text": "I delivered a fully functional app with a set of production-ready mobile experiences that expanded and refined Noblr’s behavior-based insurance app. This included end-to-end UX for new features, high-fidelity UI across key policy and telematics screens, and interaction patterns that clarified how driving behavior affects pricing. I also contributed to component-level design system updates, ensuring visual and functional consistency as the product scaled. Throughout the process, I partnered closely with engineering and data teams to translate real-time driving insights into clear, actionable interfaces that were both intuitive for users and feasible for implementation."
+        },
+        {
+          "label": "Outcome",
+          "text": "The completed Noblr app launched as a fully realized, end-to-end product shaped through comprehensive UI and UX design ownership. The experience offered drivers a clear, modern, and trustworthy way to understand their behavior scores, manage policies, and navigate claims—all grounded in a cohesive visual system and intuitive workflows I established from the ground up. The clarity and accessibility of the redesigned telematics features improved user comprehension and engagement, while the scalable design system enabled the team to continue expanding the product long after launch. Together, these outcomes strengthened Noblr’s position as an innovative, data-driven insurance provider and set a strong foundation for future growth."
+        }
+      ],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "Rei Watanabe",
+      "notionId": "page-25-Noblr",
+      "notionText": "Fully Digital Insurance"
+    },
+    {
+      "id": "fourseasons-yacht",
+      "figmaNode": "223:70428",
+      "layout": "wide",
+      "x": 0,
+      "y": 0,
+      "width": 1250,
+      "mediaHeight": 750,
+      "brand": "Four Seasons",
+      "subtitle": "Luxury Yacht Cruise",
+      "badge": "Case Study",
+      "tags": [
+        "Product Design",
+        "UX",
+        "Visual"
+      ],
+      "sectors": [
+        "Services"
+      ],
+      "clients": [
+        "Four Seasons",
+        "MRM"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/fourseasons-yacht.png"
+      },
+      "video": {
+        "src": null,
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": "Four Seasons Yacht provides beyond luxury cruise vacations which comes with legendary service & ultra-luxe suites. As a part of the largely anticipated launch, they wanted to also provide the exceptional experience Four Seasons is known for, on their digital experience through a beautifully curated experience that is personalized to the user’s needs. Additionally, we created a way for customers to book reservations online.",
+      "properties": [
+        {
+          "label": "Role",
+          "text": "Product Designer"
+        },
+        {
+          "label": "Contribution",
+          "text": "I was brought onto the project after the core brand and visual direction had been established. My role focused on expanding the Four Seasons Yacht digital experience—designing new pages, extending existing components, and refining the UX to support additional content and features. I translated the established visual system into a broader set of layouts and interactions, ensuring consistency, elegance, and cohesion as the site grew beyond the initial design phase."
+        },
+        {
+          "label": "Delivery",
+          "text": "We delivered an expanded suite of digital assets and page designs that extended the existing Four Seasons Yacht visual system while supporting new features and content needs. This included designing self-service booking flows integrated with a third-party provider, as well as new sections for food and beverage offerings, personalization options, and interactive floor-plan explorations. I also created clear entry points and UX pathways that guided users into these expanded experiences. All work aligned seamlessly with the established brand direction, enabling the site to scale cohesively as the digital ecosystem evolved."
+        },
+        {
+          "label": "Outcome",
+          "text": "The expanded experience provided Four Seasons Yachts with a more robust and scalable digital platform capable of supporting its evolving offerings. By introducing self-service booking, personalized journey paths, enhanced food and beverage content, and an interactive floor plan, the site became far more informative, intuitive, and engaging for prospective guests. The new modules and entry points strengthened the storytelling of the yacht experience and offered clearer pathways to conversion, all while maintaining the refined visual standards of the Four Seasons brand."
+        }
+      ],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "MRM",
+      "notionText": "Luxury Online Experience",
+      "industries": [
+        "Hospitality"
+      ],
+      "notionId": "page-19-Four Seasons"
+    },
+    {
+      "id": "samsung-crm",
+      "figmaNode": "223:70427",
+      "layout": "square",
+      "x": 0,
+      "y": 0,
+      "width": 900,
+      "mediaHeight": 900,
+      "brand": "Samsung",
+      "subtitle": "Global CRM Toolkit",
+      "badge": "Case Study",
+      "tags": [
+        "Marketing",
+        "Systems",
+        "Visual"
+      ],
+      "sectors": [
+        "Tech"
+      ],
+      "clients": [
+        "Samsung"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/samsung-crm.png"
+      },
+      "video": {
+        "src": null,
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": "Samsung partnered with MRM to improve how global teams plan, build, and launch CRM campaigns across markets. I was brought on to help create a unified toolkit and workflow system that streamlined campaign production, standardized design practices, and supported teams in delivering more consistent, high-quality marketing experiences at scale.\nThe CRM toolkit created a more efficient, consistent, and scalable workflow for Samsung’s global marketing teams. By standardizing components, templates, and processes, the system reduced production time, improved brand cohesion, and enabled teams across regions to deliver higher-quality campaigns with greater alignment. The toolkit became a foundational resource for ongoing CRM operations and future marketing initiatives.",
+      "properties": [
+        {
+          "label": "Contribution",
+          "text": "I worked as part of the design team to develop a comprehensive CRM toolkit that standardized how Samsung’s global teams create and manage marketing campaigns. My responsibilities included designing key components and templates, defining UX and workflow patterns, and shaping a scalable design system that supported cross-market consistency. I collaborated closely with strategists and content teams to ensure the toolkit aligned with real production needs and could be adopted seamlessly across regions."
+        },
+        {
+          "label": "Delivery",
+          "text": "We delivered a fully structured CRM toolkit that included standardized components, campaign templates, workflow guidelines, and a scalable design system tailored for Samsung’s global marketing operations. The toolkit provided clear patterns for building emails, landing pages, and CRM assets, along with documentation to support teams in producing consistent, on-brand campaigns across regions."
+        }
+      ],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "MRM",
+      "notionId": "page-4-Samsung (1)",
+      "notionText": "Global CRM Toolkit"
+    },
+    {
+      "id": "robovac-pitch",
+      "figmaNode": "223:70414",
+      "layout": "landscape",
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "mediaHeight": 810,
+      "brand": "Robovac",
+      "subtitle": "Home Automation",
+      "badge": "Gallery",
+      "tags": [
+        "Experiencial",
+        "Pitch",
+        "Visual"
+      ],
+      "sectors": [
+        "Tech"
+      ],
+      "clients": [],
+      "thumbnail": {
+        "src": "assets/projects/robovac-pitch.png"
+      },
+      "video": {
+        "src": null,
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": "Robovac is an autonomous home-cleaning product designed around convenience, intelligence, and ease of use. I was brought on to develop a conceptual vision for a next-generation companion app—exploring how a smarter, more expressive interface could better communicate the robot’s behavior, status, and value. This pitch aimed to reimagine the user experience from the ground up, elevating how users understand, control, and personalize their home-cleaning ecosystem.",
+      "properties": [
+        {
+          "label": "Contribution",
+          "text": "Robovac is an autonomous home-cleaning product designed around convenience, intelligence, and ease of use. I was brought on to develop a conceptual vision for a next-generation companion app—exploring how a smarter, more expressive interface could better communicate the robot’s behavior, status, and value. This pitch aimed to reimagine the user experience from the ground up, elevating how users understand, control, and personalize their home-cleaning ecosystem."
+        },
+        {
+          "label": "Delivery",
+          "text": "We delivered a complete conceptual prototype showcasing the future-state experience of the Robovac app. This included key flows such as intelligent mapping, cleaning summaries, customization controls, and a more expressive robot status system designed to build trust and transparency. Alongside the prototype, I established a cohesive visual language and interaction model to guide how the brand could evolve its digital presence."
+        },
+        {
+          "label": "Outcome",
+          "text": "We delivered a complete conceptual prototype showcasing the future-state experience of the Robovac app. This included key flows such as intelligent mapping, cleaning summaries, customization controls, and a more expressive robot status system designed to build trust and transparency. Alongside the prototype, I established a cohesive visual language and interaction model to guide how the brand could evolve its digital presence."
+        }
+      ],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "SPC",
+      "notionId": "page-2-Robovac",
+      "notionText": "Home Automation"
+    },
+    {
+      "id": "fourseasons-checkout",
+      "figmaNode": null,
+      "kind": "project",
+      "badge": "Case Study",
+      "tags": [
+        "Product Design",
+        "UX",
+        "Visual"
+      ],
+      "sectors": [
+        "Services"
+      ],
+      "clients": [
+        "Four Seasons",
+        "MRM"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/fourseasons-checkout.png"
+      },
+      "video": {
+        "src": "assets/videos/fourseasons-checkout.mp4",
+        "poster": null
+      },
+      "figma": null,
+      "description": "Four Seasons Yacht provides beyond luxury cruise vacations which comes with legendary service & ultra-luxe suites. As a part of the largely anticipated launch, they wanted to also provide the exceptional experience Four Seasons is known for, on their digital experience through a beautifully curated experience that is personalized to the user’s needs. Additionally, we created a way for customers to book reservations online.",
+      "properties": [
+        {
+          "label": "Role",
+          "text": "Product Designer"
+        },
+        {
+          "label": "Contribution",
+          "text": "I was brought onto the project after the core brand and visual direction had been established. My role focused on expanding the Four Seasons Yacht digital experience—designing new pages, extending existing components, and refining the UX to support additional content and features. I translated the established visual system into a broader set of layouts and interactions, ensuring consistency, elegance, and cohesion as the site grew beyond the initial design phase."
+        },
+        {
+          "label": "Delivery",
+          "text": "We delivered an expanded suite of digital assets and page designs that extended the existing Four Seasons Yacht visual system while supporting new features and content needs. This included designing self-service booking flows integrated with a third-party provider, as well as new sections for food and beverage offerings, personalization options, and interactive floor-plan explorations. I also created clear entry points and UX pathways that guided users into these expanded experiences. All work aligned seamlessly with the established brand direction, enabling the site to scale cohesively as the digital ecosystem evolved."
+        },
+        {
+          "label": "Outcome",
+          "text": "The expanded experience provided Four Seasons Yachts with a more robust and scalable digital platform capable of supporting its evolving offerings. By introducing self-service booking, personalized journey paths, enhanced food and beverage content, and an interactive floor plan, the site became far more informative, intuitive, and engaging for prospective guests. The new modules and entry points strengthened the storytelling of the yacht experience and offered clearer pathways to conversion, all while maintaining the refined visual standards of the Four Seasons brand."
+        }
+      ],
+      "_v2": "NEW in version 2 (Figma v05) — add thumbnail / video / gallery / details",
+      "brand": "Four Seasons",
+      "subtitle": "Luxury Cruise Checkout",
+      "agency": "MRM",
+      "layout": "wide",
+      "width": 1250,
+      "mediaHeight": 750,
+      "x": 0,
+      "y": 0,
+      "notionText": "Luxury Online Experience",
+      "industries": [
+        "Hospitality"
+      ],
+      "notionId": "page-19-Four Seasons"
+    },
+    {
+      "id": "abg-crm",
+      "figmaNode": "223:70417",
+      "layout": "wide",
+      "x": 0,
+      "y": 0,
+      "width": 1250,
+      "mediaHeight": 750,
+      "brand": "ABG",
+      "subtitle": "Parenting Design System",
+      "badge": "Case Study",
+      "tags": [
+        "Visual",
+        "Marketing",
+        "Systems"
+      ],
+      "sectors": [
+        "Services"
+      ],
+      "clients": [
+        "ABG"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/abg-crm.png"
+      },
+      "video": {
+        "src": "assets/videos/abg-crm.mp4",
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": null,
+      "properties": [
+        {
+          "label": "Role",
+          "text": "Lead Designer"
+        },
+        {
+          "label": "Contribution",
+          "text": "From concept to production, I was responsible for creating the initial designs, floor plans, final designs, handoff to developers. Additionally, I created / sourced some of the 3D objects and the motion graphics for 2D elements."
+        },
+        {
+          "label": "Delivery",
+          "text": "Working through 3 rounds of client feedback / approval, final dev ready delivery, animation / flat assets handoff to motion team, printed material, and several updates throughout project."
+        },
+        {
+          "label": "Outcome",
+          "text": "Successful launch of the Caitlin 1 launch campaign with press coverage"
+        },
+        {
+          "label": "Tools",
+          "tools": [
+            "Photoshop",
+            "Blender",
+            "Cinema4D",
+            "Figma",
+            "Augmented Reality",
+            "Figma Weave"
+          ]
+        },
+        {
+          "label": "Credit",
+          "credits": [
+            {
+              "group": "Design",
+              "people": [
+                [
+                  "Creative Director (Design)",
+                  "Andy A",
+                  "Instrument"
+                ],
+                [
+                  "Lead Designer",
+                  "Rei Watanabe",
+                  "Rei Watanabe"
+                ]
+              ]
+            },
+            {
+              "group": "Motion",
+              "people": [
+                [
+                  "Creative Director (Motion)",
+                  "Shane Z",
+                  "Instrument"
+                ],
+                [
+                  "Motion + 3D",
+                  "Motion Team",
+                  "Instrument"
+                ],
+                [
+                  "Lead Designer",
+                  "Rei Watanabe",
+                  "AT&T",
+                  "/"
+                ]
+              ]
+            },
+            {
+              "group": "Production",
+              "people": [
+                [
+                  "Production",
+                  "Production Team",
+                  "Rei Watanabe"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "headline": "Avis Budget Group CRM",
+      "industries": [
+        "Automotive",
+        "Services"
+      ],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "Instrument"
+    },
+    {
+      "id": "wemaste-app",
+      "figmaNode": "223:70412",
+      "layout": "portrait",
+      "x": 0,
+      "y": 0,
+      "width": 810,
+      "mediaHeight": 1080,
+      "brand": "Wemaste",
+      "subtitle": "Budgeted Home Sharing",
+      "badge": "Case Study",
+      "tags": [
+        "Product Design",
+        "UX",
+        "Visual"
+      ],
+      "sectors": [
+        "Services"
+      ],
+      "clients": [
+        "Wemaste"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/wemaste-app.png"
+      },
+      "video": {
+        "src": null,
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": "A discounted home sharing app and hosting site that encourages spontaneous trips across the globe. The app was designed to make short-term stays more affordable, flexible, and community-driven. Built around a model of dynamic, discounted pricing, the platform connects travelers with hosts who offer unused rooms or homes at competitive rates while maintaining trust, transparency, and ease of use. The product focuses on simplifying the booking experience, highlighting real-time discounts, and enabling both sides of the marketplace to manage listings, availability, and communication with minimal friction.",
+      "properties": [
+        {
+          "label": "Contribution",
+          "text": "I joined Wemaste as a product designer to shape the core user experience and visual direction across the app. My work spanned end-to-end design—from refining the booking flow and discount-driven pricing model to designing host tools, listing management, and trust-building UI patterns. I developed high-fidelity screens, interaction patterns, and prototypes that clarified how travelers discover discounted stays and how hosts manage their inventory, helping the team define a cohesive product vision ready for development and fundraising."
+        },
+        {
+          "label": "Delivery",
+          "text": "I delivered the complete product design for the Wemaste app, covering all traveler and host experiences from onboarding to booking, listing management, messaging, payments, and trust workflows. This included end-to-end UX architecture, high-fidelity UI, interaction design, documentations, design system components, and production-ready specifications handed directly to engineering. I collaborated closely with product and development teams to ensure the app launched with a cohesive visual language, intuitive flows, and a clear emphasis on discounted, flexible home sharing."
+        },
+        {
+          "label": "Outcome",
+          "text": "The work resulted in a fully designed and delivered consumer app, complete with end-to-end traveler and host experiences, polished UI, and production-ready interaction patterns. The final product successfully launched with a clear value proposition around discounted home sharing, giving users an intuitive way to discover affordable stays and enabling hosts to easily manage listings and availability. The shipped app provided the team with a strong market entry point and a functional foundation for future feature expansion and growth."
+        }
+      ],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "Rei Watanabe",
+      "notionId": "page-9-Wemaste (1)",
+      "notionText": "Discounted Home Sharing"
+    },
+    {
+      "id": "medialink-web",
+      "figmaNode": "223:70422",
+      "layout": "square",
+      "x": 0,
+      "y": 0,
+      "width": 900,
+      "mediaHeight": 900,
+      "brand": "Medialink",
+      "subtitle": "Live Streaming Broadcasting",
+      "badge": "Case Study",
+      "tags": [
+        "Product Design",
+        "Systems",
+        "Visual"
+      ],
+      "sectors": [
+        "Tech"
+      ],
+      "clients": [
+        "Medialink",
+        "Siberia.io"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/medialink-web.png"
+      },
+      "video": {
+        "src": null,
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": null,
+      "properties": [
+        {
+          "label": "Tools",
+          "tools": [
+            "After Effects",
+            "Design Systems",
+            "Figma",
+            "Theme"
+          ]
+        }
+      ],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "Siberia.io",
+      "notionId": "page-22-Medialink",
+      "notionText": "Hosting Live Lectures"
+    },
+    {
+      "id": "lacultura-print",
+      "figmaNode": "223:70413",
+      "layout": "square",
+      "x": 0,
+      "y": 0,
+      "width": 900,
+      "mediaHeight": 900,
+      "brand": "Basic",
+      "subtitle": "La Cultura",
+      "badge": null,
+      "tags": [
+        "Marketing",
+        "Visual"
+      ],
+      "sectors": [
+        "Social"
+      ],
+      "clients": [
+        "Basic"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/lacultura-print.png"
+      },
+      "video": {
+        "src": "assets/videos/lacultura-print.mp4",
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": null,
+      "properties": [
+        {
+          "label": "Tools",
+          "tools": [
+            "After Effects",
+            "Figma",
+            "Photoshop"
+          ]
+        }
+      ],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "Basic",
+      "notionId": "page-21-La Cultura",
+      "notionText": "Hispanic Heritage Month"
+    },
+    {
+      "id": "avis-plp",
+      "figmaNode": null,
+      "kind": "project",
+      "badge": "Case Study",
+      "tags": [
+        "Branding",
+        "Phasing",
+        "Product Design",
+        "Systems",
+        "Visual"
+      ],
+      "sectors": [
+        "Auto"
+      ],
+      "clients": [
+        "Avis",
+        "ABG",
+        "Instrument"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/avis-plp.png"
+      },
+      "video": {
+        "src": null,
+        "poster": null
+      },
+      "figma": null,
+      "description": "As part of Avis Budget Group’s larger rebrand, Avis underwent a complete redesign of its digital experience to modernize the brand, elevate usability, and create a more seamless booking journey. While the Parenting Design System established the shared foundation across ABG’s brands, this work focused specifically on bringing the Avis identity to life across key touchpoints. The effort centered on refining the visual system, enhancing core booking flows, and ensuring the distinctive Avis brand voice carried consistently throughout the entire web experience.",
+      "properties": [
+        {
+          "label": "Role",
+          "text": "Product Designer"
+        },
+        {
+          "label": "Contribution",
+          "text": "I contributed to the redesign of Avis by shaping key user flows and applying the Parenting Design System to elevate the brand’s digital experience. I designed core pages including the Home Page, Vehicle Listing Page, Search, and other foundational booking screens. In collaboration with Strategy, I helped pitch concepts, prototype interactions, and deliver development-ready designs that reflected Avis’s updated brand direction. My work ensured that the Avis experience remained distinct while remaining aligned with the broader ABG design framework."
+        },
+        {
+          "label": "Delivery",
+          "text": "We delivered a refreshed digital experience for Avis grounded in the newly established Parenting Design System. This included redesigned core booking journeys—such as Vehicle Listings, Vehicle Detail, Search, and Checkout—ensuring consistency, clarity, and improved usability. We also defined the visual language and interaction patterns specific to the Avis brand, balancing its distinct identity with the shared ABG framework. The result was a scalable, cohesive set of components and screens that modernized the Avis user experience and set the foundation for future enhancements."
+        },
+        {
+          "label": "Outcome",
+          "text": "The Parenting Design System became the unifying framework across the Avis and Budget digital ecosystems, enabling teams to scale design efficiently while maintaining brand cohesion. The refreshed experience modernized key booking flows, improved usability, and established a consistent visual language across both sub-brands. The system supported a 10+ person design team, accelerated implementation, and provided ABG with a scalable foundation for future product and marketing initiatives."
+        },
+        {
+          "label": "Tools",
+          "tools": [
+            "After Effects",
+            "CMS",
+            "Design Systems",
+            "Features",
+            "Figma",
+            "Photoshop",
+            "Prototype",
+            "Strategy",
+            "Theme",
+            "Tokens"
+          ]
+        }
+      ],
+      "_v2": "NEW in version 2 (Figma v05) — add thumbnail / video / gallery / details",
+      "brand": "Avis",
+      "subtitle": "Product Listing Page",
+      "agency": "Instrument",
+      "layout": "tall",
+      "width": 750,
+      "mediaHeight": 1250,
+      "x": 0,
+      "y": 0,
+      "notionText": "Digital Refresh for Luxury Car Rental",
+      "headline": "Reimagine luxury car rentals",
+      "industries": [
+        "Services",
+        "Transportation"
+      ],
+      "notionId": "page-12-Avis"
+    },
+    {
+      "id": "tacobell-night",
+      "figmaNode": null,
+      "kind": "project",
+      "badge": "Case Study",
+      "tags": [
+        "Product Design",
+        "Visual",
+        "UX"
+      ],
+      "sectors": [
+        "Services"
+      ],
+      "clients": [
+        "Tacobell"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/tacobell-night.png"
+      },
+      "video": {
+        "src": "assets/videos/tacobell-night.mp4",
+        "poster": null
+      },
+      "figma": null,
+      "description": "Taco Bell has continually evolved its digital presence to reflect its bold, playful brand while meeting the expectations of a rapidly growing mobile-first audience. I was engaged to help reimagine key elements of their digital ecosystem—elevating the visual expression, refining user flows, and introducing new interaction patterns that aligned with Taco Bell’s distinct personality and modern customer experience.",
+      "properties": [
+        {
+          "label": "Contribution",
+          "text": "I helped define the visual direction, user experience, system, and framework for Taco Bell’s updated digital experience. Working closely with the creative and product teams, I explored new ways to translate the brand’s bold, expressive identity into UI elements, motion behaviors, and user flows across key moments of the mobile and web experience. My contributions focused on elevating the visual language, refining navigation and ordering pathways, and shaping concepts that informed the next phase of Taco Bell’s digital evolution."
+        },
+        {
+          "label": "Delivery",
+          "text": "We delivered a refined digital direction that modernized Taco Bell’s mobile and web experience. This included updated visual treatments, new interaction patterns, and reimagined user flows across key ordering and navigation moments. The work also introduced a strengthened motion and UI language that brought the brand’s bold, playful personality into the product experience. These concepts served as foundations for future development and informed the next iteration of Taco Bell’s digital ecosystem."
+        },
+        {
+          "label": "Outcome",
+          "text": "The refreshed digital direction provided Taco Bell with a clearer, more expressive vision for its next-generation mobile and web experience. The updated visual language and interaction patterns helped align cross-functional teams around a unified design direction, informing future product development and brand initiatives. The work strengthened the connection between Taco Bell’s bold identity and its digital touchpoints, setting the stage for a more cohesive and engaging customer experience."
+        }
+      ],
+      "_v2": "NEW in version 2 (Figma v05) — add thumbnail / video / gallery / details",
+      "brand": "Taco Bell",
+      "subtitle": "Night Mode",
+      "agency": "Basic",
+      "layout": "portrait",
+      "width": 810,
+      "mediaHeight": 1080,
+      "x": 0,
+      "y": 0,
+      "notionText": "App Redesign",
+      "notionId": "page-7-Taco Bell (1)"
+    },
+    {
+      "id": "neumad-web",
+      "figmaNode": "223:70418",
+      "layout": "square",
+      "x": 0,
+      "y": 0,
+      "width": 900,
+      "mediaHeight": 900,
+      "brand": "Neumad",
+      "subtitle": "Coffee Shop Reviews",
+      "badge": null,
+      "tags": [
+        "Branding",
+        "Product Design",
+        "Systems",
+        "UX",
+        "Visual"
+      ],
+      "sectors": [
+        "Social"
+      ],
+      "clients": [
+        "Neumad",
+        "Rei Watanabe"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/neumad-web.png"
+      },
+      "video": {
+        "src": null,
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": null,
+      "properties": [],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "Rei Watanabe",
+      "notionId": "page-23-Neumad",
+      "notionText": "Work Centric Reviews"
+    },
+    {
+      "id": "metaxufc-freedom250",
+      "figmaNode": "I503:29274;489:26999",
+      "brand": "UFC",
+      "subtitle": "Personaling Freedom250",
+      "badge": null,
+      "tags": [
+        "Experiential",
+        "Marketing",
+        "3D"
+      ],
+      "sectors": [
+        "Social"
+      ],
+      "clients": [
+        "Meta",
+        "UFC"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/metaxufc-freedom250.png"
+      },
+      "video": {
+        "src": null,
+        "poster": null
+      },
+      "layout": "square",
+      "width": 900,
+      "mediaHeight": 900,
+      "kind": "project",
+      "figma": null,
+      "description": null,
+      "properties": [],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "Left Field Labs",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "aeir-design-system",
+      "figmaNode": null,
+      "kind": "project",
+      "badge": "Case Study",
+      "tags": [
+        "Visual",
+        "Pitch",
+        "Motion"
+      ],
+      "sectors": [
+        "Beauty"
+      ],
+      "clients": [
+        "Aeir"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/aeir-design-system.png"
+      },
+      "video": {
+        "src": null,
+        "poster": null
+      },
+      "figma": null,
+      "description": "",
+      "properties": [],
+      "_v2": "NEW in version 2 (Figma v05) — add thumbnail / video / gallery / details",
+      "brand": "Aeir",
+      "subtitle": "Design System",
+      "agency": "Rei Watanabe",
+      "layout": "landscape",
+      "width": 1080,
+      "mediaHeight": 810,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "ami-web",
+      "figmaNode": "223:70419",
+      "layout": "wide",
+      "x": 0,
+      "y": 0,
+      "width": 1250,
+      "mediaHeight": 750,
+      "brand": "AMI",
+      "subtitle": "Online Beauty Courses",
+      "badge": "Gallery",
+      "tags": [
+        "Visual",
+        "Product Design",
+        "Motion"
+      ],
+      "sectors": [
+        "Beauty"
+      ],
+      "clients": [],
+      "thumbnail": {
+        "src": "assets/projects/ami-web.png"
+      },
+      "video": {
+        "src": "assets/videos/ami-web.mp4",
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": null,
+      "properties": [],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "Bttr"
+    },
+    {
+      "id": "medialink-event",
+      "figmaNode": null,
+      "kind": "project",
+      "badge": "Case Study",
+      "tags": [
+        "Product Design",
+        "Systems",
+        "Visual"
+      ],
+      "sectors": [
+        "Tech"
+      ],
+      "clients": [
+        "Medialink",
+        "Siberia.io"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/medialink-event.png"
+      },
+      "video": {
+        "src": "assets/videos/medialink-event.mp4",
+        "poster": null
+      },
+      "figma": null,
+      "description": "",
+      "properties": [
+        {
+          "label": "Tools",
+          "tools": [
+            "After Effects",
+            "Design Systems",
+            "Figma",
+            "Theme"
+          ]
+        }
+      ],
+      "_v2": "NEW in version 2 (Figma v05) — add thumbnail / video / gallery / details",
+      "brand": "Medialink",
+      "subtitle": "Live Streaming Event",
+      "agency": "Siberia.io",
+      "layout": "square",
+      "width": 900,
+      "mediaHeight": 900,
+      "x": 0,
+      "y": 0,
+      "notionText": "Hosting Live Lectures",
+      "notionId": "page-22-Medialink"
+    },
+    {
+      "id": "canoo-vehicle",
+      "figmaNode": null,
+      "kind": "project",
+      "badge": "Case Study",
+      "tags": [
+        "Branding",
+        "Experiencial",
+        "Visual"
+      ],
+      "sectors": [],
+      "clients": [
+        "Canoo",
+        "Rei Watanabe"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/canoo-vehicle.png"
+      },
+      "video": {
+        "src": "assets/videos/canoo-vehicle.mp4",
+        "poster": null
+      },
+      "figma": null,
+      "description": "Canoo is an electric vehicle company focused on redefining mobility through modular design and advanced in-car technology. I was brought on to explore the future of Canoo’s digital ecosystem—designing early interface concepts, interaction patterns, and motion studies that expressed the brand’s vision for a more intuitive, driver-centric experience.The brand and art direction work established a clearer, more cohesive visual foundation for Canoo as it continued to define its identity in the EV market. The updated direction helped align internal teams around a unified aesthetic, strengthened the brand’s visual consistency across touchpoints, and supported future creative and marketing initiatives. The work contributed to elevating Canoo’s presence and positioning as a forward-thinking, design-driven automotive brand.",
+      "properties": [
+        {
+          "label": "Role",
+          "text": "Art Director"
+        },
+        {
+          "label": "Contribution",
+          "text": "I contributed across multiple disciplines—including motion design, art direction, visual design, and UI—to help shape Canoo’s evolving brand identity. I worked closely with the creative team to develop visual concepts, motion studies, and interface elements that expressed Canoo’s forward-thinking vision. My role spanned creating artistic explorations, refining brand expression, and supporting the development of early UI directions that aligned with the company’s emerging aesthetic."
+        },
+        {
+          "label": "Delivery",
+          "text": "We delivered a suite of brand and visual artifacts that helped define Canoo’s creative direction. This included motion studies, visual explorations, and early UI concepts that established a cohesive aesthetic foundation for the brand. The work supported marketing, storytelling, and internal creative alignment by providing a clear visual language and motion identity that Canoo could build on as the brand continued to grow."
+        },
+        {
+          "label": "Tools",
+          "tools": [
+            "After Effects",
+            "C++",
+            "C4D",
+            "Figma",
+            "Identity Systems",
+            "QT"
+          ]
+        }
+      ],
+      "_v2": "NEW in version 2 (Figma v05) — add thumbnail / video / gallery / details",
+      "brand": "Canoo",
+      "subtitle": "Modular Vehicle",
+      "agency": "SPC",
+      "layout": "wide",
+      "width": 1250,
+      "mediaHeight": 750,
+      "x": 0,
+      "y": 0,
+      "industries": [
+        "Technology",
+        "Transportation"
+      ],
+      "notionId": "page-14-Canoo"
+    },
+    {
+      "id": "qualcomm-dragonfly",
+      "figmaNode": null,
+      "kind": "project",
+      "badge": "Case Study",
+      "tags": [
+        "3D",
+        "Motion",
+        "UI",
+        "UX",
+        "Visual"
+      ],
+      "sectors": [],
+      "clients": [
+        "Qualcomm",
+        "Left Field Labs"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/qualcomm-dragonfly.png"
+      },
+      "video": {
+        "src": null,
+        "poster": null
+      },
+      "figma": null,
+      "description": "",
+      "properties": [],
+      "_v2": "NEW in version 2 (Figma v05) — add thumbnail / video / gallery / details",
+      "brand": "Qualcomm",
+      "subtitle": "Dragonfly Launch",
+      "agency": "Left Field Labs",
+      "layout": "portrait",
+      "width": 810,
+      "mediaHeight": 1080,
+      "x": 0,
+      "y": 0,
+      "notionId": "page-1-Qualcomm"
+    },
+    {
+      "id": "google-chromeos",
+      "figmaNode": "223:70415",
+      "layout": "square",
+      "x": 0,
+      "y": 0,
+      "width": 900,
+      "mediaHeight": 900,
+      "brand": "Google",
+      "subtitle": "ChromeOS Developers",
+      "badge": "Case Study",
+      "tags": [
+        "Systems",
+        "UX",
+        "Visual"
+      ],
+      "sectors": [
+        "Tech"
+      ],
+      "clients": [
+        "Google",
+        "Basic"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/google-chromeos.png"
+      },
+      "video": {
+        "src": "assets/videos/google-chromeos.mp4",
+        "poster": null
+      },
+      "kind": "project",
+      "figma": null,
+      "description": "ChromeOS Developers is Google’s hub for supporting designers and developers building for the ChromeOS ecosystem. I was brought on to help modernize the platform’s experience—reworking its design system, updating visual styles, and improving the clarity and usability of its documentation. The goal was to create a more intuitive, consistent, and developer-friendly foundation that better reflects the evolution of ChromeOS and the growing needs of its developer community.",
+      "properties": [
+        {
+          "label": "Role",
+          "text": "Designer"
+        },
+        {
+          "label": "Contribution",
+          "text": "I led the redesign of the ChromeOS Developers platform, modernizing its visual language and improving the usability of key documentation pages. My role included refining the site’s information architecture, updating component patterns, and evolving the design system to better support developers building for ChromeOS. I collaborated closely with product and engineering teams to deliver development-ready designs that aligned with Google’s broader design standards while addressing the specific needs of the ChromeOS developer community."
+        },
+        {
+          "label": "Delivery",
+          "text": "I delivered a collection of different modules while updated page templates for the ChromeOS Developers platform, including redesigned documentation layouts, component guidelines, and navigation patterns. The work introduced clearer hierarchy, more cohesive visual styling, and improved UX frameworks that made instructional content easier to understand and implement. These updates established a scalable foundation that supports new features, future documentation, and ongoing platform growth."
+        }
+      ],
+      "_v2": "kept from version 1 (id, media, details); brand / subtitle / size from Figma v05",
+      "agency": "Basic",
+      "notionId": "page-20-Google",
+      "notionText": "Developers Logs"
+    },
+    {
+      "id": "servicenow-sdzoo",
+      "figmaNode": null,
+      "kind": "project",
+      "badge": "Case Study",
+      "tags": [
+        "Experiencial",
+        "Marketing",
+        "Visual"
+      ],
+      "sectors": [],
+      "clients": [
+        "ServiceNow"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/servicenow-sdzoo.png"
+      },
+      "video": {
+        "src": null,
+        "poster": null
+      },
+      "figma": null,
+      "description": "",
+      "properties": [],
+      "_v2": "NEW in version 2 (Figma v05) — add thumbnail / video / gallery / details",
+      "brand": "ServiceNow",
+      "subtitle": "AI x SD Zoo",
+      "agency": "Left Field Labs",
+      "layout": "square",
+      "width": 900,
+      "mediaHeight": 900,
+      "x": 0,
+      "y": 0,
+      "notionId": "page-5-ServiceNow (1)"
+    },
+    {
+      "id": "chase-avatar",
+      "figmaNode": null,
+      "kind": "project",
+      "badge": "Case Study",
+      "tags": [
+        "UX",
+        "Visual"
+      ],
+      "sectors": [],
+      "clients": [
+        "Chase"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/chase-avatar.png"
+      },
+      "video": {
+        "src": "assets/videos/chase-avatar.mp4",
+        "poster": null
+      },
+      "figma": null,
+      "description": "",
+      "properties": [],
+      "_v2": "NEW in version 2 (Figma v05) — add thumbnail / video / gallery / details",
+      "brand": "Chase",
+      "subtitle": "Digital Avatar",
+      "agency": "Bttr",
+      "layout": "portrait",
+      "width": 810,
+      "mediaHeight": 1080,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "budget-plp",
+      "figmaNode": null,
+      "kind": "project",
+      "badge": "Case Study",
+      "tags": [
+        "Branding",
+        "Phasing",
+        "Product Design",
+        "Systems",
+        "Visual"
+      ],
+      "sectors": [
+        "Auto"
+      ],
+      "clients": [
+        "Budget",
+        "ABG",
+        "Instrument"
+      ],
+      "thumbnail": {
+        "src": "assets/projects/budget-plp.png"
+      },
+      "video": {
+        "src": "assets/videos/budget-plp.mp4",
+        "poster": null
+      },
+      "figma": null,
+      "description": "Budget is one of the core sub-brands within Avis Budget Group, serving customers with accessible, value-driven rental experiences. As part of ABG’s broader transformation, Budget underwent a full refresh of its digital identity and user experience. Our team was tasked with redefining the brand’s visual language, modernizing its booking journey, and aligning it with the new Parenting Design System while preserving Budget’s distinct personality within the ABG ecosystem.",
+      "properties": [
+        {
+          "label": "Role",
+          "text": "Product Designer"
+        },
+        {
+          "label": "Contribution",
+          "text": "I played a key role in bringing the new Parenting Design System into the Budget ecosystem, adapting and extending it to match the brand’s unique visual and experiential identity. I collaborated across design and strategy teams to refine core flows—such as search, vehicle listings, and checkout—ensuring they aligned with Budget’s brand principles while maintaining system-wide consistency. I also contributed to the componentization and documentation efforts that enabled the larger team to scale the work efficiently across additional Budget screens and features."
+        },
+        {
+          "label": "Delivery",
+          "text": "We delivered a fully adapted version of the Parenting Design System tailored to Budget’s brand expression, ensuring consistency with ABG’s overarching framework while giving Budget its own distinct visual voice. This included applying the updated design language across key booking flows—Search, Vehicle Listings, Vehicle Detail, Discovery, and Checkout—as well as refining components, typography, color, and interaction patterns specific to Budget. The work resulted in a cohesive, scalable system that supported rapid production of additional screens throughout the broader redesign effort."
+        },
+        {
+          "label": "Outcome",
+          "text": "The adapted design system provided Budget with a clear, scalable foundation for its refreshed digital experience. By extending the Parenting Design System into a Budget-specific variant, the team was able to rapidly produce new screens, maintain visual cohesion, and streamline collaboration across design and development. The result was a more consistent, modern, and efficient ecosystem that supported Budget’s brand goals while remaining tightly aligned with the broader ABG framework"
+        },
+        {
+          "label": "Tools",
+          "tools": [
+            "CMS",
+            "Design Systems",
+            "Features",
+            "Figma",
+            "Photoshop",
+            "Prototype",
+            "Strategy",
+            "Theme",
+            "Tokens"
+          ]
+        }
+      ],
+      "_v2": "NEW in version 2 (Figma v05) — add thumbnail / video / gallery / details",
+      "brand": "Budget",
+      "subtitle": "Product Listing Page",
+      "agency": "Instrument",
+      "layout": "landscape",
+      "width": 1080,
+      "mediaHeight": 810,
+      "x": 0,
+      "y": 0,
+      "notionText": "Digital Refresh for affordable Car Rentals",
+      "industries": [
+        "Services",
+        "Transportation"
+      ],
+      "notionId": "page-13-Budget"
+    }
+  ],
+  "status": {
+    "label": "Available",
+    "note": "for work"
+  },
+  "clientSections": [
+    {
+      "id": "agencies",
+      "title": "Agency"
+    },
+    {
+      "id": "brands",
+      "title": "Brand"
+    },
+    {
+      "id": "creations",
+      "title": "Creation"
+    }
+  ],
+  "clientCards": [
+    {
+      "id": "client-left-field-labs",
+      "kind": "client",
+      "section": "agencies",
+      "brand": "Left Field Labs",
+      "subtitle": "",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "logo": "assets/clients/leftfieldlabs.svg",
+      "tags": [],
+      "sectors": [],
+      "clients": [
+        "Left Field Labs"
+      ]
+    },
+    {
+      "id": "client-instrument",
+      "kind": "client",
+      "section": "agencies",
+      "brand": "Instrument",
+      "subtitle": "",
+      "layout": "wide",
+      "width": 1050,
+      "mediaHeight": 700,
+      "logo": "assets/clients/instrument.svg",
+      "tags": [],
+      "sectors": [],
+      "clients": [
+        "Instrument"
+      ]
+    },
+    {
+      "id": "client-siberia-io",
+      "kind": "client",
+      "section": "agencies",
+      "brand": "Siberia.io",
+      "subtitle": "",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "logo": "assets/clients/siberiaio.svg",
+      "tags": [],
+      "sectors": [],
+      "clients": [
+        "Siberia.io"
+      ]
+    },
+    {
+      "id": "client-mrm",
+      "kind": "client",
+      "section": "agencies",
+      "brand": "MRM",
+      "subtitle": "",
+      "layout": "tall",
+      "width": 716,
+      "mediaHeight": 1074,
+      "logo": "assets/clients/mrm.svg",
+      "tags": [],
+      "sectors": [],
+      "clients": [
+        "MRM"
+      ]
+    },
+    {
+      "id": "client-spc",
+      "kind": "client",
+      "section": "agencies",
+      "brand": "SPC",
+      "subtitle": "",
+      "layout": "wide",
+      "width": 1050,
+      "mediaHeight": 700,
+      "logo": "assets/clients/spc.svg",
+      "tags": [],
+      "sectors": [],
+      "clients": [
+        "SPC"
+      ]
+    },
+    {
+      "id": "client-basic",
+      "kind": "client",
+      "section": "agencies",
+      "brand": "Basic",
+      "subtitle": "",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "logo": "assets/clients/basic.svg",
+      "tags": [],
+      "sectors": [],
+      "clients": [
+        "Basic"
+      ]
+    },
+    {
+      "id": "client-medialink",
+      "kind": "client",
+      "section": "agencies",
+      "brand": "Medialink",
+      "subtitle": "",
+      "layout": "tall",
+      "width": 716,
+      "mediaHeight": 1074,
+      "logo": "assets/clients/medialink.svg",
+      "tags": [],
+      "sectors": [],
+      "clients": [
+        "Medialink"
+      ]
+    },
+    {
+      "id": "client-32degree",
+      "kind": "client",
+      "section": "agencies",
+      "brand": "32Degree",
+      "subtitle": "",
+      "layout": "wide",
+      "width": 1050,
+      "mediaHeight": 700,
+      "logo": "assets/clients/32degree.svg",
+      "tags": [],
+      "sectors": [],
+      "clients": [
+        "32Degree"
+      ]
+    },
+    {
+      "id": "client-bttr",
+      "kind": "client",
+      "section": "agencies",
+      "brand": "Bttr",
+      "subtitle": "",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "logo": "assets/clients/bttr.svg",
+      "tags": [],
+      "sectors": [],
+      "clients": [
+        "Bttr"
+      ]
+    },
+    {
+      "id": "client-abg",
+      "kind": "client",
+      "section": "brands",
+      "brand": "ABG",
+      "subtitle": "",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "logo": "assets/clients/abg.png",
+      "tags": [],
+      "sectors": [
+        "Auto"
+      ],
+      "clients": [
+        "ABG"
+      ]
+    },
+    {
+      "id": "client-four-seasons",
+      "kind": "client",
+      "section": "brands",
+      "brand": "Four Seasons",
+      "subtitle": "",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "logo": "assets/clients/fourseasons.svg",
+      "tags": [],
+      "sectors": [
+        "Services"
+      ],
+      "clients": [
+        "Four Seasons"
+      ]
+    },
+    {
+      "id": "client-allergan",
+      "kind": "client",
+      "section": "brands",
+      "brand": "Allergan",
+      "subtitle": "",
+      "layout": "wide",
+      "width": 1050,
+      "mediaHeight": 700,
+      "logo": "assets/clients/allergan.svg",
+      "tags": [],
+      "sectors": [
+        "Health"
+      ],
+      "clients": [
+        "Allergan"
+      ]
+    },
+    {
+      "id": "client-aeir",
+      "kind": "client",
+      "section": "brands",
+      "brand": "Aeir",
+      "subtitle": "",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "logo": "assets/clients/aeir.svg",
+      "tags": [],
+      "sectors": [
+        "Beauty"
+      ],
+      "clients": [
+        "Aeir"
+      ]
+    },
+    {
+      "id": "client-at-t",
+      "kind": "client",
+      "section": "brands",
+      "brand": "AT&T",
+      "subtitle": "",
+      "layout": "tall",
+      "width": 716,
+      "mediaHeight": 1074,
+      "logo": "assets/clients/att.svg",
+      "tags": [],
+      "sectors": [
+        "Telecom"
+      ],
+      "clients": [
+        "AT&T"
+      ]
+    },
+    {
+      "id": "client-avis",
+      "kind": "client",
+      "section": "brands",
+      "brand": "Avis",
+      "subtitle": "",
+      "layout": "wide",
+      "width": 1050,
+      "mediaHeight": 700,
+      "logo": "assets/clients/avis.svg",
+      "tags": [],
+      "sectors": [
+        "Auto"
+      ],
+      "clients": [
+        "Avis"
+      ]
+    },
+    {
+      "id": "client-nike",
+      "kind": "client",
+      "section": "brands",
+      "brand": "Nike",
+      "subtitle": "",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "logo": "assets/clients/nike.svg",
+      "tags": [],
+      "sectors": [
+        "Services"
+      ],
+      "clients": [
+        "Nike"
+      ]
+    },
+    {
+      "id": "client-neumad",
+      "kind": "client",
+      "section": "brands",
+      "brand": "Neumad",
+      "subtitle": "",
+      "layout": "tall",
+      "width": 716,
+      "mediaHeight": 1074,
+      "logo": "assets/clients/neumad.svg",
+      "tags": [],
+      "sectors": [
+        "Social"
+      ],
+      "clients": [
+        "Neumad"
+      ]
+    },
+    {
+      "id": "client-meta",
+      "kind": "client",
+      "section": "brands",
+      "brand": "Meta",
+      "subtitle": "",
+      "layout": "wide",
+      "width": 1050,
+      "mediaHeight": 700,
+      "logo": "assets/clients/meta.svg",
+      "tags": [],
+      "sectors": [
+        "Social"
+      ],
+      "clients": [
+        "Meta"
+      ]
+    },
+    {
+      "id": "client-fifa26",
+      "kind": "client",
+      "section": "brands",
+      "brand": "FIFA26",
+      "subtitle": "",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "logo": "assets/clients/fifa.svg",
+      "tags": [],
+      "sectors": [
+        "Social"
+      ],
+      "clients": [
+        "FIFA26"
+      ]
+    },
+    {
+      "id": "client-google",
+      "kind": "client",
+      "section": "brands",
+      "brand": "Google",
+      "subtitle": "",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "logo": "assets/clients/google.svg",
+      "tags": [],
+      "sectors": [
+        "Tech"
+      ],
+      "clients": [
+        "Google"
+      ]
+    },
+    {
+      "id": "client-san-diego-zoo",
+      "kind": "client",
+      "section": "brands",
+      "brand": "San Diego Zoo",
+      "subtitle": "",
+      "layout": "wide",
+      "width": 1050,
+      "mediaHeight": 700,
+      "logo": "assets/clients/sandiegozoo.svg",
+      "tags": [],
+      "sectors": [
+        "Services"
+      ],
+      "clients": [
+        "San Diego Zoo"
+      ]
+    },
+    {
+      "id": "client-noblr",
+      "kind": "client",
+      "section": "brands",
+      "brand": "Noblr",
+      "subtitle": "",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "logo": "assets/clients/noblr.svg",
+      "tags": [],
+      "sectors": [
+        "Finance"
+      ],
+      "clients": [
+        "Noblr"
+      ]
+    },
+    {
+      "id": "client-ff",
+      "kind": "client",
+      "section": "brands",
+      "brand": "FF",
+      "subtitle": "",
+      "layout": "tall",
+      "width": 716,
+      "mediaHeight": 1074,
+      "logo": "assets/clients/faradayfuture.svg",
+      "tags": [],
+      "sectors": [
+        "Auto"
+      ],
+      "clients": [
+        "FF"
+      ]
+    },
+    {
+      "id": "client-salesforce",
+      "kind": "client",
+      "section": "brands",
+      "brand": "Salesforce",
+      "subtitle": "",
+      "layout": "wide",
+      "width": 1050,
+      "mediaHeight": 700,
+      "logo": "assets/clients/salesforce.svg",
+      "tags": [],
+      "sectors": [
+        "Tech"
+      ],
+      "clients": [
+        "Salesforce"
+      ]
+    },
+    {
+      "id": "client-fedex",
+      "kind": "client",
+      "section": "brands",
+      "brand": "FedEx",
+      "subtitle": "",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "logo": "assets/clients/fedex.svg",
+      "tags": [],
+      "sectors": [
+        "Services"
+      ],
+      "clients": [
+        "FedEx"
+      ]
+    },
+    {
+      "id": "client-tacobell",
+      "kind": "client",
+      "section": "brands",
+      "brand": "Tacobell",
+      "subtitle": "",
+      "layout": "tall",
+      "width": 716,
+      "mediaHeight": 1074,
+      "logo": "assets/clients/tacobell.svg",
+      "tags": [],
+      "sectors": [
+        "Services"
+      ],
+      "clients": [
+        "Tacobell"
+      ]
+    },
+    {
+      "id": "client-ufc",
+      "kind": "client",
+      "section": "brands",
+      "brand": "UFC",
+      "subtitle": "",
+      "layout": "wide",
+      "width": 1050,
+      "mediaHeight": 700,
+      "logo": "assets/clients/ufc.svg",
+      "tags": [],
+      "sectors": [
+        "Social"
+      ],
+      "clients": [
+        "UFC"
+      ]
+    },
+    {
+      "id": "client-ourrs",
+      "kind": "client",
+      "section": "brands",
+      "brand": "Ourrs",
+      "subtitle": "",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "logo": "assets/clients/ourrs.svg",
+      "tags": [],
+      "sectors": [
+        "Services"
+      ],
+      "clients": [
+        "Ourrs"
+      ]
+    },
+    {
+      "id": "client-wemaste",
+      "kind": "client",
+      "section": "brands",
+      "brand": "Wemaste",
+      "subtitle": "",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "logo": "assets/clients/wemaste.svg",
+      "tags": [],
+      "sectors": [
+        "Services"
+      ],
+      "clients": [
+        "Wemaste"
+      ]
+    },
+    {
+      "id": "client-budget",
+      "kind": "client",
+      "section": "brands",
+      "brand": "Budget",
+      "subtitle": "",
+      "layout": "wide",
+      "width": 1050,
+      "mediaHeight": 700,
+      "logo": "assets/clients/budget.svg",
+      "tags": [],
+      "sectors": [
+        "Auto"
+      ],
+      "clients": [
+        "Budget"
+      ]
+    },
+    {
+      "id": "client-samsung",
+      "kind": "client",
+      "section": "brands",
+      "brand": "Samsung",
+      "subtitle": "",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "logo": "assets/clients/samsung.svg",
+      "tags": [],
+      "sectors": [
+        "Tech"
+      ],
+      "clients": [
+        "Samsung"
+      ]
+    },
+    {
+      "id": "client-uci",
+      "kind": "client",
+      "section": "brands",
+      "brand": "UCI",
+      "subtitle": "",
+      "layout": "tall",
+      "width": 716,
+      "mediaHeight": 1074,
+      "logo": "assets/clients/uci.svg",
+      "tags": [],
+      "sectors": [
+        "Health"
+      ],
+      "clients": [
+        "UCI"
+      ]
+    },
+    {
+      "id": "client-spaces",
+      "kind": "client",
+      "section": "creations",
+      "brand": "Spaces",
+      "subtitle": "",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "logo": "assets/clients/spaces.svg",
+      "tags": [],
+      "sectors": [],
+      "clients": [
+        "Spaces"
+      ]
+    },
+    {
+      "id": "client-rei-watanabe",
+      "kind": "client",
+      "section": "creations",
+      "brand": "Rei Watanabe",
+      "subtitle": "",
+      "layout": "wide",
+      "width": 1050,
+      "mediaHeight": 700,
+      "logo": "assets/clients/reiwatanabe.svg",
+      "tags": [],
+      "sectors": [],
+      "clients": [
+        "Rei Watanabe"
+      ]
+    },
+    {
+      "id": "client-canoo",
+      "kind": "client",
+      "section": "creations",
+      "brand": "Canoo",
+      "subtitle": "",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "logo": "assets/clients/canoo.svg",
+      "tags": [],
+      "sectors": [
+        "Auto"
+      ],
+      "clients": [
+        "Canoo"
+      ]
+    }
+  ],
+  "books": [
+    {
+      "id": "book-att-midfunnel",
+      "kind": "book",
+      "brand": "AT&T",
+      "subtitle": "Midfunnel Cases",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "thumbnail": {
+        "src": null
+      },
+      "tags": [],
+      "bookTypes": [
+        "Case Study"
+      ],
+      "sectors": [],
+      "clients": [
+        "AT&T"
+      ],
+      "sheets": [
+        {
+          "src": "assets/books/book-sheet-01.png",
+          "x": 0.47,
+          "y": 4.4,
+          "rotate": 0,
+          "hx": 0.01,
+          "hy": 0.26,
+          "hrotate": 0
+        },
+        {
+          "src": "assets/books/book-sheet-02.png",
+          "x": 4.21,
+          "y": 5.39,
+          "rotate": 1.38,
+          "hx": 60.42,
+          "hy": 57.97,
+          "hrotate": 1.38,
+          "shadow": true
+        },
+        {
+          "src": "assets/books/book-sheet-04.png",
+          "x": -4.85,
+          "y": -6.56,
+          "rotate": -1.2,
+          "hx": -59.22,
+          "hy": -55.77,
+          "hrotate": -1.72,
+          "shadow": true
+        }
+      ],
+      "prototype": "https://embed.figma.com/proto/sSqUOMt0b28PKlenncuyeQ/rw.cases-ATT-Low-Midfunnel?node-id=1-63818&viewport=4891%2C3623%2C0.08&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=1%3A63818&embed-host=share",
+      "projects": [
+        "avis-web-02"
+      ],
+      "_stepsNote": "v2.25: Books page step pictures (Figma 485:65025 Step=01..13). npm run notion:books uploads them to the Notion Book database.",
+      "steps": [
+        "assets/books/book-att-midfunnel/step-01.png",
+        "assets/books/book-att-midfunnel/step-02.png",
+        "assets/books/book-att-midfunnel/step-03.png",
+        "assets/books/book-att-midfunnel/step-04.png",
+        "assets/books/book-att-midfunnel/step-05.png",
+        "assets/books/book-att-midfunnel/step-06.png",
+        "assets/books/book-att-midfunnel/step-07.png",
+        "assets/books/book-att-midfunnel/step-08.png",
+        "assets/books/book-att-midfunnel/step-09.png",
+        "assets/books/book-att-midfunnel/step-10.png",
+        "assets/books/book-att-midfunnel/step-11.png",
+        "assets/books/book-att-midfunnel/step-12.png",
+        "assets/books/book-att-midfunnel/step-13.png"
+      ]
+    },
+    {
+      "id": "book-medialink-live",
+      "kind": "book",
+      "brand": "Medialink",
+      "subtitle": "Medialink Live Process",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "thumbnail": {
+        "src": null
+      },
+      "tags": [],
+      "bookTypes": [
+        "Process"
+      ],
+      "sectors": [],
+      "clients": [
+        "Medialink"
+      ],
+      "sheets": [
+        {
+          "src": "assets/books/book-sheet-01.png",
+          "x": 0,
+          "y": -12.12,
+          "rotate": 0,
+          "hx": 0,
+          "hy": -11.86,
+          "hrotate": 0
+        },
+        {
+          "src": "assets/books/book-sheet-02.png",
+          "x": 0,
+          "y": -12.12,
+          "rotate": 1.38,
+          "hx": 60.42,
+          "hy": 45.85,
+          "hrotate": 1.38,
+          "shadow": true
+        },
+        {
+          "src": "assets/books/book-sheet-03.png",
+          "x": 0,
+          "y": -12.12,
+          "rotate": -2.07,
+          "hx": -59.22,
+          "hy": -67.89,
+          "hrotate": -2.6,
+          "shadow": true
+        }
+      ],
+      "prototype": "https://embed.figma.com/proto/1V7G1OIqf8tMQzESlxGfgH/rw.cases-Medialink-Live?page-id=0%3A1&node-id=1-23220&viewport=2740%2C1582%2C0.07&scaling=contain&content-scaling=fixed&starting-point-node-id=1%3A23276&embed-host=share",
+      "projects": [
+        "medialink-web",
+        "medialink-event"
+      ]
+    },
+    {
+      "id": "book-portfolio",
+      "kind": "book",
+      "brand": "Rei Watanabe",
+      "subtitle": "Portfolio",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "thumbnail": {
+        "src": null
+      },
+      "tags": [],
+      "bookTypes": [
+        "Portfolio"
+      ],
+      "sectors": [],
+      "clients": [
+        "Rei Watanabe"
+      ],
+      "sheets": [
+        {
+          "src": "assets/books/book-sheet-01.png",
+          "x": 0,
+          "y": -12.12,
+          "rotate": 0,
+          "hx": 0,
+          "hy": -11.86,
+          "hrotate": 0
+        },
+        {
+          "src": "assets/books/book-sheet-02.png",
+          "x": 0,
+          "y": -12.12,
+          "rotate": 1.38,
+          "hx": 60.42,
+          "hy": 45.85,
+          "hrotate": 1.38,
+          "shadow": true
+        },
+        {
+          "src": "assets/books/book-sheet-03.png",
+          "x": 0,
+          "y": -12.12,
+          "rotate": -2.07,
+          "hx": -59.22,
+          "hy": -67.89,
+          "hrotate": -2.6,
+          "shadow": true,
+          "color": "#3275e0"
+        }
+      ],
+      "prototype": "https://embed.figma.com/proto/1V7G1OIqf8tMQzESlxGfgH/rw.cases-Medialink-Live?page-id=0%3A1&node-id=1-23220&viewport=2740%2C1582%2C0.07&scaling=contain&content-scaling=fixed&starting-point-node-id=1%3A23276&embed-host=share",
+      "projects": [
+        "aeir-pitch",
+        "ourrs-ecommerce",
+        "uci-app",
+        "noblr-app"
+      ]
+    },
+    {
+      "id": "book-pitch",
+      "kind": "book",
+      "brand": "Rei Watanabe",
+      "subtitle": "Pitch",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "thumbnail": {
+        "src": null
+      },
+      "tags": [],
+      "bookTypes": [
+        "Pitch"
+      ],
+      "sectors": [],
+      "clients": [
+        "Rei Watanabe"
+      ],
+      "sheets": [
+        {
+          "src": "assets/books/book-sheet-01.png",
+          "x": 0,
+          "y": -12.12,
+          "rotate": 0,
+          "hx": 0,
+          "hy": -11.86,
+          "hrotate": 0
+        },
+        {
+          "src": "assets/books/book-sheet-02.png",
+          "x": 0,
+          "y": -12.12,
+          "rotate": 1.38,
+          "hx": 60.42,
+          "hy": 45.85,
+          "hrotate": 1.38,
+          "shadow": true
+        },
+        {
+          "src": "assets/books/book-sheet-03.png",
+          "x": 0,
+          "y": -12.12,
+          "rotate": -2.07,
+          "hx": -59.22,
+          "hy": -67.89,
+          "hrotate": -2.6,
+          "shadow": true,
+          "color": "#e94523"
+        }
+      ],
+      "prototype": "https://embed.figma.com/proto/1V7G1OIqf8tMQzESlxGfgH/rw.cases-Medialink-Live?page-id=0%3A1&node-id=1-23220&viewport=2740%2C1582%2C0.07&scaling=contain&content-scaling=fixed&starting-point-node-id=1%3A23276&embed-host=share",
+      "projects": [
+        "aeir-design-system",
+        "wemaste-app"
+      ]
+    },
+    {
+      "id": "book-deck",
+      "kind": "book",
+      "brand": "Rei Watanabe",
+      "subtitle": "Deck",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "thumbnail": {
+        "src": null
+      },
+      "tags": [],
+      "bookTypes": [
+        "Deck"
+      ],
+      "sectors": [],
+      "clients": [
+        "Rei Watanabe"
+      ],
+      "sheets": [
+        {
+          "src": "assets/books/book-sheet-01.png",
+          "x": 0,
+          "y": -12.12,
+          "rotate": 0,
+          "hx": 0,
+          "hy": -11.86,
+          "hrotate": 0
+        },
+        {
+          "src": "assets/books/book-sheet-02.png",
+          "x": 0,
+          "y": -12.12,
+          "rotate": 1.38,
+          "hx": 60.42,
+          "hy": 45.85,
+          "hrotate": 1.38,
+          "shadow": true
+        },
+        {
+          "src": "assets/books/book-sheet-03.png",
+          "x": 0,
+          "y": -12.12,
+          "rotate": -2.07,
+          "hx": -59.22,
+          "hy": -67.89,
+          "hrotate": -2.6,
+          "shadow": true,
+          "color": "#f2c140"
+        }
+      ],
+      "prototype": "https://embed.figma.com/proto/1V7G1OIqf8tMQzESlxGfgH/rw.cases-Medialink-Live?page-id=0%3A1&node-id=1-23220&viewport=2740%2C1582%2C0.07&scaling=contain&content-scaling=fixed&starting-point-node-id=1%3A23276&embed-host=share",
+      "projects": [
+        "neumad-web"
+      ]
+    },
+    {
+      "id": "book-medialink-process",
+      "kind": "book",
+      "brand": "Medialink",
+      "subtitle": "Design Process",
+      "layout": "square",
+      "width": 840,
+      "mediaHeight": 840,
+      "thumbnail": {
+        "src": null
+      },
+      "tags": [],
+      "bookTypes": [
+        "Process",
+        "Case Study"
+      ],
+      "sectors": [],
+      "clients": [
+        "Medialink"
+      ],
+      "sheets": [
+        {
+          "src": "assets/books/book-sheet-01.png",
+          "x": 0,
+          "y": -12.12,
+          "rotate": 0,
+          "hx": 0,
+          "hy": -11.86,
+          "hrotate": 0
+        },
+        {
+          "src": "assets/books/book-sheet-02.png",
+          "x": 0,
+          "y": -12.12,
+          "rotate": 1.38,
+          "hx": 60.42,
+          "hy": 45.85,
+          "hrotate": 1.38,
+          "shadow": true
+        },
+        {
+          "src": "assets/books/book-sheet-03.png",
+          "x": 0,
+          "y": -12.12,
+          "rotate": -2.07,
+          "hx": -59.22,
+          "hy": -67.89,
+          "hrotate": -2.6,
+          "shadow": true
+        }
+      ],
+      "prototype": "https://embed.figma.com/proto/1V7G1OIqf8tMQzESlxGfgH/rw.cases-Medialink-Live?page-id=0%3A1&node-id=1-23220&viewport=2740%2C1582%2C0.07&scaling=contain&content-scaling=fixed&starting-point-node-id=1%3A23276&embed-host=share",
+      "projects": [
+        "medialink-event",
+        "medialink-web"
+      ]
+    }
+  ],
+  "_archived": {
+    "_note": "version 2: not on the Figma v05 Work grid, kept here so nothing is lost",
+    "projects": [
+      {
+        "id": "spaces-plugin",
+        "figmaNode": "223:70429",
+        "layout": "wide",
+        "x": 2525,
+        "y": 3459,
+        "width": 1050,
+        "mediaHeight": 700,
+        "brand": "Spaces",
+        "subtitle": "Figma Plugin for Content Management",
+        "badge": "Case Study",
+        "tags": [
+          "UX",
+          "Visual",
+          "Marketing"
+        ],
+        "sectors": [
+          "Tech"
+        ],
+        "clients": [],
+        "thumbnail": {
+          "src": "assets/projects/spaces-thumbnail-primary.png"
+        },
+        "video": {
+          "src": "assets/videos/spaces-plugin.mp4",
+          "poster": null
+        },
+        "kind": "project",
+        "figma": null,
+        "description": null,
+        "properties": []
+      }
+    ]
+  },
+  "agencies": [
+    {
+      "id": "agency-rei-watanabe",
+      "label": "Rei Watanabe",
+      "subtitle": "Multidisciplinary Design",
+      "years": null,
+      "stack": [
+        {
+          "id": "neumad-web",
+          "x": 0,
+          "y": 50
+        },
+        {
+          "id": "ourrs-ecommerce",
+          "x": 59,
+          "y": 0
+        },
+        {
+          "id": "aeir-pitch",
+          "x": 0,
+          "y": 125
+        },
+        {
+          "id": "wemaste-app",
+          "x": 133,
+          "y": 18
+        },
+        {
+          "id": "noblr-app",
+          "x": 31,
+          "y": 220
+        },
+        {
+          "id": "aeir-design-system",
+          "x": 88,
+          "y": 110
+        },
+        {
+          "id": "uci-app",
+          "x": 110,
+          "y": 43
+        }
+      ]
+    },
+    {
+      "id": "agency-basic",
+      "label": "Basic",
+      "subtitle": "Digital Experience Agency",
+      "years": null,
+      "stack": [
+        {
+          "id": "tacobell-night",
+          "x": 220,
+          "y": 43
+        },
+        {
+          "id": "avis-web-02",
+          "x": 38,
+          "y": 0
+        },
+        {
+          "id": "lacultura-print",
+          "x": 0,
+          "y": 126
+        },
+        {
+          "id": "tacobell-app",
+          "x": 0,
+          "y": 88
+        },
+        {
+          "id": "avis-display-flow",
+          "x": 156,
+          "y": 26
+        },
+        {
+          "id": "google-chromeos",
+          "x": 87,
+          "y": 88
+        }
+      ]
+    },
+    {
+      "id": "agency-instrument",
+      "label": "Instrument",
+      "subtitle": "Digital & Marketing Experiences",
+      "years": null,
+      "stack": [
+        {
+          "id": "abg-crm",
+          "x": 0,
+          "y": 81
+        },
+        {
+          "id": "avis-web",
+          "x": 158,
+          "y": 0
+        },
+        {
+          "id": "budget-web",
+          "x": 158,
+          "y": 44
+        },
+        {
+          "id": "budget-plp",
+          "x": 0,
+          "y": 220
+        },
+        {
+          "id": "avis-plp",
+          "x": 125,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "agency-mrm",
+      "label": "MRM",
+      "subtitle": "Digital Products",
+      "years": null,
+      "stack": [
+        {
+          "id": "fourseasons-yacht",
+          "x": 0,
+          "y": 250
+        },
+        {
+          "id": "fourseasons-experience",
+          "x": 43,
+          "y": 0
+        },
+        {
+          "id": "fourseasons-checkout",
+          "x": 0,
+          "y": 94
+        },
+        {
+          "id": "samsung-crm",
+          "x": 43,
+          "y": 56
+        }
+      ]
+    },
+    {
+      "id": "agency-spc",
+      "label": "SPC",
+      "subtitle": "Richard Kim’s Design Agency",
+      "years": null,
+      "stack": [
+        {
+          "id": "faradayfuture-ff01",
+          "x": 0,
+          "y": 250
+        },
+        {
+          "id": "canoo-vehicle",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "robovac-pitch",
+          "x": 43,
+          "y": 110
+        }
+      ]
+    },
+    {
+      "id": "agency-siberia-io",
+      "label": "Siberia.io",
+      "subtitle": "Digital & Marketing Experiences",
+      "years": null,
+      "stack": [
+        {
+          "id": "medialink-web",
+          "x": 175,
+          "y": 175
+        },
+        {
+          "id": "medialink-event",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "agency-bttr",
+      "label": "Bttr",
+      "subtitle": "Agency Centered Around Products",
+      "years": null,
+      "stack": [
+        {
+          "id": "ami-web",
+          "x": 0,
+          "y": 83
+        },
+        {
+          "id": "chase-avatar",
+          "x": 110,
+          "y": 43
+        }
+      ]
+    },
+    {
+      "id": "agency-left-field-labs",
+      "label": "Left Field Labs",
+      "subtitle": "Experiential Design Agency",
+      "years": null,
+      "stack": [
+        {
+          "id": "nike-caitlin1",
+          "x": 0,
+          "y": 75
+        },
+        {
+          "id": "metaxufc-freedom250",
+          "x": 30,
+          "y": 0
+        },
+        {
+          "id": "nike-caitlin1-specs",
+          "x": 0,
+          "y": 190
+        },
+        {
+          "id": "salesforce-dreamforce",
+          "x": 189,
+          "y": 85
+        },
+        {
+          "id": "servicenow-sdzoo",
+          "x": 73,
+          "y": 23
+        },
+        {
+          "id": "qualcomm-dragonfly",
+          "x": 198,
+          "y": 45
+        }
+      ]
+    }
+  ],
+  "_agenciesNote": "version 2.2 (Figma Clients 295:45005): stacks in Figma order (row by row). subtitle = text in the title pill. stack = works bottom -> top with their x / y inside the 625px box (size = card size x 0.5, no rotation). A work whose agency matches but is not listed is added on top, centred.",
+  "_booksNote": "version 2.2: books show as their own thumbnail (deck); books[].projects is kept as data but no longer stacked under the cover.",
+  "info": {
+    "title": "Info",
+    "bio": "I am passionate about designs that solve complex issues. My obsessions are centered around creating user centric, intuitive, and holistic products that are unified across its brand / experience / and interface.",
+    "_note": "version 2.2: year sections are still PLACEHOLDERS — set the real year for each brand. Each brand shows as a stack (no container). Brand / Creation logo sections removed; Agency kept.",
+    "years": [
+      {
+        "year": "2025",
+        "brands": [
+          "Salesforce",
+          "Nike",
+          "UFC",
+          "Qualcomm",
+          "ServiceNow"
+        ]
+      },
+      {
+        "year": "2024",
+        "brands": [
+          "Avis",
+          "Budget",
+          "ABG",
+          "Chase",
+          "AMI"
+        ]
+      },
+      {
+        "year": "2023",
+        "brands": [
+          "AT&T",
+          "Taco Bell",
+          "Google",
+          "Basic"
+        ]
+      },
+      {
+        "year": "2022",
+        "brands": [
+          "Four Seasons",
+          "Samsung",
+          "Medialink"
+        ]
+      },
+      {
+        "year": "2021",
+        "brands": [
+          "FF01",
+          "Robovac",
+          "Canoo",
+          "Aeir",
+          "Ourrs",
+          "UCI",
+          "Noblr",
+          "Wemaste",
+          "Neumad"
+        ]
+      }
+    ],
+    "logoSections": [
+      "agencies"
+    ]
+  },
+  "_notion": {
+    "pages": 26,
+    "matched": 21,
+    "added": [],
+    "hidden": [],
+    "skipped": [
+      "Spaces (Publish \"empty\")",
+      "San Diego Zoo (Publish \"empty\")",
+      "Dreamforce 2026 (Publish \"empty\")",
+      "FedEx (Publish \"empty\")",
+      "FIFA x DF (Publish \"empty\")"
+    ]
+  }
+}

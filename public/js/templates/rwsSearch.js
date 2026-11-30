@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/templates/rwsSearch.js (NEW FILE) /////////////////////////
+// MODIFIED (version 2.30): no Agency section; only cards inside a section go on the board (fixes the logo-card pile-up)
 // MODIFIED (version 2): works can be found by their agency (project.agency) — pressing an
 //   agency stack on Clients searches it
 // NEW FILE (v7): public/js/templates/rwsSearch.js
@@ -67,6 +68,9 @@ const RwsSearch = {
       return { id: section.id, title: section.title, ids: ids };
     });
 
+    const listedIds = new Set([].concat.apply([], sections.map((section) => section.ids)));   // NEW (version 2.30)
+    RwsLog.log(FILE, 'Sections', sections.map((section) => `${section.title}: ${section.ids.length}`));
+
     // ---------------------------------------------------------------
     // 4. Nav chips: only the tags found in the results (expertise order first)
     // ---------------------------------------------------------------
@@ -82,7 +86,13 @@ const RwsSearch = {
       kind: 'project',
       sections: sections,
       groups: ordered.length ? [{ name: 'expertise', items: ordered.map((label) => ({ group: 'expertise', label })) }] : [],
-      projects: works.concat(clientCards, books)
+      ///////////////////////// START listed cards only (MODIFIED version 2.30) /////////////////////////
+      // Only cards that sit in a section go on the board. Brand logo cards matched the search but
+      // had no section, so they piled up unplaced at the top-left over the Work section
+      // (the "Canoo" / "...abe" glitch). With the Agency section removed (global.js) no client
+      // card is listed any more.
+      projects: works.concat(clientCards.filter((card) => listedIds.has(card.id)), books)
+      ///////////////////////// END listed cards only (MODIFIED version 2.30) /////////////////////////
     };
 
     RwsLog.log(FILE, `Search "${term}"`, {

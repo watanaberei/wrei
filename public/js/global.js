@@ -213,7 +213,10 @@ const RwsGlobal = {
       title: 'Search',
       sections: Object.freeze([
         Object.freeze({ id: 'search-work', title: 'Work' }),
-        Object.freeze({ id: 'search-agencies', title: 'Agency', from: 'agencies' }),
+        ///////////////////////// START search sections (MODIFIED version 2.30) /////////////////////////
+        // REMOVED (version 2.30): 'search-agencies' (Agency) section — search shows Work + Book only
+        // Object.freeze({ id: 'search-agencies', title: 'Agency', from: 'agencies' }),
+        ///////////////////////// END search sections (MODIFIED version 2.30) /////////////////////////
         // REMOVED (version 2.2): 'search-brands' (Brand) and 'search-creations' (Creation) sections
         Object.freeze({ id: 'search-books', title: 'Book' })
       ])

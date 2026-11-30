@@ -295,3 +295,4 @@ Editing a book in Notion: **Book → AT&T → AT&T Pages**. Swap a picture in **
 - The thumbnail plays the card's video (it showed a still before).
 - The floating header shows only the dark client pill on the left (subtitle hidden on desktop); the light tags sit on the right and stay light while the header is over the picture (they used to turn black after 10px of scroll).
 - Files: `public/css/modules/modal.css` (block "hero frame"), `public/js/modules/rwsModal.js` (peek track, video peek, header over hero), `public/css/global.css` (NEW token `--radius-peek`). Phones are unchanged.
+- Search: the Agency section is removed (`public/js/global.js` search.sections), and only cards inside a section go on the board (`public/js/templates/rwsSearch.js`) — fixes brand logo cards piling up at the top-left over the Work results.

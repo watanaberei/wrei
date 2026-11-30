@@ -289,3 +289,9 @@ Editing a book in Notion: **Book → AT&T → AT&T Pages**. Swap a picture in **
 - Locally nothing changes: `npm start` still runs server.js with downloads into public/assets/notion.
 - Security (version 2.29): `/api/projects` is read-only (GET/HEAD), ignores query strings (no cache-busting of Notion), never shows error details, sends no CORS headers; the Notion token exists only in Vercel's environment variables. `vercel.json` adds HTTPS-only (HSTS), nosniff, referrer and permissions headers. Only `public/` and `api/` are served — `scripts/` (the Notion write scripts) and `server.js` are never reachable on the live site.
 - License: MIT for the code (`LICENSE`). The portfolio content (images, videos, text, logos) is © Rei Watanabe / the clients, all rights reserved.
+
+## Version 2.30: Details hero matches Figma 495:93892
+- On desktop the first picture of a work page is one screen tall (picture covers it), so the 25% thumbnail of the previous / next card sits flush in the bottom-right corner (5px frame, 3.4px corners) while the pointer is over the picture.
+- The image subtext sits 15px in from the bottom-left.
+- The floating header shows only the dark client pill on the left; the light tags sit on the right next to the close button (the subtitle is hidden on desktop).
+- Files: `public/css/modules/modal.css` (block "hero frame"), `public/css/global.css` (NEW token `--radius-peek`). Phones are unchanged.

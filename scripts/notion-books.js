@@ -1,4 +1,6 @@
 ///////////////////////// START scripts/notion-books.js (NEW FILE — version 2.25) /////////////////////////
+// MODIFIED (version 2.31): when Work's parent page cannot be read, the script lists the shared pages
+//   (ready-to-run --parent lines) before it stops
 // NEW FILE (version 2.25): scripts/notion-books.js
 // Purpose : Notion "Book" database = the data for the Books page, built the same way as Work
 //           (Figma 485:69261 book_assets, Notion layout from Figma 448:339584):
@@ -273,6 +275,27 @@ const RwsNotionBooks = {
             break;
           }
         }
+        ///////////////////////// START parent help (NEW version 2.31) /////////////////////////
+        // Work sits inside a block (a column, toggle or synced block) on a page that is not shared
+        // with the integration, so Notion answers 404. List the pages the integration CAN use so the
+        // --parent value can be copied straight from the console.
+        if (!parentPageId) {
+          try {
+            const found = await request('POST', 'search', { filter: { property: 'object', value: 'page' }, page_size: 50 });
+            const pages = (found.results || [])
+              .filter((page) => page.parent && page.parent.type !== 'database_id')   // skip database rows
+              .map((page) => {
+                const titleProp = Object.values(page.properties || {}).find((prop) => prop.type === 'title');
+                return { title: titleProp ? plain(titleProp.title) || '(untitled)' : '(untitled)', parent: `npm run notion:books -- --parent=${page.id.replace(/-/g, '')}` };
+              });
+            log(pages.length
+              ? 'Pages this integration can use — pick the one that should hold "Book" and run its line:'
+              : 'This integration cannot see any page yet (only databases). Share a page with it first.', pages);
+          } catch (error) {
+            log('  could not list the shared pages', error.message.slice(0, 160));
+          }
+        }
+        ///////////////////////// END parent help (NEW version 2.31) /////////////////////////
         if (!parentPageId) {
           throw new Error(`The Work database's parent (${parent.type || 'unknown'}) is not a page this integration can use. In Notion: open the page that holds Work, ⋯ > Connections > add your integration, copy its link, then run: npm run notion:books -- --parent=<that link>`);
         }

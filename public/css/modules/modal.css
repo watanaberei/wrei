@@ -249,6 +249,8 @@
 
 /* NEW (version 2.10): the Figma file thumbnail shows at full strength (no dark overlay) */
 .rws-explore__preview-img--figma { opacity: 1; object-position: 50% 0; }
+/* NEW (version 2.33): the Notion "Thumbnail" picture shows at full strength too */
+.rws-explore__preview-img--notion { opacity: 1; }
 
 .rws-explore__preview-logo {
   position: absolute;

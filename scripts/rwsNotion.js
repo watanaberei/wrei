@@ -1,4 +1,6 @@
 ///////////////////////// START scripts/rwsNotion.js (NEW FILE — version 2.2) /////////////////////////
+// MODIFIED (version 2.33): Book database = the whole Books page (new rows = new books, no code change);
+//   Work "Thumbnail" (files) column = the Explore File card picture on the Details page
 // MODIFIED (version 2.29): remoteFiles option (Vercel: Notion file links, nothing written to disk)
 // MODIFIED (version 2.25): the brand database is now called "Work" in Notion (same id, databaseId);
 //   NEW bookDatabaseId ("Book" database, npm run notion:books) -> books[].steps + books[].prototype
@@ -353,7 +355,8 @@ const RwsNotion = {
       const mediaFiles = asArray(field(page, ['Media']));
       const oldVideoFiles = asArray(field(page, ['Video', 'Videos']));
       const mediaPictures = mediaFiles.filter((file) => !isMotion(file));
-      const cardFiles = mediaPictures.length ? mediaPictures : asArray(field(page, ['Works', 'Card', 'Thumbnail', 'Cover']))   /* version 2.23: + Works column */;
+      // MODIFIED (version 2.33): "Thumbnail" is now the Explore File picture (see figma thumbnail below), not a card picture
+      const cardFiles = mediaPictures.length ? mediaPictures : asArray(field(page, ['Works', 'Card', 'Cover']))   /* version 2.23: + Works column */;
       const videoFiles = mediaFiles.filter(isMotion).concat(oldVideoFiles);
       log(`Media column "${name}"`, { mediaFiles: mediaFiles.length, thumbnails: cardFiles.length, thumbnailsFrom: mediaPictures.length ? 'Media' : 'Card', motion: videoFiles.length });
       ///////////////////////// END media column (MODIFIED version 2.8) /////////////////////////
@@ -380,6 +383,12 @@ const RwsNotion = {
       content.thumbnail = content.cards[0] ? content.cards[0].src : null;   // kept for older callers
       content.video = content.videos[0] ? content.videos[0].src : null;
       content.figmaUrl = asText(field(page, ['Figma', 'Figma Link', 'Figma URL']));
+      ///////////////////////// START figma thumbnail (NEW version 2.33) /////////////////////////
+      // "Thumbnail" (files) column = the picture of the Explore File card on the Details page
+      const exploreThumbFiles = asArray(field(page, ['Thumbnail', 'Explore Thumbnail', 'Figma Thumbnail']));
+      content.figmaThumbnail = exploreThumbFiles.length ? await saveFile(exploreThumbFiles[0].url, `${name}-figma-thumbnail`) : null;
+      if (content.figmaThumbnail) log(`Explore thumbnail for "${name}"`, content.figmaThumbnail.slice(0, 80));
+      ///////////////////////// END figma thumbnail (NEW version 2.33) /////////////////////////
       ///////////////////////// START logo (NEW version 2.17) /////////////////////////
       // Optional "Logo" (files) column: the brand logo for a brand that is new to the site
       const logoFiles = asArray(field(page, ['Logo', 'Icon', 'Brand Logo']));
@@ -443,6 +452,7 @@ const RwsNotion = {
           preview: (project.figma && project.figma.preview) || null
         });
       }
+      if (project.figma && content.figmaThumbnail) project.figma.thumbnail = content.figmaThumbnail;   // NEW (version 2.33): Notion Thumbnail column
       ///////////////////////// START year (NEW version 2.10) /////////////////////////
       // Info page sections + card order (rwsShell.js) read project.year / project.yearDate
       if (content.year) { project.year = content.year; project.yearDate = content.yearDate; }
@@ -847,30 +857,65 @@ const RwsNotion = {
       ///////////////////////// END cards database (NEW version 2.19) /////////////////////////
 
       ///////////////////////// START book database (NEW version 2.25) /////////////////////////
-      // Notion "Book" database (npm run notion:books): one row per book (Site ID = projects.json
-      // books[].id), and inside it "<Book> Pages" -> one row per step picture (Order, Status, Media).
-      // Published rows, in Order, become books[].steps (the Books page flips through them); a url
-      // column named Prototype / Figma / Link replaces books[].prototype.
+      // MODIFIED (version 2.33): the Book database is the WHOLE Books page — no code change for a new
+      // book. Every Book row = one book:
+      //   title (e.g. "AT&T")                 -> book brand (pill)
+      //   Subtitle / Summary / Text            -> book subtitle (cursor label)
+      //   Type                                 -> book type chip(s)      Tags / Expertise -> tags
+      //   Prototype / Figma / Link (url)       -> the Figma prototype the book opens
+      //   Cover / Thumbnail (files, optional)  -> cover picture (else the first page picture)
+      //   Site ID                              -> links the row to a projects.json book (keeps its
+      //                                           stacked sheets); empty = a NEW book "book-<title>"
+      //   Status Drafts / Hidden               -> not on the site
+      //   inside the row: "<Book> Pages" -> one row per page picture (Order, Status, Media)
+      // As soon as the Book database has one published book, the Books page shows ONLY the Notion
+      // books (projects.json books are the fallback when Notion cannot be read).
       if (settings.bookDatabaseId && api.queryDb && api.children) {
         const bookReport = [];
         let bookRows = [];
+        let bookDbRead = false;
         try {
           bookRows = await api.queryDb(settings.bookDatabaseId);
+          bookDbRead = true;
         } catch (error) {
           log('Book database could not be read — books keep their current steps', error.message);
         }
+        const isOff = (value) => settings.hiddenValues.map(norm).includes(norm(value)) || settings.draftValues.map(norm).includes(norm(value));
+        const notionBooks = [];
         for (const row of bookRows) {
           const rowName = titleOf(row);
+          if (!rowName) { bookReport.push('(untitled row) skipped'); continue; }
           const siteId = asText(field(row, ['Site ID', 'SiteID', 'ID']));
-          const book = (data.books || []).find((item) => (siteId && item.id === siteId) || (!siteId && norm(item.brand) === norm(rowName)));
-          if (!book) { bookReport.push(`${rowName || '(untitled)'}: no matching book (set Site ID to a books[].id)`); continue; }
-          const rowStatus = norm(field(row, ['Status', 'Publish']));
-          if (settings.hiddenValues.map(norm).includes(rowStatus) || settings.draftValues.map(norm).includes(rowStatus)) {
-            bookReport.push(`${book.id}: ${rowStatus} — steps unchanged`);
-            continue;
+          const rowStatus = field(row, ['Status', 'Publish']);
+          if (isOff(rowStatus)) { bookReport.push(`${rowName}: ${asText(rowStatus)} — not on the site`); continue; }
+          // the matching projects.json book (keeps its stacked sheets), else a NEW book
+          let book = (data.books || []).find((item) => (siteId && item.id === siteId) || (!siteId && norm(item.brand) === norm(rowName)));
+          const isNew = !book;
+          if (isNew) {
+            const sameBrand = (data.projects || []).find((project) => norm(project.brand) === norm(rowName));
+            book = {
+              id: siteId || `book-${slug(rowName)}`, kind: 'book', layout: 'square', width: 840, mediaHeight: 840,
+              brand: rowName, subtitle: '', bookTypes: [], tags: [], sectors: [], clients: [rowName],
+              projects: [], sheets: [], steps: [], thumbnail: { src: null }, prototype: ''
+            };
+            if (sameBrand && sameBrand.clientIcon) book.clientIcon = sameBrand.clientIcon;
+          } else {
+            book = Object.assign({}, book);
           }
+          // row columns (only the ones that are filled in replace the old value)
+          const subtitle = asText(field(row, ['Subtitle', 'Summary', 'Text', 'Headline']));
+          if (subtitle) book.subtitle = subtitle;
+          const types = asList(field(row, ['Type', 'Book Type']));
+          if (types.length) book.bookTypes = types;
+          const tags = asList(field(row, ['Tags', 'Expertise', 'Tag']));
+          if (tags.length) book.tags = tags;
           const link = asText(field(row, ['Prototype', 'Figma', 'Link', 'URL']));
           if (/^https?:\/\//.test(link)) book.prototype = link;
+          const coverFiles = asArray(field(row, ['Cover', 'Thumbnail']));
+          if (coverFiles.length) {
+            const coverSrc = await saveFile(coverFiles[0].url, `book-${book.id}-cover`);
+            if (coverSrc) book.thumbnail = { src: coverSrc };
+          }
           // the "<Book> Pages" database: in the row, or inside a "... Pages" sub-page
           const pageDbIds = [];
           try {
@@ -889,10 +934,7 @@ const RwsNotion = {
             try { stepRows.push(...await api.queryDb(dbId)); } catch (error) { log(`Pages database of "${rowName}" could not be read`, error.message); }
           }
           const published = stepRows
-            .filter((stepRow) => {
-              const stepStatus = norm(field(stepRow, ['Status', 'Publish']));
-              return !settings.hiddenValues.map(norm).includes(stepStatus) && !settings.draftValues.map(norm).includes(stepStatus);
-            })
+            .filter((stepRow) => !isOff(field(stepRow, ['Status', 'Publish'])))
             .map((stepRow) => ({ row: stepRow, order: Number(field(stepRow, ['Order', 'Step'])) || 0, files: asArray(field(stepRow, ['Media', 'Image', 'Picture'])) }))
             .filter((item) => item.files.length)
             .sort((a, b) => a.order - b.order);
@@ -901,12 +943,14 @@ const RwsNotion = {
             const src = await saveFile(item.files[0].url, `book-${book.id}-step-${String(item.order).padStart(2, '0')}`);
             if (src) steps.push(src);
           }
-          if (steps.length) {
-            book.steps = steps;
-            bookReport.push(`${book.id}: ${steps.length} step(s) from Notion`);
-          } else {
-            bookReport.push(`${book.id}: no published pages with Media — local steps kept`);
-          }
+          if (steps.length) book.steps = steps;
+          if (!book.thumbnail || !book.thumbnail.src) book.thumbnail = { src: book.steps && book.steps[0] ? (book.steps[0].src || book.steps[0]) : null };
+          notionBooks.push(book);
+          bookReport.push(`${book.id}${isNew ? ' (NEW)' : ''}: ${steps.length ? `${steps.length} page(s) from Notion` : 'no published pages with Media'}${book.prototype ? ' + prototype' : ''}`);
+        }
+        if (bookDbRead && notionBooks.length) {
+          data.books = notionBooks;   // the Notion table is the Books page
+          bookReport.push(`Books page = ${notionBooks.length} Notion book(s)`);
         }
         log(`Book database: ${bookRows.length} row(s)`, bookReport);
       }

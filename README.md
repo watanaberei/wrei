@@ -296,3 +296,9 @@ Editing a book in Notion: **Book → AT&T → AT&T Pages**. Swap a picture in **
 - The floating header shows only the dark client pill on the left (subtitle hidden on desktop); the light tags sit on the right and stay light while the header is over the picture (they used to turn black after 10px of scroll).
 - Files: `public/css/modules/modal.css` (block "hero frame"), `public/js/modules/rwsModal.js` (peek track, video peek, header over hero), `public/css/global.css` (NEW token `--radius-peek`). Phones are unchanged.
 - Search: the Agency section is removed (`public/js/global.js` search.sections), and only cards inside a section go on the board (`public/js/templates/rwsSearch.js`) — fixes brand logo cards piling up at the top-left over the Work results.
+
+## Version 2.33: Notion runs the Books page + Explore thumbnails + one Figma file
+- **Books = the Notion Book table.** Every Book row is a book: title = brand pill, Subtitle/Summary = subtitle, Type = book type, Prototype = the Figma prototype, optional Cover/Thumbnail; inside the row, "<Book> Pages" holds one row per page picture (Order, Status, Media). A new row = a new book, no code change. Drafts/Hidden rows are not shown. As soon as one book is published in Notion, the Books page shows only the Notion books. (`scripts/rwsNotion.js`)
+- **Explore File picture** = the Work row's **Thumbnail** column (files). "Thumbnail" is no longer used as a card picture. (`scripts/rwsNotion.js`, `public/js/modules/rwsModal.js`, `public/css/modules/modal.css`)
+- **Figma viewer:** no page selector (`public/js/global.js` file.designParams 'page-selector' 'false'); each project's Figma link opens its own page of wrei_figma.
+- NEW `npm run notion:figma` (`scripts/notion-figma.js`): fills each Work row's Figma link with its wrei_figma page (`--dry`, `--overwrite`, `--only=`). Old links are backed up in `scripts/notion-figma-backup.json`.

@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/modules/rwsModal.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.33): Explore File card picture = Notion "Thumbnail" column (project.figma.thumbnail)
 // MODIFIED (version 2.30): hero peek = the card's video (not a still), sticky bottom-right 15px in
 //   (same as the subtext), header tags stay light while the header is over the hero picture
 // MODIFIED (version 2.28): hero = carousel through the brand's cards (Previous / Next label, 25% peek),
@@ -383,6 +384,15 @@ const RwsModal = {
       // The card shows the Figma FILE thumbnail of the link (assets/figma-thumbs/<key>.png — the
       // same picture as the book top cards); the old preview picture is the fallback
       const figmaKey = (String(project.figma.url || project.prototype || '').match(new RegExp(G.figmaThumb.keyPattern)) || [])[1] || '';
+      ///////////////////////// START notion thumbnail (NEW version 2.33) /////////////////////////
+      // Work "Thumbnail" column in Notion (rwsNotion.js -> project.figma.thumbnail) wins: the picture
+      // you upload there IS the Explore File card (brand logo etc. are part of the picture)
+      const notionThumb = project.figma.thumbnail || '';
+      if (notionThumb) {
+        preview.appendChild(makeImg(notionThumb, 'rws-explore__preview-img rws-explore__preview-img--notion', `${project.figma.name || project.brand}`, figmaKey ? `${G.figmaThumb.dir}/${figmaKey}.png` : null));
+        RwsLog.log(FILE, `Explore card uses the Notion Thumbnail for "${project.id}"`);
+      } else
+      ///////////////////////// END notion thumbnail (NEW version 2.33) /////////////////////////
       if (figmaKey) {
         const thumbImg = makeImg(`${G.figmaThumb.dir}/${figmaKey}.png`, 'rws-explore__preview-img rws-explore__preview-img--figma', '', project.figma.preview || null);
         preview.appendChild(thumbImg);
@@ -390,7 +400,7 @@ const RwsModal = {
       } else if (project.figma.preview) {
         preview.appendChild(makeImg(project.figma.preview, 'rws-explore__preview-img'));
       }
-      if (project.figma.previewLogo && !figmaKey) preview.appendChild(makeImg(project.figma.previewLogo, 'rws-explore__preview-logo'));
+      if (project.figma.previewLogo && !figmaKey && !notionThumb) preview.appendChild(makeImg(project.figma.previewLogo, 'rws-explore__preview-logo'));
       ///////////////////////// END figma thumbnail (MODIFIED version 2.10) /////////////////////////
       const pill = document.createElement('div');
       pill.className = 'rws-explore__pill';

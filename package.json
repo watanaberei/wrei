@@ -13,7 +13,8 @@
     "notion:cleanup": "node scripts/notion-cleanup.js",
     "notion:cards": "node scripts/notion-cards.js",
     "notion:works": "node scripts/notion-works.js",
-    "notion:books": "node scripts/notion-books.js"
+    "notion:books": "node scripts/notion-books.js",
+    "notion:figma": "node scripts/notion-figma.js"
   },
   "license": "MIT",
   "author": "Rei Watanabe"

@@ -400,7 +400,7 @@ const RwsGlobal = {
       designEmbed: 'https://embed.figma.com/design/',
       designParams: Object.freeze({
         'embed-host': 'reiwatanabe',
-        'page-selector': 'true',     // "Page: Cover ▾" switcher
+        'page-selector': 'false',    // MODIFIED (version 2.33): no page switcher — each Figma link opens ONE page of wrei_figma (was 'true')
         'viewport-controls': 'true', // zoom - / + and mouse scroll / pan
         'footer': 'false',           // no Figma footer bar
         'theme': 'dark'              // dark controls, as in the Community preview

@@ -1,4 +1,6 @@
 ///////////////////////// START scripts/notion-books.js (NEW FILE — version 2.25) /////////////////////////
+// MODIFIED (version 2.34): one level — a book's pages database sits right in its Book row (e.g. Book -> AT&T -> "AT&T");
+//   any database in the row is found; --two-level makes the old "<Book> Pages" sub-page instead
 // MODIFIED (version 2.32): --book=<link> fills a Book database you made yourself (saved to notion.config.json);
 //   Notion Status columns (status type) are filled with their Published option
 // MODIFIED (version 2.31): when Work's parent page cannot be read, the script lists the shared pages
@@ -74,6 +76,7 @@ const RwsNotionBooks = {
       dry: process.argv.includes('--dry'),
       rename: !process.argv.includes('--no-rename'),
       media: !process.argv.includes('--no-media'),
+      oneLevel: !process.argv.includes('--two-level'),   // NEW (version 2.34): pages database right in the book row
       workTitle: 'Work',
       bookTitle: 'Book',
       notionVersion: '2022-06-28',
@@ -387,7 +390,8 @@ const RwsNotionBooks = {
           let pagesDbId = null;
           let pagesPageId = null;
           const rowBlocks = await childrenOf(row.id);
-          const inRow = rowBlocks.find((block) => block.type === 'child_database' && /pages$/i.test((block.child_database && block.child_database.title) || ''));
+          // MODIFIED (version 2.34): any database right in the row is the book's pages (one level, e.g. "AT&T")
+          const inRow = rowBlocks.find((block) => block.type === 'child_database');
           if (inRow) pagesDbId = inRow.id;
           const pagesPage = rowBlocks.find((block) => block.type === 'child_page' && /pages$/i.test(block.child_page.title || ''));
           if (!pagesDbId && pagesPage) {
@@ -397,7 +401,21 @@ const RwsNotionBooks = {
           }
           if (!pagesDbId) {
             if (settings.dry) { log(`  would make page "${rowName} Pages" + its database + ${book.steps.length} step row(s)`); continue; }
-            if (!pagesPageId) {
+            ///////////////////////// START one level (MODIFIED version 2.34) /////////////////////////
+            // new books: the pages database goes straight into the book row, named after the book
+            // (Book -> AT&T -> database "AT&T"); no "<Book> Pages" sub-page any more
+            if (!pagesPageId && settings.oneLevel) {
+              const db = await request('POST', 'databases', {
+                parent: { type: 'page_id', page_id: row.id },
+                title: titleText(rowName),
+                is_inline: true,
+                properties: pagesProperties
+              });
+              pagesDbId = db.id;
+              log(`  database "${rowName}" made in the book row`);
+            }
+            ///////////////////////// END one level (MODIFIED version 2.34) /////////////////////////
+            if (!pagesDbId && !pagesPageId) {
               const page = await request('POST', 'pages', {
                 parent: { page_id: row.id },
                 properties: { title: { title: titleText(`${rowName} Pages`) } },
@@ -407,6 +425,7 @@ const RwsNotionBooks = {
               report.pagesMade.push(`${rowName} Pages`);
               log(`  page "${rowName} Pages" made`);
             }
+            if (!pagesDbId) {
             const db = await request('POST', 'databases', {
               parent: { type: 'page_id', page_id: pagesPageId },
               title: titleText(`${rowName} Pages`),
@@ -415,6 +434,7 @@ const RwsNotionBooks = {
             });
             pagesDbId = db.id;
             log(`  database "${rowName} Pages" made`);
+            }
           }
 
           // one row per step picture (Order already there -> skipped)

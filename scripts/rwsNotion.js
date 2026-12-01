@@ -1,4 +1,5 @@
 ///////////////////////// START scripts/rwsNotion.js (NEW FILE — version 2.2) /////////////////////////
+// MODIFIED (version 2.34): a book's pages database sits directly in its Book row (one level); Status + Publish both checked
 // MODIFIED (version 2.33): Book database = the whole Books page (new rows = new books, no code change);
 //   Work "Thumbnail" (files) column = the Explore File card picture on the Details page
 // MODIFIED (version 2.29): remoteFiles option (Vercel: Notion file links, nothing written to disk)
@@ -867,7 +868,7 @@ const RwsNotion = {
       //   Site ID                              -> links the row to a projects.json book (keeps its
       //                                           stacked sheets); empty = a NEW book "book-<title>"
       //   Status Drafts / Hidden               -> not on the site
-      //   inside the row: "<Book> Pages" -> one row per page picture (Order, Status, Media)
+      //   inside the row: a database (e.g. "AT&T") -> one row per page picture (Order, Status, Media)
       // As soon as the Book database has one published book, the Books page shows ONLY the Notion
       // books (projects.json books are the fallback when Notion cannot be read).
       if (settings.bookDatabaseId && api.queryDb && api.children) {
@@ -886,8 +887,9 @@ const RwsNotion = {
           const rowName = titleOf(row);
           if (!rowName) { bookReport.push('(untitled row) skipped'); continue; }
           const siteId = asText(field(row, ['Site ID', 'SiteID', 'ID']));
-          const rowStatus = field(row, ['Status', 'Publish']);
-          if (isOff(rowStatus)) { bookReport.push(`${rowName}: ${asText(rowStatus)} — not on the site`); continue; }
+          // MODIFIED (version 2.34): Status AND Publish are both checked (your Book has both columns)
+          const rowStatus = [field(row, ['Status']), field(row, ['Publish'])].find((value) => isOff(value));
+          if (rowStatus) { bookReport.push(`${rowName}: ${asText(rowStatus)} — not on the site`); continue; }
           // the matching projects.json book (keeps its stacked sheets), else a NEW book
           let book = (data.books || []).find((item) => (siteId && item.id === siteId) || (!siteId && norm(item.brand) === norm(rowName)));
           const isNew = !book;
@@ -916,12 +918,15 @@ const RwsNotion = {
             const coverSrc = await saveFile(coverFiles[0].url, `book-${book.id}-cover`);
             if (coverSrc) book.thumbnail = { src: coverSrc };
           }
-          // the "<Book> Pages" database: in the row, or inside a "... Pages" sub-page
+          ///////////////////////// START pages one level (MODIFIED version 2.34) /////////////////////////
+          // the book's pages database sits RIGHT IN the row (any name, e.g. "AT&T") — one level;
+          // the older two-level layout (a "... Pages" sub-page holding the database) still works
           const pageDbIds = [];
           try {
             const blocks = await api.children(row.id);
             for (const block of blocks) {
-              if (block.type === 'child_database' && /pages$/i.test((block.child_database && block.child_database.title) || '')) pageDbIds.push(block.id);
+              if (block.type === 'child_database') pageDbIds.push(block.id);
+          ///////////////////////// END pages one level (MODIFIED version 2.34) /////////////////////////
               if (block.type === 'child_page' && /pages$/i.test(block.child_page.title || '')) {
                 (await api.children(block.id)).filter((item) => item.type === 'child_database').forEach((item) => pageDbIds.push(item.id));
               }

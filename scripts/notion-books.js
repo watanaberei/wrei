@@ -1,4 +1,6 @@
 ///////////////////////// START scripts/notion-books.js (NEW FILE — version 2.25) /////////////////////////
+// MODIFIED (version 2.32): --book=<link> fills a Book database you made yourself (saved to notion.config.json);
+//   Notion Status columns (status type) are filled with their Published option
 // MODIFIED (version 2.31): when Work's parent page cannot be read, the script lists the shared pages
 //   (ready-to-run --parent lines) before it stops
 // NEW FILE (version 2.25): scripts/notion-books.js
@@ -30,6 +32,7 @@
 //           npm run notion:books -- --no-media         (rows without uploading the pictures)
 //           npm run notion:books -- --only=att         (books whose id / brand contains "att")
 //           npm run notion:books -- --parent=<page link or id>   (put "Book" under this page instead)
+//           npm run notion:books -- --book=<Book database link> --no-rename   (NEW version 2.32: fill YOUR Book database)
 // Needs   : notion.config.json (token + databaseId). The integration needs Read + Insert + Update content.
 // Usage   : RwsNotionBooks.run();
 
@@ -58,10 +61,13 @@ const RwsNotionBooks = {
     const fileConfig = fs.existsSync(configFile) ? JSON.parse(fs.readFileSync(configFile, 'utf8')) : {};
     const onlyArg = process.argv.find((arg) => arg.startsWith('--only='));
     const parentArg = process.argv.find((arg) => arg.startsWith('--parent='));
+    const bookArg = process.argv.find((arg) => arg.startsWith('--book='));   // NEW (version 2.32): your own Book database
     const settings = Object.assign({
       token: process.env.NOTION_TOKEN || fileConfig.token || '',
       databaseId: process.env.NOTION_DATABASE_ID || fileConfig.databaseId || '',            // the brand database (-> "Work")
-      bookDatabaseId: process.env.NOTION_BOOK_DATABASE_ID || fileConfig.bookDatabaseId || '', // set after the first run
+      // MODIFIED (version 2.32): --book=<link> (a Book database you made yourself) wins over the saved id
+      bookDatabaseId: (bookArg ? bookArg.slice('--book='.length) : '') || process.env.NOTION_BOOK_DATABASE_ID || fileConfig.bookDatabaseId || '',
+      bookFromArg: Boolean(bookArg),
       parentPageId: parentArg ? parentArg.slice('--parent='.length) : '',
       publicDir: path.join(rootDir, 'public'),
       only: onlyArg ? onlyArg.slice('--only='.length).toLowerCase() : '',
@@ -240,7 +246,19 @@ const RwsNotionBooks = {
         try {
           bookDb = await request('GET', `databases/${idFrom(settings.bookDatabaseId)}`);
           log('Book database found (bookDatabaseId)', plain(bookDb.title));
+          ///////////////////////// START save --book (NEW version 2.32) /////////////////////////
+          // remember the Book database given with --book= (server.js + Vercel read bookDatabaseId)
+          if (settings.bookFromArg && fileConfig.bookDatabaseId !== bookDb.id) {
+            if (settings.dry) log('  would save bookDatabaseId in notion.config.json (dry run)', bookDb.id);
+            else {
+              fs.writeFileSync(configFile, `${JSON.stringify(Object.assign({}, fileConfig, { bookDatabaseId: bookDb.id }), null, 2)}\n`);
+              log('  saved bookDatabaseId in notion.config.json — also add it to Vercel as NOTION_BOOK_DATABASE_ID', bookDb.id);
+            }
+          }
+          ///////////////////////// END save --book (NEW version 2.32) /////////////////////////
         } catch (error) {
+          // MODIFIED (version 2.32): a Book database given with --book must open — never make a second one
+          if (settings.bookFromArg) throw new Error(`The Book database from --book could not be opened. In Notion: open Book, ⋯ > Connections > add your integration, then run again. (${error.message.slice(0, 120)})`);
           log('bookDatabaseId in notion.config.json could not be opened — a new Book database will be made', error.message.slice(0, 160));
         }
       }
@@ -351,6 +369,15 @@ const RwsNotionBooks = {
             const properties = { [titleColumn]: { title: titleText(rowName) }, [siteIdColumn]: text(book.id) };
             const statusType = bookColumns[statusColumn] && (bookColumns[statusColumn].type || Object.keys(bookColumns[statusColumn])[0]);
             if (statusType === 'select') properties[statusColumn] = { select: { name: 'Published' } };
+            ///////////////////////// START status column (NEW version 2.32) /////////////////////////
+            // a Notion "Status" column (status type) only takes an option it already has
+            if (statusType === 'status') {
+              const options = ((bookColumns[statusColumn].status || {}).options || []).map((option) => option.name);
+              const pick = options.find((name) => /^published$/i.test(name)) || options.find((name) => /done|live|complete/i.test(name));
+              if (pick) properties[statusColumn] = { status: { name: pick } };
+              else log(`  "${statusColumn}" has no Published option — left empty`, options);
+            }
+            ///////////////////////// END status column (NEW version 2.32) /////////////////////////
             if (prototype && bookColumns[linkColumn]) properties[linkColumn] = { url: prototype };
             row = await request('POST', 'pages', { parent: { database_id: bookDb.id }, properties: properties });
             report.booksMade.push(rowName);

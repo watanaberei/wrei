@@ -1,4 +1,6 @@
 ///////////////////////// START scripts/rwsNotion.js (NEW FILE — version 2.2) /////////////////////////
+// MODIFIED (version 2.39): card Order column -> project.order (Work page order; no Order = shuffled)
+// MODIFIED (version 2.38): Site ID optional — cards match by brand + work name; new card id = <brand>-<work name>
 // MODIFIED (version 2.37): book pages read Media (any file type, video pages too), then old Video / Image columns;
 //   any database in a brand row = its cards; Site IDs copied from another brand are ignored; _notion.cards
 // MODIFIED (version 2.35): default Explore card colour (Color column), _notion.books
@@ -833,6 +835,17 @@ const RwsNotion = {
             continue;
           }
           let project = siteId ? data.projects.find((item) => item.id === siteId) : null;
+          ///////////////////////// START no site id (NEW version 2.38) /////////////////////////
+          // Site ID is optional: a row without one finds its card by brand + work name (the card
+          // subtext). A card it cannot find is NEW and gets the id "<brand>-<work name>"
+          // (e.g. "bloqu-prime-tools-for-designers") — see the new-card branch below.
+          if (!project && !siteId && title) {
+            const rowBrand = brandIds.map((id) => contentByPage[String(id).replace(/-/g, '')]).find(Boolean);
+            const brandCards = rowBrand ? data.projects.filter((item) => item.notionId === rowBrand.notionId || norm(item.brand) === norm(rowBrand.name)) : [];
+            project = brandCards.find((item) => norm(item.subtitle) === norm(title)) || null;
+            if (project) report.cards.push(`${label}: matched ${project.id} by brand + work name (no Site ID needed)`);
+          }
+          ///////////////////////// END no site id (NEW version 2.38) /////////////////////////
           const isNew = !project;
           if (isNew) {
             // NEW card for the linked brand (Details page = the brand row)
@@ -844,7 +857,9 @@ const RwsNotion = {
             }
             const titleSlug = slug(title) || row.id.slice(0, 8);
             // MODIFIED (version 2.20): a Site ID that is not on the site yet becomes the new card's id
-            let id = siteId ? slug(siteId) : (titleSlug.indexOf(`${slug(brandName)}-`) === 0 ? titleSlug : `${slug(brandName)}-${titleSlug}`);
+            // MODIFIED (version 2.38): the id is ALWAYS "<brand>-<work name>" (a Site ID typed in Notion no
+            // longer names a new card; it only points at an existing one)
+            let id = titleSlug.indexOf(`${slug(brandName)}-`) === 0 ? titleSlug : `${slug(brandName)}-${titleSlug}`;
             while (data.projects.some((item) => item.id === id)) id = `${id}-n`;
             const size = SIZES.square;
             project = Object.assign({
@@ -875,6 +890,9 @@ const RwsNotion = {
             project.mediaHeight = SIZES[shape][1];
           }
           if (description) project.caption = description;
+          // NEW (version 2.39): the Order number (if any) places the card on the Work page;
+          // cards without one are shuffled there (rwsLanding.js)
+          if (orderOf(row) > 0) project.order = orderOf(row); else delete project.order;
           report.cards.push(`${label} -> ${project.id}${isNew ? ' (NEW)' : ''}${shape ? ` ${ratio || shape}` : ''}${description ? ' + description' : ''}`);
           if (isNew) report.added.push(`${project.id} (Cards database)`);
         }

@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/modules/rwsModal.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.38): Explore = "Preview" (Figma 542:71685): file opens inside the card, dark while loading, no button
 // MODIFIED (version 2.35): no Notion Thumbnail -> default design (Figma 535:106457: brand logo in brand colour)
 // MODIFIED (version 2.33): Explore File card picture = Notion "Thumbnail" column (project.figma.thumbnail)
 // MODIFIED (version 2.30): hero peek = the card's video (not a still), sticky bottom-right 15px in
@@ -485,7 +486,8 @@ const RwsModal = {
         explore.appendChild(heading);   // NEW (version 2.27): "Explore File" sits ABOVE the grey module (moved out of the panel)
         button.className = 'rws-explore__button rws-explore__more';
         button.innerHTML = '<span>See the full project</span><svg width="9" height="9" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1 5H9M5.5 1.5L9 5L5.5 8.5" stroke="currentColor" stroke-width="1.1"/></svg>';
-        panel.appendChild(button);
+        if (G.file.previewButton !== false) panel.appendChild(button);   // MODIFIED (version 2.38): no button in the Preview design
+        if (G.file.previewMode) explore.classList.add('rws-explore--preview');   // NEW (version 2.38)
         // viewerUrl(): any Figma link -> embed.figma.com/design/<file key>?<G.file.designParams>
         const viewerUrl = () => {
           const link = String(project.figma.url || project.prototype || '');
@@ -515,7 +517,22 @@ const RwsModal = {
           frame.setAttribute('allowfullscreen', '');
           frame.addEventListener('load', () => RwsLog.log(FILE, `Explore: Figma file loaded in place for "${project.id}"`));
           viewer.appendChild(frame);
-          panel.appendChild(viewer);
+          ///////////////////////// START preview press (NEW version 2.38) /////////////////////////
+          // Figma 542:71685: the file opens INSIDE the card (same size). While it loads the card is
+          // dark (.is-loading, Figma "Variant4"); once loaded it is the light card with the file
+          // and no shadows (.is-loaded, "Variant2"). The file-name pill stays on top.
+          if (G.file.previewMode) {
+            explore.classList.add('is-loading');
+            frame.addEventListener('load', () => {
+              explore.classList.remove('is-loading');
+              explore.classList.add('is-loaded');
+              RwsLog.log(FILE, `Preview loaded for "${project.id}"`);
+            });
+            preview.insertBefore(viewer, preview.querySelector('.rws-explore__pill'));
+          } else {
+            panel.appendChild(viewer);
+          }
+          ///////////////////////// END preview press (NEW version 2.38) /////////////////////////
           explore.classList.add('is-open');
           RwsLog.log(FILE, `Explore pressed -> Figma file opens in place for "${project.id}"`, frame.src);
         };

@@ -1,4 +1,5 @@
 /* ///////////////////////// START public/css/modules/modal.css (MODIFIED) ///////////////////////// */
+/* MODIFIED (version 2.38): Preview states (Figma 542:71685); the hand-set margin 150px 300px and viewer scale 1.1 are commented out */
 /* MODIFIED (version 2.29): (version 2.30 in README) hero = one screen tall on desktop, peek flush bottom-right, header pill-only left + tags right (Figma 495:93892) */
 /* MODIFIED (version 2.28): hero picture carousel (Previous / Next) with a 25% peek */
 /* MODIFIED (version 2.27): Details = 3 sections 125px apart, "Explore File" title, Clients logo cells */
@@ -688,7 +689,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--spacer10);
-  margin: 150px 300px;
+  /* margin: 150px 300px; */   /* version 2.38: replaced by the Preview block (padding 150 / 300 inside the module) */
   padding: var(--padding-explore-module);
   border-radius: var(--radius-explore-module);
   background: var(--color-bse-e04);
@@ -728,7 +729,7 @@
 }
 .rws-explore--inline.is-open .rws-explore__card,
 .rws-explore--inline.is-open .rws-explore__more { display: none; }
-.rws-explore__viewer { position: absolute; scale: 1.1; inset: 0; border-radius: var(--radius-explore-module); overflow: hidden; background: var(--color-panel-inner); }
+.rws-explore__viewer { position: absolute; /* scale: 1.1; version 2.38: off, the file fills the card */ inset: 0; border-radius: var(--radius-explore-module); overflow: hidden; background: var(--color-panel-inner); }
 .rws-explore__frame { width: 100%; height: 100%; border: 0; display: block; }
 .rws-is-mobile .rws-explore.rws-explore--inline { padding: var(--spacer10) var(--spacer05); }
 .rws-is-mobile .rws-explore--v05.rws-explore--inline.is-open .rws-explore__panel { aspect-ratio: 3 / 4; }
@@ -848,4 +849,48 @@ html:not(.rws-is-mobile) .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__
 html:not(.rws-is-mobile) .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__bar-main { justify-content: space-between; }
 html:not(.rws-is-mobile) .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__tags { margin-left: auto; }
 /* ///////////////////////// END hero frame (NEW version 2.29) ///////////////////////// */
+/* ///////////////////////// START preview (NEW version 2.38) ///////////////////////// */
+/* Figma 542:71685 "preview" — four states:
+   default : "Preview" title; #f8f8fa band (25px in); module #f4f5f8, 20px corners, 150 / 300 padding,
+             no shadow; the file card (1270 x 714 at 1920, 16:9, 15px corners) with a small shadow
+   hover   : the module gets the same small shadow (smart animate 0.3s)
+   press   : the card turns dark #2c2c2c and the logo hides while Figma's file loads
+   loaded  : the file shows inside the card (same size), light card, no shadows */
+.rws-explore--preview.rws-explore--v05.rws-explore--inline .rws-explore__panel {
+  margin: var(--spacer05);
+  padding: var(--padding-preview-module);
+  gap: 0;
+  border-radius: var(--radius-preview-module);
+  background: var(--color-preview-module);
+  box-shadow: none;
+  overflow: visible !important;
+  aspect-ratio: auto;
+  transition: box-shadow var(--motion-preview) ease;
+}
+.rws-explore--preview.rws-explore--inline:not(.is-loaded) .rws-explore__panel:hover { box-shadow: var(--shadow-explore-module); }
+.rws-explore--preview .rws-explore__card { width: 100%; }
+.rws-explore--preview.rws-explore--v05 .rws-explore__preview {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-explore-module);
+  background: var(--color-explore-default, #f8f8fa);
+  box-shadow: var(--shadow-explore-module);
+  transition: background-color var(--motion-preview) ease, box-shadow var(--motion-preview) ease;
+}
+.rws-explore--preview.rws-explore--inline:not(.is-open) .rws-explore__panel:hover .rws-explore__preview { box-shadow: var(--shadow-explore-module); }
+/* press: dark card while the file loads */
+.rws-explore--preview.is-loading.rws-explore--v05 .rws-explore__preview { background: var(--color-preview-loading); }
+.rws-explore--preview.is-loading .rws-explore__default,
+.rws-explore--preview.is-loading .rws-explore__preview-img { opacity: 0; transition: opacity var(--motion-preview) ease; }
+/* the card stays (the v2.26 open state hid it and grew the module) */
+.rws-explore--preview.rws-explore--inline.is-open .rws-explore__card { display: block; }
+.rws-explore--preview.rws-explore--v05.rws-explore--inline.is-open .rws-explore__panel { padding: var(--padding-preview-module); aspect-ratio: auto; cursor: default; }
+/* loaded: no shadows */
+.rws-explore--preview.is-loaded .rws-explore__panel,
+.rws-explore--preview.is-loaded.rws-explore--v05 .rws-explore__preview { box-shadow: none; }
+.rws-explore--preview .rws-explore__viewer { z-index: 1; scale: none; border-radius: inherit; background: transparent; opacity: 0; transition: opacity var(--motion-preview) ease; }
+.rws-explore--preview.is-loaded .rws-explore__viewer { opacity: 1; }
+.rws-explore--preview .rws-explore__pill { z-index: 2; }
+.rws-is-mobile .rws-explore--preview.rws-explore--v05.rws-explore--inline .rws-explore__panel { padding: var(--spacer05); }
+/* ///////////////////////// END preview (NEW version 2.38) ///////////////////////// */
 /* ///////////////////////// END public/css/modules/modal.css (MODIFIED) ///////////////////////// */

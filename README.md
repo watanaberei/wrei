@@ -320,3 +320,11 @@ Editing a book in Notion: **Book → AT&T → AT&T Pages**. Swap a picture in **
 - Favicon set from wrei_favicon.zip at the site root (favicon.svg / .ico / 96px png, apple-touch-icon, web-app-manifest 192 / 512, site.webmanifest). (`public/index.html`)
 - NEW `npm run notion:media` (`scripts/notion-media.js`): Video-only columns are renamed Media; where both exist, Video files are copied into Media. Nothing is deleted — remove the reported Video columns by hand.
 - New brand rows: any database inside a Work row is its cards (e.g. "Bloqu", "Dreamforce 2025"); Site IDs copied from another brand's row are ignored. `/api/projects` → `_notion.cards` lists what each card row produced.
+
+## Version 2.38: Preview + ids from brand and work name
+- Explore is now "Preview" (Figma 542:71685): default (card with a small shadow) → hover (module shadow) → press (card dark #2c2c2c while Figma's file loads) → loaded (the file inside the card, no shadows). No "See the full project" button. (`public/js/global.js` file.previewMode / previewButton, `public/js/modules/rwsModal.js`, `public/css/modules/modal.css`, `public/css/global.css`)
+- Site ID is optional: a card row without one finds its card by brand + work name; a new card's id is always `<brand>-<work name>`. Brand rows match by their title. (`scripts/rwsNotion.js`)
+
+## Version 2.39: wRoader + shuffled Work order
+- NEW `public/js/components/wRoader.js`: card pictures / videos load only when on screen or one tile away (any direction, any scroll speed); until then the frame shows a colour by shape (3x2 #ffccaa, 2x3 #e59494, 1x1 #bbffc8, 5x3 #fee379, 3x5 #78a7ff — Figma 560:360322); loaded media fade in over 250ms, staggered. Settings: `G.wRoader` (public/js/global.js). Hooked in `rwsCard.js` (wLoad), started in `rwsApp.js`, styles in `card.css`.
+- Work page: cards with a Notion "Order" number come first in that order; the rest are shuffled on each visit (`G.work.shuffle`, `rwsLanding.js`, `scripts/rwsNotion.js` → project.order).

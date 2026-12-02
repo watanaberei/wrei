@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/global.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.39): NEW work group (shuffle) + wRoader group (lazy media loader, Figma 560:360322)
 // MODIFIED (version 2.28): NEW hero group (Details picture carousel + card subtext label)
 // MODIFIED (version 2.27): NEW cursorTip group (subtitle label that follows the cursor, Figma 322:47174)
 // MODIFIED (version 2.26): hover shows title + tags; status pill top-left / search tag top-right on
@@ -337,6 +338,31 @@ const RwsGlobal = {
       offsetY: 43          // label top = pointer y + this (Figma: 28px cursor + 15px)
     }),
     ///////////////////////// END cursor tip (NEW version 2.27) /////////////////////////
+    ///////////////////////// START work order + wRoader (NEW version 2.39) /////////////////////////
+    // Work page: cards with a Notion "Order" number first, the rest shuffled on every visit
+    work: Object.freeze({
+      shuffle: true
+    }),
+    // wRoader (components/wRoader.js, Figma 560:360322): every card first shows a solid colour
+    // picked by its shape, loads its picture / video only when it is on screen or one tile away,
+    // then fades the media in (250ms, staggered like the rest of the site)
+    wRoader: Object.freeze({
+      enabled: true,
+      preloadTiles: 1,        // how many card-sizes outside the window start loading early
+      tilePx: 625,            // one tile = the biggest card side (Figma 625px) x the board scale
+      fadeMs: 250,            // media fade-in
+      staggerMs: 60,          // delay between media that finish together (same as motion.staggerStepMs)
+      staggerMaxMs: 400,      // cap for one batch
+      // placeholder colours by shape (width / height), Figma 560:360322
+      colors: Object.freeze({
+        landscape: '#ffccaa',   // 3x2 (540 x 405)
+        portrait: '#e59494',    // 2x3 (405 x 540)
+        square: '#bbffc8',      // 1x1 (450 x 450)
+        wide: '#fee379',        // 5x3 (625 x 375)
+        tall: '#78a7ff'         // 3x5 (375 x 625)
+      })
+    }),
+    ///////////////////////// END work order + wRoader (NEW version 2.39) /////////////////////////
     ///////////////////////// START hero carousel (NEW version 2.28) /////////////////////////
     // Figma 495:93892: the Details picture steps through the brand's cards (rwsModal.js)
     hero: Object.freeze({
@@ -414,7 +440,13 @@ const RwsGlobal = {
     file: Object.freeze({
       embedBase: 'https://www.figma.com/embed?embed_host=reiwatanabe&url=', // + encoded file / proto url
       newTab: true,            // NEW (version 2.15): the Explore card opens #/file/<id> in a new full-screen tab
-      exploreTitle: 'Explore File', // NEW (version 2.27, Figma 295:374726): title over the Explore module
+      exploreTitle: 'Preview',      // MODIFIED (version 2.38, Figma 542:71685): "Preview" (was 'Explore File', version 2.27)
+      ///////////////////////// START preview states (NEW version 2.38) /////////////////////////
+      // Figma 542:71685: default -> hover (module shadow) -> press (card goes dark #2c2c2c while the
+      // Figma file loads) -> loaded (the file shows INSIDE the card, no shadows). No button under it.
+      previewMode: true,
+      previewButton: false,
+      ///////////////////////// END preview states (NEW version 2.38) /////////////////////////
       inline: true,            // NEW (version 2.26, Figma 495:75961 press): the Explore module opens the file IN PLACE
                                //   (grows to full width, Figma viewer inside); false = newTab behaviour above
       ///////////////////////// START design embed (NEW version 2.16) /////////////////////////

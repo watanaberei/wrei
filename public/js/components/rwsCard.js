@@ -13,6 +13,7 @@
 //     pointer leaves (the stack keeps the new order)
 //   - Books: the top card is the book's Figma file thumbnail (assets/figma-thumbs/<key>.png,
 //     G.figmaThumb) — the same picture as the Details "Explore" card; falls back to the sheet
+// MODIFIED (version 2.39): card / stack pictures and thumbnail videos load through wRoader (wLoad)
 // MODIFIED (version 2.7): GIFs (in the picture or video slot) autoplay as images
 // MODIFIED (version 2.5): cards with a video autoplay while visible (G.video.autoplay)
 // MODIFIED (version 2.2): stack thumbnails use the Figma x / y (project.stackLayout), no rotation;
@@ -59,6 +60,9 @@
 const RwsCard = {
   create(project) {
     const FILE = 'components/rwsCard.js';
+    // NEW (version 2.39): wLoad() hands a picture / video to wRoader (components/wRoader.js) so it
+    // loads only when near the screen and fades in; without wRoader the src is set straight away
+    const wLoad = (el, src) => (window.wRoader ? wRoader.init().add(el, src) : (el.src = src));
     const G = RwsGlobal.values;
     RwsLog.log(FILE, `Creating card "${project.id}"`, { layout: project.layout, video: Boolean(project.video && project.video.src) });
 
@@ -357,13 +361,13 @@ const RwsCard = {
           thumbVideo.setAttribute('playsinline', '');
           thumbVideo.setAttribute('aria-hidden', 'true');
           if (src) thumbVideo.poster = src;
-          thumbVideo.src = videoSrc;
+          wLoad(thumbVideo, videoSrc);   // MODIFIED (version 2.39): was thumbVideo.src = videoSrc
           thumbVideo.addEventListener('error', () => thumbVideo.remove());
           thumbEl.appendChild(thumbVideo);
           stackVideos.push(thumbVideo);
         } else if (src || isGif) {
           const thumbImg = document.createElement('img');
-          thumbImg.src = isGif ? videoSrc : src;
+          wLoad(thumbImg, isGif ? videoSrc : src);   // MODIFIED (version 2.39): was thumbImg.src = …
           thumbImg.alt = '';
           thumbImg.draggable = false;
           thumbImg.decoding = 'async';
@@ -468,7 +472,7 @@ const RwsCard = {
     if (thumbnail.src) {
       img = document.createElement('img');
       img.className = 'rws-card__img';
-      img.src = thumbnail.src;
+      wLoad(img, thumbnail.src);   // MODIFIED (version 2.39): was img.src = thumbnail.src
       img.alt = `${project.brand}${project.subtitle ? ` — ${project.subtitle}` : ''}`;   // MODIFIED (v6)
       img.draggable = false;
       img.decoding = 'async';
@@ -534,7 +538,7 @@ const RwsCard = {
         video.src = videoConfig.src;
       } else {
         video.preload = 'metadata';     // need the first frame as the thumbnail
-        video.src = `${videoConfig.src}#t=${G.video.posterTime}`;
+        wLoad(video, `${videoConfig.src}#t=${G.video.posterTime}`);   // MODIFIED (version 2.39): was video.src = …
         card.classList.add('rws-card--video-thumb');
       }
       if (videoConfig.poster) video.poster = videoConfig.poster;

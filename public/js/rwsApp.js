@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/rwsApp.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.39): starts wRoader (lazy media loader)
 // MODIFIED (version 2.27): starts the cursor label (RwsCursorTip.init)
 // MODIFIED (version 2): NEW route '#/info' -> RwsInfo (templates/rwsInfo.js)
 // MODIFIED (v8): the page itself is no longer scaled. Only the card board scales to the window
@@ -134,6 +135,7 @@ const RwsApp = {
     ///////////////////////// START cursor label (NEW version 2.27) /////////////////////////
     // Figma 322:47174: the work / book subtitle follows the cursor on hover (components/rwsCursorTip.js)
     if (window.RwsCursorTip) RwsCursorTip.init();
+    if (window.wRoader) wRoader.init();   // NEW (version 2.39): lazy media loader
     ///////////////////////// END cursor label (NEW version 2.27) /////////////////////////
 
     const templates = {

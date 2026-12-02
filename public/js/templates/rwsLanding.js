@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/templates/rwsLanding.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.39): cards with a Notion Order come first, the rest are shuffled (G.work.shuffle)
 // MODIFIED (v6): page reads "Work" (data.pages.works.label / title); code unchanged.
 // MODIFIED (v4): Projects page (id 'works' kept). Heading "Projects" + count; chips are the
 //   new expertise list (Ecommerce, 3D, UX, Product Design, Systems, Pitch, Marketing,
@@ -17,6 +18,7 @@ const RwsLanding = {
     const FILE = 'templates/rwsLanding.js';
     const data = config.data;
     const page = data.pages.works;
+    const G = RwsGlobal.values;   // NEW (version 2.39)
 
     // Figma Nav02 455:83240: the Projects page shows the expertise chips only
     const spec = {
@@ -25,7 +27,22 @@ const RwsLanding = {
       groups: [
         { name: 'expertise', items: data.filters.expertise.map((label) => ({ group: 'expertise', label })) }
       ],
-      projects: data.projects.slice(),
+      ///////////////////////// START order (MODIFIED version 2.39) /////////////////////////
+      // Cards with an Order number in Notion (project.order) come first, in that order; every
+      // other card is shuffled on each visit (G.work.shuffle false -> data order, as before)
+      projects: (() => {
+        const list = data.projects.slice();
+        if (!(G.work && G.work.shuffle)) return list;
+        const ordered = list.filter((project) => Number(project.order) > 0).sort((a, b) => a.order - b.order);
+        const rest = list.filter((project) => !(Number(project.order) > 0));
+        for (let index = rest.length - 1; index > 0; index -= 1) {
+          const swap = Math.floor(Math.random() * (index + 1));
+          [rest[index], rest[swap]] = [rest[swap], rest[index]];
+        }
+        RwsLog.log(FILE, 'Work order', { ordered: ordered.map((project) => project.id), shuffled: rest.length });
+        return ordered.concat(rest);
+      })(),
+      ///////////////////////// END order (MODIFIED version 2.39) /////////////////////////
       kind: 'project'                         // NEW (v4)
     };
 

@@ -783,4 +783,17 @@ video.rws-book__step { object-fit: contain; }
 .rws-cursor-tip--previous { flex-direction: row-reverse; }   /* NEW (version 2.28): "< Previous" */
 .rws-is-mobile .rws-cursor-tip { display: none; }
 /* ///////////////////////// END hover v2.27 (NEW version 2.27) ///////////////////////// */
+/* ///////////////////////// START wRoader (NEW version 2.39) ///////////////////////// */
+/* components/wRoader.js (Figma 560:360322): until a card's media has loaded its frame shows a
+   solid colour picked by its shape (G.wRoader.colors); the media then fades in over 250ms,
+   staggered (--wroader-delay set per item) */
+[data-wcolor]:not(.has-wloaded) { background-color: var(--wroader-color) !important; }
+.wroader {
+  opacity: 0;
+  transition: opacity var(--wroader-fade) var(--motion-easing) var(--wroader-delay, 0ms);
+}
+.wroader.is-wloaded { opacity: 1; }
+.rws-card--video-thumb .rws-card__video.wroader:not(.is-wloaded) { opacity: 0; }
+/* the hover video keeps its own fade (it is not a wRoader item) */
+/* ///////////////////////// END wRoader (NEW version 2.39) ///////////////////////// */
 /* ///////////////////////// END public/css/components/card.css (MODIFIED) ///////////////////////// */

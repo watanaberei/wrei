@@ -289,6 +289,13 @@
   --shadow-dsp-l03: 0 20px 43px rgba(0, 0, 0, 0.10), 0 79px 79px rgba(0, 0, 0, 0.02), 0 178px 107px rgba(0, 0, 0, 0.05), 0 316px 126px rgba(0, 0, 0, 0.01);
   --shadow-explore-module: 0 1.7px 3.6px rgba(0, 0, 0, 0.10), 0 6.6px 6.6px rgba(0, 0, 0, 0.02), 0 14.8px 8.9px rgba(0, 0, 0, 0.05), 0 26.3px 10.5px rgba(0, 0, 0, 0.01);
   --radius-explore-module: 15px;
+  /* NEW (version 2.38): Preview module (Figma 542:71685) */
+  --padding-preview-module: clamp(40px, 7.8vw, 150px) clamp(20px, 15.6vw, 300px);   /* 150 / 300 on 1920 */
+  --radius-preview-module: 20px;
+  --color-preview-module: #f4f5f8;
+  --color-preview-loading: #2c2c2c;
+  --motion-preview: 0.3s;
+  --wroader-fade: 250ms;   /* NEW (version 2.39): wRoader media fade-in (G.wRoader.fadeMs) */
   --padding-explore-module: clamp(40px, 7.8vw, 150px) clamp(25px, 23.4vw, 450px);   /* Figma 150 / 450 on 1920 */
   --ratio-explore-open: 1870 / 1052;
   /* ///////////////////////// END explore module (NEW version 2.26) ///////////////////////// */

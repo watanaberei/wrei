@@ -328,3 +328,9 @@ Editing a book in Notion: **Book → AT&T → AT&T Pages**. Swap a picture in **
 ## Version 2.39: wRoader + shuffled Work order
 - NEW `public/js/components/wRoader.js`: card pictures / videos load only when on screen or one tile away (any direction, any scroll speed); until then the frame shows a colour by shape (3x2 #ffccaa, 2x3 #e59494, 1x1 #bbffc8, 5x3 #fee379, 3x5 #78a7ff — Figma 560:360322); loaded media fade in over 250ms, staggered. Settings: `G.wRoader` (public/js/global.js). Hooked in `rwsCard.js` (wLoad), started in `rwsApp.js`, styles in `card.css`.
 - Work page: cards with a Notion "Order" number come first in that order; the rest are shuffled on each visit (`G.work.shuffle`, `rwsLanding.js`, `scripts/rwsNotion.js` → project.order).
+
+## Version 2.40: the site is never blank
+- Why it happened: Vercel keeps a ready copy of the Notion data for up to ~55 minutes. After a deploy (which empties it) or an hour without visitors, the first visitor waited 30–60s for the live Notion read — a blank page.
+- `public/js/rwsApp.js`: the page waits at most `G.data.waitMs` (2.5s). Then it shows this browser's last copy (saved in localStorage) or the built-in `data/projects.json`, and reloads once with the live data when it arrives (only if the visitor has not touched the page yet).
+- `public/index.html`: a 10-second guard — if nothing is on screen for any reason, a short "Reload" message shows instead of a blank page (`.rws-load-notice` in `public/css/global.css`).
+- `.github/workflows/keep-warm.yml`: every 10 minutes and right after every Vercel deploy, retried 3 times.

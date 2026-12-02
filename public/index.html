@@ -117,6 +117,22 @@
   <script src="js/templates/rwsBrands.js"></script>   <!-- NEW FILE (version 2.10): Brands page -->
 
   <script src="js/rwsApp.js"></script>
+  <!-- ///////////////////////// START blank guard (NEW version 2.40) ///////////////////////// -->
+  <!-- If, for ANY reason (script error, old browser, network), nothing is on screen 10s after the page
+       opened, show a short message with a Reload button instead of a blank page. -->
+  <script>
+    window.addEventListener('error', function (event) { console.log('[index.html] page error', event.message); });
+    setTimeout(function () {
+      if (document.querySelector('.rws-card, .rws-load-notice')) return;
+      var notice = document.createElement('div');
+      notice.className = 'rws-load-notice';
+      notice.innerHTML = '<p>The site is taking longer than usual to load.</p><button type="button">Reload</button>';
+      notice.querySelector('button').addEventListener('click', function () { window.location.reload(); });
+      document.body.appendChild(notice);
+      console.log('[index.html] nothing on screen after 10s — reload notice shown');
+    }, 10000);
+  </script>
+  <!-- ///////////////////////// END blank guard (NEW version 2.40) ///////////////////////// -->
   <script>
     // Boot the app (data urls, sizes and timing all come from js/global.js)
     RwsApp.init();

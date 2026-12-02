@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/global.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.40): data.waitMs / savedKey / swapWhenReady (the page never waits for a slow Notion read)
 // MODIFIED (version 2.39): NEW work group (shuffle) + wRoader group (lazy media loader, Figma 560:360322)
 // MODIFIED (version 2.28): NEW hero group (Details picture carousel + card subtext label)
 // MODIFIED (version 2.27): NEW cursorTip group (subtitle label that follows the cursor, Figma 322:47174)
@@ -512,7 +513,16 @@ const RwsGlobal = {
     // ---------------------------------------------------------------
     data: Object.freeze({
       url: '/api/projects',
-      fallbackUrl: 'data/projects.json'
+      fallbackUrl: 'data/projects.json',
+      ///////////////////////// START never blank (NEW version 2.40) /////////////////////////
+      // The live Notion read can take 30-60s when the CDN copy is cold (after a deploy, or nobody
+      // visited for ~an hour). The page never waits for it: after waitMs it shows the last copy
+      // this browser saw (savedKey), else the built-in projects.json, and swaps to the live data
+      // (one quiet reload) as soon as it arrives — only if the visitor has not touched the page yet.
+      waitMs: 2500,
+      savedKey: 'wrei:data',
+      swapWhenReady: true
+      ///////////////////////// END never blank (NEW version 2.40) /////////////////////////
     }),
 
     dom: Object.freeze({

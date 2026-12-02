@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/rwsApp.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.40): never blank — slow live data -> saved copy / built-in projects.json, then one quiet swap
 // MODIFIED (version 2.39): starts wRoader (lazy media loader)
 // MODIFIED (version 2.27): starts the cursor label (RwsCursorTip.init)
 // MODIFIED (version 2): NEW route '#/info' -> RwsInfo (templates/rwsInfo.js)
@@ -98,20 +99,73 @@ const RwsApp = {
       return response.json();
     };
 
-    let data;
+    ///////////////////////// START never blank (MODIFIED version 2.40) /////////////////////////
+    // The page NEVER waits for a slow Notion read (30-60s when the CDN copy is cold):
+    //   1. ask /api/projects
+    //   2. if it has not answered after G.data.waitMs: show this browser's last copy (localStorage),
+    //      else the built-in projects.json — the site is on screen right away
+    //   3. when the live data arrives it is saved for next time; if the page showed an older copy and
+    //      the visitor has not touched anything yet, the page reloads once (the CDN copy is warm now)
+    //   4. if nothing at all can be loaded, a short message with a Reload button (never a blank page)
+    const waitMs = Number(G.data.waitMs) || 2500;
+    const readSaved = () => {
+      try { const saved = JSON.parse(localStorage.getItem(G.data.savedKey) || 'null'); return saved && saved.projects ? saved : null; } catch (error) { return null; }
+    };
+    const save = (fresh) => {
+      try { localStorage.setItem(G.data.savedKey, JSON.stringify(fresh)); } catch (error) { RwsLog.log(FILE, 'Could not save a copy of the data (storage full / private mode)', error.message); }
+    };
+    let touched = false;
+    ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach((name) => window.addEventListener(name, () => { touched = true; }, { once: true, passive: true }));
+    const live = loadJson(settings.dataUrl).then((fresh) => { save(fresh); return fresh; });
+    live.catch(() => {});   // handled below
+    const slow = new Promise((resolve) => setTimeout(() => resolve('slow'), waitMs));
+
+    let data = null;
+    let fromBackup = '';
     try {
-      data = await loadJson(settings.dataUrl);
-      RwsLog.log(FILE, `Data loaded from ${settings.dataUrl}`);
-    } catch (apiError) {
-      RwsLog.log(FILE, `API unavailable (${apiError.message}) — trying ${settings.fallbackDataUrl}`);
-      try {
-        data = await loadJson(settings.fallbackDataUrl);
-        RwsLog.log(FILE, `Data loaded from ${settings.fallbackDataUrl}`);
-      } catch (fileError) {
-        RwsLog.log(FILE, 'Could not load project data — stopping', fileError.message);
-        return;
+      const first = await Promise.race([live, slow]);
+      if (first !== 'slow') {
+        data = first;
+        RwsLog.log(FILE, `Data loaded from ${settings.dataUrl}`);
       }
+    } catch (apiError) {
+      RwsLog.log(FILE, `API unavailable (${apiError.message}) — using a backup copy`);
     }
+    if (!data) {
+      data = readSaved();
+      fromBackup = data ? 'saved copy' : '';
+      if (!data) {
+        try {
+          data = await loadJson(settings.fallbackDataUrl);
+          fromBackup = settings.fallbackDataUrl;
+        } catch (fileError) {
+          RwsLog.log(FILE, 'Could not load the built-in data either', fileError.message);
+        }
+      }
+      if (data) RwsLog.log(FILE, `Live data is slow — showing the ${fromBackup} now`, { waitedMs: waitMs });
+      // swap to the live data when it arrives (once, only if the visitor has not started using the page)
+      live.then(() => {
+        let swapped = false;
+        try { swapped = sessionStorage.getItem('wrei:swapped') === '1'; } catch (error) { swapped = true; }
+        if (G.data.swapWhenReady && !touched && !swapped && !document.body.classList.contains('rws-modal-open')) {
+          try { sessionStorage.setItem('wrei:swapped', '1'); } catch (error) { /* ignore */ }
+          RwsLog.log(FILE, 'Live data ready — reloading once to show it');
+          window.location.reload();
+        } else {
+          RwsLog.log(FILE, 'Live data ready — saved for the next visit', { touched: touched });
+        }
+      }).catch((error) => RwsLog.log(FILE, 'Live data failed — keeping the backup copy', error.message));
+    }
+    if (!data) {
+      const notice = document.createElement('div');
+      notice.className = 'rws-load-notice';
+      notice.innerHTML = '<p>The site is taking longer than usual to load.</p><button type="button">Reload</button>';
+      notice.querySelector('button').addEventListener('click', () => window.location.reload());
+      document.body.appendChild(notice);
+      RwsLog.log(FILE, 'No data at all — showing the reload notice');
+      return;
+    }
+    ///////////////////////// END never blank (MODIFIED version 2.40) /////////////////////////
 
     ///////////////////////// START routing (MODIFIED v4) /////////////////////////
     // ---------------------------------------------------------------

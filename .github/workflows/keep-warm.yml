@@ -1,15 +1,22 @@
 # NEW FILE (version 2.29): .github/workflows/keep-warm.yml
-# Purpose : every 20 minutes GitHub opens https://wrei.work/api/projects so Vercel keeps a fresh copy of the
-#           Notion data (Notion edits show up within ~5 min, and no visitor waits for a cold Notion read).
+# MODIFIED (version 2.40): every 10 minutes (was 20 — GitHub often runs schedules late), right after
+#   every Vercel deploy (a deploy empties Vercel's copy, so the first visitor would wait 30-60s for
+#   Notion), and the request is retried until Vercel answers quickly.
+# Purpose : keeps a fresh copy of the Notion data on Vercel so no visitor waits for a cold Notion read.
 name: keep-warm
 on:
   schedule:
-    - cron: '*/20 * * * *'
+    - cron: '*/10 * * * *'
+  deployment_status: {}      # NEW (version 2.40): Vercel reports each finished deploy to GitHub
   workflow_dispatch: {}
 jobs:
   ping:
+    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Refresh the Notion data on Vercel
         run: |
-          curl -s -o /dev/null -w "[keep-warm.yml] /api/projects -> HTTP %{http_code} in %{time_total}s\n" "https://wrei.work/api/projects"
+          for attempt in 1 2 3; do
+            curl -s -o /dev/null --max-time 90 -w "[keep-warm.yml] try $attempt /api/projects -> HTTP %{http_code} in %{time_total}s\n" "https://wrei.work/api/projects"
+            sleep 5
+          done

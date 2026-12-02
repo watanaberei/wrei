@@ -554,4 +554,34 @@ button {
   line-height: var(--label-line-height);
 }
 /* ///////////////////////// END type classes (NEW v9) ///////////////////////// */
+/* ///////////////////////// START load notice (NEW version 2.40) ///////////////////////// */
+/* shown only when the site could not load anything (rwsApp.js / index.html blank guard) */
+.rws-load-notice {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 10000;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  padding: 25px 30px;
+  border-radius: 15px;
+  background: #f1f2f7;
+  color: #151615;
+  font: 14px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  text-align: center;
+}
+.rws-load-notice p { margin: 0; }
+.rws-load-notice button {
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 3333px;
+  background: #151615;
+  color: #edecf4;
+  font: inherit;
+  cursor: pointer;
+}
+/* ///////////////////////// END load notice (NEW version 2.40) ///////////////////////// */
 /* ///////////////////////// END public/css/global.css (MODIFIED) ///////////////////////// */

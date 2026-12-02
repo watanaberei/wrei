@@ -334,3 +334,6 @@ Editing a book in Notion: **Book → AT&T → AT&T Pages**. Swap a picture in **
 - `public/js/rwsApp.js`: the page waits at most `G.data.waitMs` (2.5s). Then it shows this browser's last copy (saved in localStorage) or the built-in `data/projects.json`, and reloads once with the live data when it arrives (only if the visitor has not touched the page yet).
 - `public/index.html`: a 10-second guard — if nothing is on screen for any reason, a short "Reload" message shows instead of a blank page (`.rws-load-notice` in `public/css/global.css`).
 - `.github/workflows/keep-warm.yml`: every 10 minutes and right after every Vercel deploy, retried 3 times.
+
+## Version 2.41: wRoader loads the whole site at a steady pace
+- One queue for every picture: what is on screen (or one tile away) first, up to 6 at once; then the rest of the page; then every picture of the other pages from the data (Agency, Books covers, Info …); book inside pages last. The background runs 3 at a time so a new screen always gets the slots first. Slow / data-saver connections skip the book inside pages. (`public/js/components/wRoader.js`, `G.wRoader.concurrency / backgroundConcurrency / backgroundDelayMs`, `rwsApp.js` → `wRoader.init().prefetch(data)`)

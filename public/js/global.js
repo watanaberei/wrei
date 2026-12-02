@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/global.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.41): wRoader.concurrency / backgroundConcurrency / backgroundDelayMs
 // MODIFIED (version 2.40): data.waitMs / savedKey / swapWhenReady (the page never waits for a slow Notion read)
 // MODIFIED (version 2.39): NEW work group (shuffle) + wRoader group (lazy media loader, Figma 560:360322)
 // MODIFIED (version 2.28): NEW hero group (Details picture carousel + card subtext label)
@@ -350,6 +351,9 @@ const RwsGlobal = {
     wRoader: Object.freeze({
       enabled: true,
       preloadTiles: 1,        // how many card-sizes outside the window start loading early
+      concurrency: 6,         // NEW (version 2.41): downloads at once for what is on / near the screen
+      backgroundConcurrency: 3,   // NEW (version 2.41): downloads at once for the rest (this page, then other pages)
+      backgroundDelayMs: 1200,    // NEW (version 2.41): the background starts after the first screen
       tilePx: 625,            // one tile = the biggest card side (Figma 625px) x the board scale
       fadeMs: 250,            // media fade-in
       staggerMs: 60,          // delay between media that finish together (same as motion.staggerStepMs)

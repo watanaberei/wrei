@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/rwsApp.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.41): wRoader prefetches the pictures of every page in the background
 // MODIFIED (version 2.40): never blank — slow live data -> saved copy / built-in projects.json, then one quiet swap
 // MODIFIED (version 2.39): starts wRoader (lazy media loader)
 // MODIFIED (version 2.27): starts the cursor label (RwsCursorTip.init)
@@ -190,6 +191,9 @@ const RwsApp = {
     // Figma 322:47174: the work / book subtitle follows the cursor on hover (components/rwsCursorTip.js)
     if (window.RwsCursorTip) RwsCursorTip.init();
     if (window.wRoader) wRoader.init();   // NEW (version 2.39): lazy media loader
+    // NEW (version 2.41): every picture of the other pages (Agency, Books, Info …) loads in the
+    // background at a steady pace, after what is on screen — pages open already loaded
+    if (window.wRoader) wRoader.init().prefetch(data);
     ///////////////////////// END cursor label (NEW version 2.27) /////////////////////////
 
     const templates = {

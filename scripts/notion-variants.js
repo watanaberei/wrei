@@ -5,6 +5,7 @@
 //           never in the top Work / Book tables (the site reads card pictures from the inside tables).
 //           The seven columns it had added to the top tables are removed again (Media is never touched).
 //           In each inside table the seven columns are placed right after Media, 120 px wide.
+// MODIFIED (version 2.45): the name column is placed first in every inside table view.
 // Purpose : Resized + compressed copies of EVERY picture / video in Notion, stored back in Notion as
 //           new columns next to "Media" (one file per Media file, same order):
 //             Original           the Media file, unchanged (a copy)
@@ -321,7 +322,10 @@ const RwsNotionVariants = {
           // the view's current columns (by id), then any column the view does not list yet
           const current = (config.properties || []).map((item) => ({ property_id: idOf(item.property_id) || item.property_id, visible: item.visible, width: item.width }));
           Object.values(props).forEach((prop) => { if (!current.some((item) => item.property_id === prop.id)) current.push({ property_id: prop.id, visible: true }); });
-          const rest = current.filter((item) => !sizeIds.includes(item.property_id));
+          // MODIFIED (version 2.45): the name (title) column always first
+          const titleId = (Object.values(props).find((prop) => prop.type === 'title') || {}).id;
+          const rest = current.filter((item) => !sizeIds.includes(item.property_id))
+            .sort((one, two) => (two.property_id === titleId) - (one.property_id === titleId));
           const mediaAt = rest.findIndex((item) => item.property_id === mediaId);
           const sized = sizeIds.map((id) => ({ property_id: id, visible: true, width: settings.columnWidth }));
           const ordered = rest.slice(0, mediaAt + 1).concat(sized, rest.slice(mediaAt + 1))

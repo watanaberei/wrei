@@ -337,3 +337,8 @@ Editing a book in Notion: **Book → AT&T → AT&T Pages**. Swap a picture in **
 
 ## Version 2.41: wRoader loads the whole site at a steady pace
 - One queue for every picture: what is on screen (or one tile away) first, up to 6 at once; then the rest of the page; then every picture of the other pages from the data (Agency, Books covers, Info …); book inside pages last. The background runs 3 at a time so a new screen always gets the slots first. Slow / data-saver connections skip the book inside pages. (`public/js/components/wRoader.js`, `G.wRoader.concurrency / backgroundConcurrency / backgroundDelayMs`, `rwsApp.js` → `wRoader.init().prefetch(data)`)
+
+## Version 2.42: sized copies of every picture / video, stored in Notion
+- NEW `npm run notion:variants` (`scripts/notion-variants.js`, needs ffmpeg: `brew install ffmpeg`): for every Media file in Work, Book and the databases inside their rows it adds seven columns — Original, Large Full, Large Thumbnail, Medium Full, Medium Thumbnail, Small Full, Small Thumbnail (Large = desktop, Medium = tablet, Small = phone). Pictures → WebP (GIF → animated WebP), videos → MP4 (thumbnails without sound); never upscaled. Rows already done are skipped (`--force` redoes, `--pictures` skips videos, `--only=`, `--dry`).
+- The site uses them: `scripts/rwsNotion.js` → `data.media`; `wRoader.pick()` chooses Large (1280px+ wide), Medium (768px+) or Small, thumbnails on cards and full sizes on project pages and books (`rwsCard.js`, `rwsModal.js`). Files without copies keep using the original.
+- `scripts/notion-media.js`: files already in Media are uploaded again when Video files are copied in (Notion does not accept its own file links back).

@@ -15,7 +15,8 @@
     "notion:works": "node scripts/notion-works.js",
     "notion:books": "node scripts/notion-books.js",
     "notion:figma": "node scripts/notion-figma.js",
-    "notion:media": "node scripts/notion-media.js"
+    "notion:media": "node scripts/notion-media.js",
+    "notion:variants": "node scripts/notion-variants.js"
   },
   "license": "MIT",
   "author": "Rei Watanabe"

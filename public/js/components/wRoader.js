@@ -1,5 +1,7 @@
 ///////////////////////// START public/js/components/wRoader.js (NEW FILE — version 2.39) /////////////////////////
 // NEW FILE (version 2.39): public/js/components/wRoader.js
+// MODIFIED (version 2.42): sized copies — data.media (scripts/notion-variants.js) -> pick(): Large (desktop,
+//   1280px+), Medium (tablet, 768px+) or Small (phone); thumbnails on cards, full sizes on pages / books
 // MODIFIED (version 2.41): one paced queue for the WHOLE site instead of "load only when near":
 //   priority 1 = media on screen or one tile away (any direction, any scroll speed)
 //   priority 2 = the rest of the page you are on
@@ -20,6 +22,7 @@
 // Usage   : const loader = wRoader.init();   // once (rwsApp.js); later calls return the same object
 //           loader.add(imgOrVideo, src);      // rwsCard.js, instead of el.src = src
 //           loader.prefetch(data);            // rwsApp.js, once the data is in (NEW version 2.41)
+//           loader.pick(src, 'full' | 'thumb')  // NEW (version 2.42): the sized copy for this screen
 // Settings: RwsGlobal.values.wRoader (global.js)
 
 // wRoader -> modular object with ONE function: init(config)
@@ -75,6 +78,23 @@ const wRoader = {
         });
       });
     };
+
+    ///////////////////////// START sized copies (NEW version 2.42) /////////////////////////
+    // pick(): the sized copy of a file for this screen, else the file itself
+    let media = {};
+    const pick = (src, kind) => {
+      const hashAt = String(src || '').indexOf('#');
+      const key = hashAt === -1 ? src : src.slice(0, hashAt);   // a video's "#t=0.1" start time is kept
+      const tail = hashAt === -1 ? '' : src.slice(hashAt);
+      const entry = key && media[key];
+      if (!entry) return src;
+      const width = window.innerWidth;
+      const size = width >= 1280 ? 'large' : (width >= 768 ? 'medium' : 'small');
+      const want = kind === 'full' ? 'full' : 'thumb';
+      const chosen = (entry[size] && entry[size][want]) || (entry.large && entry.large[want]);
+      return chosen ? chosen + tail : src;
+    };
+    ///////////////////////// END sized copies (NEW version 2.42) /////////////////////////
 
     ///////////////////////// START paced queue (NEW version 2.41) /////////////////////////
     // ---------------------------------------------------------------
@@ -203,9 +223,9 @@ const wRoader = {
     // ---------------------------------------------------------------
     // 5. add(): what rwsCard.js calls instead of el.src = src
     // ---------------------------------------------------------------
-    const add = (el, src) => {
+    const add = (el, src, kind) => {
       if (!el || !src) return el;
-      el.dataset.wsrc = src;
+      el.dataset.wsrc = pick(src, kind || 'thumb');   // MODIFIED (version 2.42): the sized copy (cards = thumbnail)
       el.classList.add('wroader');
       if (el.loading) el.loading = 'eager';   // wRoader decides when; the browser loads at once then
       pending.push(el);
@@ -222,6 +242,8 @@ const wRoader = {
     const isPicture = (value) => typeof value === 'string' && /\.(png|jpe?g|webp|gif|avif|svg)(\?|#|$)/i.test(value) && !/\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(value);
     const prefetch = (data) => {
       if (!data) return;
+      media = data.media || {};   // NEW (version 2.42): sized copies from Notion
+      RwsLog.log(FILE, 'Sized copies', { files: Object.keys(media).length });
       const seen = new Set();
       const walk = (value, level) => {
         if (!value || typeof value !== 'object') return;
@@ -231,12 +253,17 @@ const wRoader = {
           if (key === 'steps' && Array.isArray(item)) {
             // a book: its cover with the other pictures, its inside pages last
             item.forEach((step, index) => {
-              const url = step && (step.src || step);
+              const url = pick(step && (step.src || step), 'full');   // MODIFIED (version 2.42): the sized copy
               if (isPicture(url) && !seen.has(url)) { seen.add(url); fetchList.push({ url: url, level: index === 0 ? 3 : 4 }); }
             });
             return;
           }
-          if (isPicture(item) && !seen.has(item)) { seen.add(item); fetchList.push({ url: item, level: level }); return; }
+          if (key === 'media') return;   // NEW (version 2.42): the sized-copy table itself is not walked
+          if (isPicture(item)) {
+            const url = pick(item, 'thumb');   // MODIFIED (version 2.42): the card-size copy
+            if (!seen.has(url)) { seen.add(url); fetchList.push({ url: url, level: level }); }
+            return;
+          }
           walk(item, level);
         });
       };
@@ -257,6 +284,7 @@ const wRoader = {
     wRoader.ready = {
       add: add,
       prefetch: prefetch,
+      pick: pick,   // NEW (version 2.42)
       enabled: true,
       stats: () => ({ loaded: loadedCount, active: active, near: near.size, page: onPage.length, otherPages: fetchList.length, waiting: document.querySelectorAll('[data-wsrc]').length })
     };

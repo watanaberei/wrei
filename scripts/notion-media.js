@@ -180,7 +180,11 @@ const RwsNotionMedia = {
           try {
             const added = [];
             for (const file of missing) added.push(await keep(file));
-            await request('PATCH', `pages/${row.id}`, { properties: { [mediaName]: { files: mediaFiles.map(asIs).concat(added) } } });
+            // MODIFIED (version 2.42): files already in Media are uploaded again too (Notion does not
+            // accept its own file links back in a PATCH)
+            const kept = [];
+            for (const file of mediaFiles) kept.push(await keep(file));
+            await request('PATCH', `pages/${row.id}`, { properties: { [mediaName]: { files: kept.concat(added) } } });
             report.copied.push(`${title} / ${rowTitle} (${added.length})`);
           } catch (error) {
             report.failed.push(`${title} / ${rowTitle}: ${error.message.slice(0, 160)}`);

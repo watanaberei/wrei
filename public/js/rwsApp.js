@@ -176,6 +176,13 @@ const RwsApp = {
     //    #/file/<projectId> -> RwsFile over the current page (NEW v4)
     //    #/works (v3) and #/projects (v4/v5) links still open Work
     // ---------------------------------------------------------------
+    ///////////////////////// START media loader (MOVED version 2.42) /////////////////////////
+    // wRoader must know the sized copies (data.media) before the first card is built
+    if (window.wRoader) wRoader.init();   // NEW (version 2.39): lazy media loader
+    // NEW (version 2.41): every picture of the other pages (Agency, Books, Info …) loads in the
+    // background at a steady pace, after what is on screen — pages open already loaded
+    if (window.wRoader) wRoader.init().prefetch(data);
+    ///////////////////////// END media loader (MOVED version 2.42) /////////////////////////
     const shell = RwsShell.create({
       data: data,
       getScale: () => scale,
@@ -190,10 +197,7 @@ const RwsApp = {
     ///////////////////////// START cursor label (NEW version 2.27) /////////////////////////
     // Figma 322:47174: the work / book subtitle follows the cursor on hover (components/rwsCursorTip.js)
     if (window.RwsCursorTip) RwsCursorTip.init();
-    if (window.wRoader) wRoader.init();   // NEW (version 2.39): lazy media loader
-    // NEW (version 2.41): every picture of the other pages (Agency, Books, Info …) loads in the
-    // background at a steady pace, after what is on screen — pages open already loaded
-    if (window.wRoader) wRoader.init().prefetch(data);
+    // MOVED (version 2.42): wRoader starts before the shell builds any card (see "media loader" above)
     ///////////////////////// END cursor label (NEW version 2.27) /////////////////////////
 
     const templates = {

@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/modules/rwsModal.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.42): page pictures / videos use the full sized copy (wRoader.pick)
 // MODIFIED (version 2.38): Explore = "Preview" (Figma 542:71685): file opens inside the card, dark while loading, no button
 // MODIFIED (version 2.35): no Notion Thumbnail -> default design (Figma 535:106457: brand logo in brand colour)
 // MODIFIED (version 2.33): Explore File card picture = Notion "Thumbnail" column (project.figma.thumbnail)
@@ -103,7 +104,7 @@ const RwsModal = {
     const makeImg = (src, className, alt, fallbackSrc) => {   // MODIFIED (version 2): + fallbackSrc
       const img = document.createElement('img');
       img.className = className;
-      img.src = src;
+      img.src = window.wRoader ? wRoader.init().pick(src, 'full') : src;   // MODIFIED (version 2.42): sized copy for this screen
       img.alt = alt || '';
       img.decoding = 'async';
       img.addEventListener('error', () => {
@@ -162,7 +163,7 @@ const RwsModal = {
           video.setAttribute('muted', '');
           video.setAttribute('playsinline', '');
           if (section.src) video.poster = section.src;
-          video.src = section.video;
+          video.src = window.wRoader ? wRoader.init().pick(section.video, 'full') : section.video;   // MODIFIED (version 2.42)
           video.addEventListener('error', () => {
             RwsLog.log(FILE, 'Hero video missing — showing the picture', section.video);
             video.replaceWith(makeImg(section.src, 'rws-modal__img', altText, section.fallback));
@@ -703,7 +704,7 @@ const RwsModal = {
           video.muted = true; video.loop = true; video.autoplay = true; video.playsInline = true;
           video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
           if (media.img) video.poster = media.img;
-          video.src = media.video;
+          video.src = window.wRoader ? wRoader.init().pick(media.video, 'full') : media.video;   // MODIFIED (version 2.42)
           target.appendChild(video);
         } else if (media.gif || media.img) {
           target.appendChild(makeImg(media.gif || media.img, 'rws-modal__img', card.subtitle || card.brand, media.img || null));

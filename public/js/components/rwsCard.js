@@ -13,6 +13,7 @@
 //     pointer leaves (the stack keeps the new order)
 //   - Books: the top card is the book's Figma file thumbnail (assets/figma-thumbs/<key>.png,
 //     G.figmaThumb) — the same picture as the Details "Explore" card; falls back to the sheet
+// MODIFIED (version 2.42): book pages use the full sized copy (wRoader.pick)
 // MODIFIED (version 2.39): card / stack pictures and thumbnail videos load through wRoader (wLoad)
 // MODIFIED (version 2.7): GIFs (in the picture or video slot) autoplay as images
 // MODIFIED (version 2.5): cards with a video autoplay while visible (G.video.autoplay)
@@ -178,10 +179,10 @@ const RwsCard = {
           stepImg.draggable = false;
           stepImg.decoding = 'async';
           if (index === 0) {
-            stepImg.src = step.src;
+            stepImg.src = window.wRoader ? wRoader.init().pick(step.src, 'full') : step.src;   // MODIFIED (version 2.42): sized copy
             stepImg.classList.add('is-current');
           } else {
-            stepImg.dataset.src = step.src;
+            stepImg.dataset.src = window.wRoader ? wRoader.init().pick(step.src, 'full') : step.src;   // MODIFIED (version 2.42): sized copy
           }
           stepImg.addEventListener('error', () => {
             stepImg.classList.add('is-missing');

@@ -1,4 +1,5 @@
 ///////////////////////// START scripts/rwsNotion.js (NEW FILE — version 2.2) /////////////////////////
+// MODIFIED (version 2.42): data.media = the sized copies made by scripts/notion-variants.js
 // MODIFIED (version 2.39): card Order column -> project.order (Work page order; no Order = shuffled)
 // MODIFIED (version 2.38): Site ID optional — cards match by brand + work name; new card id = <brand>-<work name>
 // MODIFIED (version 2.37): book pages read Media (any file type, video pages too), then old Video / Image columns;
@@ -241,6 +242,36 @@ const RwsNotion = {
       return titleKey ? plain(page.properties[titleKey].title) : '';
     };
 
+    ///////////////////////// START variants (NEW version 2.42) /////////////////////////
+    // scripts/notion-variants.js stores six sized copies of each Media file in Notion columns (same
+    // order as Media). noteVariants() reads them for one file and keeps them in data.media, keyed by
+    // the file's src — components/wRoader.js picks the size that fits the screen.
+    const mediaVariants = {};
+    const VARIANT_COLUMNS = {
+      large: { full: 'Large Full', thumb: 'Large Thumbnail' },
+      medium: { full: 'Medium Full', thumb: 'Medium Thumbnail' },
+      small: { full: 'Small Full', thumb: 'Small Thumbnail' }
+    };
+    const noteVariants = (src, page, file) => {
+      if (!src || !page || !file || !settings.remoteFiles) return;   // local mode keeps the downloaded originals
+      const media = asArray(field(page, ['Media']));
+      let index = media.findIndex((item) => item.url === file.url);
+      if (index === -1) index = media.findIndex((item) => item.name === file.name);
+      if (index === -1) return;
+      const entry = {};
+      Object.keys(VARIANT_COLUMNS).forEach((size) => {
+        Object.keys(VARIANT_COLUMNS[size]).forEach((kind) => {
+          const files = asArray(field(page, [VARIANT_COLUMNS[size][kind]]));
+          if (files[index] && files[index].url) {
+            entry[size] = entry[size] || {};
+            entry[size][kind] = files[index].url;
+          }
+        });
+      });
+      if (Object.keys(entry).length) mediaVariants[src] = entry;
+    };
+    ///////////////////////// END variants (NEW version 2.42) /////////////////////////
+
     // ---------------------------------------------------------------
     // 4. Files: download once into public/assets/notion (Notion links expire after 1 hour)
     // ---------------------------------------------------------------
@@ -375,11 +406,13 @@ const RwsNotion = {
       content.cards = [];
       for (const file of cardFiles) {
         const src = await saveFile(file.url, `${name}-${path.parse(file.name || 'card').name}`);
+        noteVariants(src, page, file);   // NEW (version 2.42)
         if (src) content.cards.push({ name: file.name || '', src: src });
       }
       content.videos = [];
       for (const file of videoFiles) {
         const src = await saveFile(file.url, `${name}-${path.parse(file.name || 'video').name}`);
+        noteVariants(src, page, file);   // NEW (version 2.42)
         if (src) content.videos.push({ name: file.name || '', src: src });
       }
       body.videos.forEach((src) => content.videos.push({ name: '', src: src }));
@@ -875,11 +908,13 @@ const RwsNotion = {
           if (title) project.subtitle = title;
           if (imageFiles.length) {
             const src = await saveFile(imageFiles[0].url, `card-${project.id}-${path.parse(imageFiles[0].name || 'image').name}`);
+            noteVariants(src, row, imageFiles[0]);   // NEW (version 2.42)
             if (src && /\.gif$/i.test(src)) project.video = { src: src, poster: null };
             else if (src) project.thumbnail = { src: src };
           }
           if (videoFiles.length) {
             const src = await saveFile(videoFiles[0].url, `card-${project.id}-${path.parse(videoFiles[0].name || 'video').name}`);
+            noteVariants(src, row, videoFiles[0]);   // NEW (version 2.42)
             if (src) project.video = { src: src, poster: null };
           }
           let shape = ratioSizes[ratio];
@@ -992,6 +1027,7 @@ const RwsNotion = {
           const steps = [];
           for (const item of published) {
             const src = await saveFile(item.files[0].url, `book-${book.id}-step-${String(item.order).padStart(2, '0')}`);
+            noteVariants(src, item.row, item.files[0]);   // NEW (version 2.42)
             // NEW (version 2.37): a video page is { src, video: true } (rwsCard.js plays it); pictures stay plain paths
             const isVideoStep = /\.(mp4|mov|webm|m4v)(\?|$)/i.test(String(item.files[0].name || '')) || /\.(mp4|mov|webm|m4v)(\?|$)/i.test(String(item.files[0].url || ''));
             if (src) steps.push(isVideoStep ? { src: src, video: true } : src);
@@ -1025,6 +1061,7 @@ const RwsNotion = {
       const known = (data.filters && data.filters.expertise) || [];
       if (data.filters) data.filters.expertise = known.filter((tag) => tagSet.has(tag)).concat(Array.from(tagSet).filter((tag) => !known.includes(tag)));
 
+      data.media = mediaVariants;   // NEW (version 2.42): sized copies per file (wRoader picks one)
       data._notion = { syncedAt: new Date().toISOString(), pages: pages.length, matched: report.matched.length, added: report.added, hidden: report.hidden, skipped: report.skipped, cards: report.cards || [], books: report.books || '(no Book database set)' };   // MODIFIED (version 2.37): + cards (version 2.35: + books)
       log('Notion sync finished', report);
       return data;

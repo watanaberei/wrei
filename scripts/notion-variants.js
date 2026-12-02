@@ -1,6 +1,10 @@
 ///////////////////////// START scripts/notion-variants.js (NEW FILE — version 2.42) /////////////////////////
 // NEW FILE (version 2.42): scripts/notion-variants.js
 // MODIFIED (version 2.43): works without WebP in ffmpeg — cwebp / gif2webp (brew install webp), else JPEG / PNG / GIF
+// MODIFIED (version 2.44): sized copies ONLY in the tables inside each project / book page (e.g. "Avis Works"),
+//           never in the top Work / Book tables (the site reads card pictures from the inside tables).
+//           The seven columns it had added to the top tables are removed again (Media is never touched).
+//           In each inside table the seven columns are placed right after Media, 120 px wide.
 // Purpose : Resized + compressed copies of EVERY picture / video in Notion, stored back in Notion as
 //           new columns next to "Media" (one file per Media file, same order):
 //             Original           the Media file, unchanged (a copy)
@@ -11,7 +15,8 @@
 //           while it downloads); thumbnail videos have no sound. Nothing is ever made bigger than the
 //           original. The site (scripts/rwsNotion.js + components/wRoader.js) then serves the size that
 //           fits the screen: thumbnails on cards, full sizes on project pages and books.
-//           Databases covered: Work, Book, and every database inside their rows (brand cards, book pages).
+//           Databases covered: ONLY the databases inside the Work / Book rows (brand cards, book pages).
+//           The top Work / Book tables get no sized copies (version 2.44).
 //           Never deletes anything; rows that already have all their variants are skipped (--force redoes).
 // Needs   : ffmpeg on your Mac (once: brew install ffmpeg) and notion.config.json
 // Run     : npm run notion:variants -- --dry        (list what it would make, change nothing)
@@ -19,6 +24,7 @@
 //           npm run notion:variants -- --only=avis  (rows whose name contains "avis")
 //           npm run notion:variants -- --force      (redo rows that already have variants)
 //           npm run notion:variants -- --pictures   (pictures only, skip videos)
+//           npm run notion:variants -- --layout     (only place the columns after Media + make them narrow)
 // Usage   : RwsNotionVariants.run();
 
 const https = require('https');                 // Node built-in: HTTPS requests
@@ -53,6 +59,9 @@ const RwsNotionVariants = {
       dry: process.argv.includes('--dry'),
       force: process.argv.includes('--force'),
       picturesOnly: process.argv.includes('--pictures'),
+      layoutOnly: process.argv.includes('--layout'),   // NEW (version 2.44)
+      columnWidth: 120,                                 // NEW (version 2.44): px, the seven columns in table views
+      viewsVersion: '2025-09-03',                       // NEW (version 2.44): Notion's Views API needs this version or later
       only: argOf('only').toLowerCase(),
       mediaColumn: 'Media',
       workDir: path.join(os.tmpdir(), 'rws-variants'),
@@ -72,7 +81,7 @@ const RwsNotionVariants = {
       originalColumn: 'Original'
     }, config || {});
     const allColumns = [settings.originalColumn].concat(settings.variants.map((variant) => variant.column));
-    log('Starting', { databases: settings.databaseIds.length, dry: settings.dry, force: settings.force, picturesOnly: settings.picturesOnly, only: settings.only || '(all rows)' });
+    log('Starting', { databases: settings.databaseIds.length, dry: settings.dry, force: settings.force, picturesOnly: settings.picturesOnly, layoutOnly: settings.layoutOnly, only: settings.only || '(all rows)' });
 
     // ---------------------------------------------------------------
     // 2. ffmpeg check
@@ -111,12 +120,13 @@ const RwsNotionVariants = {
     // ---------------------------------------------------------------
     let lastCall = 0;
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-    const request = async (method, apiPath, body, upload) => {
+    // MODIFIED (version 2.44): optional 5th argument = Notion-Version (the Views API needs a newer one)
+    const request = async (method, apiPath, body, upload, version) => {
       const gap = lastCall + settings.requestGapMs - Date.now();
       if (gap > 0) await wait(gap);
       lastCall = Date.now();
       return new Promise((resolve, reject) => {
-        const headers = { Authorization: `Bearer ${settings.token}`, 'Notion-Version': settings.notionVersion };
+        const headers = { Authorization: `Bearer ${settings.token}`, 'Notion-Version': version || settings.notionVersion };
         let payload = null;
         if (upload) {
           // multipart/form-data built by hand (no libraries): the file (+ part_number for big files)
@@ -138,7 +148,7 @@ const RwsNotionVariants = {
           response.setEncoding('utf8');
           response.on('data', (chunk) => { text += chunk; });
           response.on('end', () => {
-            if (response.statusCode === 429) { wait(1500).then(() => request(method, apiPath, body, upload)).then(resolve, reject); return; }
+            if (response.statusCode === 429) { wait(1500).then(() => request(method, apiPath, body, upload, version)).then(resolve, reject); return; }
             if (response.statusCode < 200 || response.statusCode >= 300) return reject(new Error(`Notion ${method} ${apiPath.split('?')[0]} -> HTTP ${response.statusCode} ${text.slice(0, 240)}`));
             try { resolve(text ? JSON.parse(text) : {}); } catch (error) { reject(error); }
           });
@@ -290,7 +300,42 @@ const RwsNotionVariants = {
     // ---------------------------------------------------------------
     // 5. Run: each database, then the databases inside its rows
     // ---------------------------------------------------------------
-    const report = { rowsDone: [], rowsSkipped: 0, filesMade: 0, columnsAdded: [], failed: [] };
+    const report = { rowsDone: [], rowsSkipped: 0, filesMade: 0, columnsAdded: [], columnsRemoved: [], layout: [], failed: [] };   // MODIFIED (version 2.44)
+    ///////////////////////// START placeColumns (NEW version 2.44) /////////////////////////
+    // placeColumns(): in every table view of an inside table, the seven columns sit right after
+    // Media (Original, Large Full, Large Thumbnail, Medium Full, ...), 120 px wide. Only the view's
+    // column order / width changes — no data. A view that cannot be changed is reported and skipped.
+    const placeColumns = async (databaseId, title, mediaName) => {
+      if (settings.dry) { log(`  layout "${title}": columns after ${mediaName}, ${settings.columnWidth}px (dry run)`); return; }
+      try {
+        const db = await request('GET', `databases/${databaseId}`);   // fresh: the new columns' ids
+        const props = db.properties || {};
+        const idOf = (name) => (props[name] ? props[name].id : null);
+        const mediaId = idOf(mediaName);
+        const sizeIds = allColumns.map(idOf).filter(Boolean);
+        const listed = await request('GET', `views?database_id=${databaseId}`, null, null, settings.viewsVersion);
+        for (const ref of listed.results || []) {
+          const view = await request('GET', `views/${ref.id}`, null, null, settings.viewsVersion);
+          const config = view.configuration || {};
+          if (config.type !== 'table') continue;   // board / gallery views have no columns
+          // the view's current columns (by id), then any column the view does not list yet
+          const current = (config.properties || []).map((item) => ({ property_id: idOf(item.property_id) || item.property_id, visible: item.visible, width: item.width }));
+          Object.values(props).forEach((prop) => { if (!current.some((item) => item.property_id === prop.id)) current.push({ property_id: prop.id, visible: true }); });
+          const rest = current.filter((item) => !sizeIds.includes(item.property_id));
+          const mediaAt = rest.findIndex((item) => item.property_id === mediaId);
+          const sized = sizeIds.map((id) => ({ property_id: id, visible: true, width: settings.columnWidth }));
+          const ordered = rest.slice(0, mediaAt + 1).concat(sized, rest.slice(mediaAt + 1))
+            .map((item) => { const clean = { property_id: item.property_id }; if (item.visible !== undefined) clean.visible = item.visible; if (item.width !== undefined && item.width !== null) clean.width = item.width; return clean; });
+          await request('PATCH', `views/${ref.id}`, { configuration: { type: 'table', properties: ordered } }, null, settings.viewsVersion);
+          report.layout.push(`${title} / ${view.name || ref.id.slice(0, 8)}`);
+          log(`  layout "${title}" / view "${view.name || ref.id.slice(0, 8)}": ${allColumns.length} columns after ${mediaName}, ${settings.columnWidth}px`);
+        }
+      } catch (error) {
+        report.failed.push(`${title}: layout not changed (${error.message.slice(0, 160)})`);
+        log(`  layout "${title}" not changed — drag the columns by hand if needed`, error.message.slice(0, 200));
+      }
+    };
+    ///////////////////////// END placeColumns (NEW version 2.44) /////////////////////////
     const seen = new Set();
     const slug = (text) => String(text || 'file').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'file';
     const fixDatabase = async (databaseId, depth) => {
@@ -303,7 +348,29 @@ const RwsNotionVariants = {
       const rows = await queryAll(databaseId);
       log(`Database "${title}"`, { rows: rows.length, media: mediaName || '-' });
 
-      if (mediaName) {
+      ///////////////////////// START top tables (NEW version 2.44) /////////////////////////
+      // The top Work / Book tables never hold sized copies. The seven columns an earlier run added
+      // there are removed again. Only those seven columns go — Media and every other column stay.
+      // Safety: the "Original" column is kept when any row has a file in Original but NOT in Media
+      // (then Original would be the only copy).
+      if (depth === 0) {
+        const added = allColumns.filter((name) => columns[name] && columns[name].type === 'files');
+        if (added.length) {
+          const onlyCopy = rows.filter((row) => {
+            const originals = (row.properties[settings.originalColumn] && row.properties[settings.originalColumn].files) || [];
+            const media = mediaName ? ((row.properties[mediaName] && row.properties[mediaName].files) || []) : [];
+            return originals.length > 0 && media.length === 0;
+          });
+          const remove = onlyCopy.length ? added.filter((name) => name !== settings.originalColumn) : added;
+          if (onlyCopy.length) log(`  "${settings.originalColumn}" kept in "${title}" — these rows have files only there`, onlyCopy.map((row) => row.id));
+          log(`  top table "${title}": remove columns ${remove.join(', ')}${settings.dry ? ' (dry run)' : ''}`);
+          if (!settings.dry && remove.length) await request('PATCH', `databases/${databaseId}`, { properties: remove.reduce((all, name) => Object.assign(all, { [name]: null }), {}) });
+          report.columnsRemoved.push(`${title}: ${remove.length}`);
+        }
+      }
+      ///////////////////////// END top tables (NEW version 2.44) /////////////////////////
+
+      if (mediaName && depth > 0) {   // MODIFIED (version 2.44): inside tables only
         // the seven columns (files) — added when missing
         const missing = allColumns.filter((name) => !columns[name]);
         if (missing.length) {
@@ -311,9 +378,12 @@ const RwsNotionVariants = {
           if (!settings.dry) await request('PATCH', `databases/${databaseId}`, { properties: missing.reduce((all, name) => Object.assign(all, { [name]: { files: {} } }), {}) });
           report.columnsAdded.push(`${title}: ${missing.length}`);
         }
+        await placeColumns(databaseId, title, mediaName);   // NEW (version 2.44)
         for (const row of rows) {
+          if (settings.layoutOnly) break;                    // NEW (version 2.44)
           const rowTitle = (Object.values(row.properties).find((prop) => prop.type === 'title') || { title: [] }).title.map((part) => part.plain_text).join('') || row.id.slice(0, 8);
-          if (settings.only && rowTitle.toLowerCase().indexOf(settings.only) === -1) continue;
+          // MODIFIED (version 2.44): --only matches the table name too ("Avis Works / Luxury Car Rental")
+          if (settings.only && `${title} / ${rowTitle}`.toLowerCase().indexOf(settings.only) === -1) continue;
           const media = (row.properties[mediaName] && row.properties[mediaName].files) || [];
           if (!media.length) continue;
           const done = (row.properties['Large Full'] && row.properties['Large Full'].files) || [];
@@ -379,7 +449,7 @@ const RwsNotionVariants = {
     return (async () => {
       if (!settings.token || !settings.databaseIds.length) throw new Error('notion.config.json needs "token" and "databaseId" (+ "bookDatabaseId")');
       for (const databaseId of settings.databaseIds) await fixDatabase(databaseId, 0);
-      log('Done', { rowsDone: report.rowsDone.length, rowsSkipped: report.rowsSkipped, filesMade: report.filesMade, columnsAdded: report.columnsAdded, failed: report.failed });
+      log('Done', { rowsDone: report.rowsDone.length, rowsSkipped: report.rowsSkipped, filesMade: report.filesMade, columnsAdded: report.columnsAdded, columnsRemoved: report.columnsRemoved, layout: report.layout.length, failed: report.failed });   // MODIFIED (version 2.44)
       return report;
     })().catch((error) => {
       log('Stopped', error.message);

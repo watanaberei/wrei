@@ -1,0 +1,24 @@
+{
+  "name": "wRei Sync",
+  "id": "wrei-sync-dev",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "enablePrivatePluginApi": true,
+  "menu": [
+    { "name": "Open wRei Sync", "command": "open" },
+    { "separator": true },
+    { "name": "Push selection to Notion", "command": "push" },
+    { "name": "Pull from Notion", "command": "pull" }
+  ],
+  "relaunchButtons": [
+    { "command": "push", "name": "Push to Notion", "multipleSelection": true }
+  ],
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "devAllowedDomains": ["http://localhost:3100"],
+    "reasoning": "The plugin only talks to the wRei Sync server running on your own Mac (npm run plugin), which holds the Notion key and does the Notion work."
+  }
+}

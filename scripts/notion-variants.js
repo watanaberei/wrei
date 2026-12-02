@@ -1,5 +1,6 @@
 ///////////////////////// START scripts/notion-variants.js (NEW FILE — version 2.42) /////////////////////////
 // NEW FILE (version 2.42): scripts/notion-variants.js
+// MODIFIED (version 2.43): works without WebP in ffmpeg — cwebp / gif2webp (brew install webp), else JPEG / PNG / GIF
 // Purpose : Resized + compressed copies of EVERY picture / video in Notion, stored back in Notion as
 //           new columns next to "Media" (one file per Media file, same order):
 //             Original           the Media file, unchanged (a copy)
@@ -86,7 +87,23 @@ const RwsNotionVariants = {
     const hasWebp = /libwebp/.test(encoders);
     const hasWebpAnim = /libwebp_anim/.test(encoders);
     const hasX264 = /libx264/.test(encoders);
-    log('ffmpeg found', { webp: hasWebp, animatedWebp: hasWebpAnim, h264: hasX264 });
+    ///////////////////////// START webp tools (NEW version 2.43) /////////////////////////
+    // Homebrew's ffmpeg no longer always includes WebP. Then Google's own WebP tools are used
+    // (once: brew install webp -> cwebp + gif2webp); without those, pictures fall back to JPEG
+    // (PNG when the picture has see-through parts, e.g. the book pages) and GIFs to smaller GIFs.
+    const hasTool = (name) => { const found = spawnSync(name, ['-version'], { encoding: 'utf8' }); return !found.error; };
+    const hasCwebp = hasTool('cwebp');
+    const hasGif2webp = hasTool('gif2webp');
+    const pictureFormat = hasWebp || hasCwebp ? 'webp' : 'jpg/png';
+    log('ffmpeg found', { webp: hasWebp, animatedWebp: hasWebpAnim, h264: hasX264, cwebp: hasCwebp, gif2webp: hasGif2webp, pictures: pictureFormat });
+    if (!hasWebp && !hasCwebp) log('No WebP encoder — pictures are saved as JPEG / PNG instead. For WebP (smaller files) run once: brew install webp   then: npm run notion:variants -- --force');
+    // hasAlpha(): does the picture have see-through parts (rgba / yuva / pal8 with transparency)?
+    const hasAlpha = (file) => {
+      const probe = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=pix_fmt', '-of', 'csv=p=0', file], { encoding: 'utf8' });
+      const pixFmt = String(probe.stdout || '').trim();
+      return /^(rgba|bgra|argb|abgr|ya|yuva|gbrap|pal8)/.test(pixFmt);   // formats that can hold transparency
+    };
+    ///////////////////////// END webp tools (NEW version 2.43) /////////////////////////
     fs.mkdirSync(settings.workDir, { recursive: true });
 
     // ---------------------------------------------------------------
@@ -211,18 +228,55 @@ const RwsNotionVariants = {
       if (result.status !== 0) throw new Error(`ffmpeg: ${(result.stderr || '').trim().split('\n').slice(-2).join(' ').slice(0, 240)}`);
     };
     const makeVariant = (source, kind, variant, outBase) => {
+      ///////////////////////// START pictures (MODIFIED version 2.43) /////////////////////////
       if (kind === 'picture') {
-        if (!hasWebp) throw new Error('this ffmpeg has no WebP encoder (brew reinstall ffmpeg)');
-        const out = `${outBase}.webp`;
-        runFfmpeg(['-i', source, '-vf', scaleFilter(variant.picture.max), '-c:v', 'libwebp', '-quality', String(variant.picture.quality), '-compression_level', '6', '-frames:v', '1', out]);
-        return out;
+        if (hasWebp) {
+          const out = `${outBase}.webp`;
+          runFfmpeg(['-i', source, '-vf', scaleFilter(variant.picture.max), '-c:v', 'libwebp', '-quality', String(variant.picture.quality), '-compression_level', '6', '-frames:v', '1', out]);
+          return out;
+        }
+        // ffmpeg resizes to a lossless PNG, then cwebp / JPEG / PNG compresses it
+        const scaled = `${outBase}-scaled.png`;
+        runFfmpeg(['-i', source, '-vf', scaleFilter(variant.picture.max), '-frames:v', '1', scaled]);
+        try {
+          if (hasCwebp) {
+            const out = `${outBase}.webp`;
+            const cwebp = spawnSync('cwebp', ['-quiet', '-q', String(variant.picture.quality), '-m', '6', '-alpha_q', '90', scaled, '-o', out], { encoding: 'utf8' });
+            if (cwebp.status !== 0) throw new Error(`cwebp: ${(cwebp.stderr || '').trim().slice(0, 200)}`);
+            return out;
+          }
+          if (hasAlpha(source)) {
+            const out = `${outBase}.png`;
+            runFfmpeg(['-i', scaled, '-compression_level', '9', '-pred', 'mixed', out]);
+            return out;
+          }
+          const out = `${outBase}.jpg`;
+          // JPEG quality 2 (best) .. 31: about 3 for full sizes, 4 for thumbnails
+          runFfmpeg(['-i', scaled, '-q:v', variant.picture.quality >= 80 ? '3' : '4', out]);
+          return out;
+        } finally {
+          if (fs.existsSync(scaled)) fs.unlinkSync(scaled);
+        }
       }
       if (kind === 'gif') {
-        if (!hasWebpAnim) throw new Error('this ffmpeg has no animated WebP encoder (brew reinstall ffmpeg)');
-        const out = `${outBase}.webp`;
-        runFfmpeg(['-i', source, '-vf', scaleFilter(variant.picture.max), '-c:v', 'libwebp_anim', '-quality', String(variant.picture.quality), '-loop', '0', out]);
-        return out;
+        if (hasWebpAnim) {
+          const out = `${outBase}.webp`;
+          runFfmpeg(['-i', source, '-vf', scaleFilter(variant.picture.max), '-c:v', 'libwebp_anim', '-quality', String(variant.picture.quality), '-loop', '0', out]);
+          return out;
+        }
+        const scaledGif = `${outBase}-scaled.gif`;
+        // a resized GIF with its own colour palette
+        runFfmpeg(['-i', source, '-vf', `${scaleFilter(variant.picture.max)},split[a][b];[a]palettegen[p];[b][p]paletteuse`, '-loop', '0', scaledGif]);
+        if (hasGif2webp) {
+          const out = `${outBase}.webp`;
+          const gif2webp = spawnSync('gif2webp', ['-quiet', '-lossy', '-q', String(variant.picture.quality), '-m', '6', scaledGif, '-o', out], { encoding: 'utf8' });
+          fs.unlinkSync(scaledGif);
+          if (gif2webp.status !== 0) throw new Error(`gif2webp: ${(gif2webp.stderr || '').trim().slice(0, 200)}`);
+          return out;
+        }
+        return scaledGif;
       }
+      ///////////////////////// END pictures (MODIFIED version 2.43) /////////////////////////
       if (kind === 'video') {
         if (!hasX264) throw new Error('this ffmpeg has no H.264 encoder (brew reinstall ffmpeg)');
         const out = `${outBase}.mp4`;

@@ -559,7 +559,8 @@
   filter: drop-shadow(0 5px 5.375px rgba(0, 0, 0, 0.1)) drop-shadow(0 19.75px 9.875px rgba(0, 0, 0, 0.02)) drop-shadow(0 44.5px 13.375px rgba(0, 0, 0, 0.05)) drop-shadow(0 79px 15.75px rgba(0, 0, 0, 0.01));
 }
 .rws-explore--v05 .rws-explore__preview {
-  width: 100%;
+  /* width: 100%; */
+  width: auto;
   aspect-ratio: 1100 / 618.75;
   border-radius: var(--radius-card);
   background: var(--color-panel-inner);
@@ -687,7 +688,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--spacer10);
-  margin
+  margin: 150px 300px;
   padding: var(--padding-explore-module);
   border-radius: var(--radius-explore-module);
   background: var(--color-bse-e04);

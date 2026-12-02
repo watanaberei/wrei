@@ -150,6 +150,14 @@ const RwsGlobal = {
       ///////////////////////// END default thumbnail (NEW version 2.35) /////////////////////////
     }),
     ///////////////////////// END figma thumbs (NEW version 2.10) /////////////////////////
+    ///////////////////////// START client logo aliases (NEW version 2.36) /////////////////////////
+    // brand name (lower-case, letters + numbers only) -> logo label in data.filters.clients, for names
+    // that are not just a spacing / case difference (rwsShell.js matches "Taco Bell" = "Tacobell" itself)
+    clientLogoAliases: Object.freeze({
+      ff01: 'FF', ff91: 'FF', faradayfuture: 'FF', fifa: 'FIFA26', fifaxdf: 'FIFA26',
+      avisbudgetgroup: 'ABG', reiwatanabe: 'Rei Watanabe', leftfield: 'Left Field Labs'
+    }),
+    ///////////////////////// END client logo aliases (NEW version 2.36) /////////////////////////
     ///////////////////////// START related brands (NEW version 2.23) /////////////////////////
     relatedBrands: Object.freeze({
       max: 8,              // Details page "Related" carousel: how many brand cells

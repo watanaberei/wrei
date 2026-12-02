@@ -221,9 +221,19 @@ const RwsShell = {
       project.filterKeys = Array.from(new Set(keys));
       ///////////////////////// START client icon (NEW v5) /////////////////////////
       // Logo for the card's client pill: first client, else the brand name
-      const clientName = (project.clients && project.clients[0]) || project.brand;
-      const clientEntry = (data.filters.clients || []).find((client) => client.label === clientName);
+      ///////////////////////// START logo match (MODIFIED version 2.36) /////////////////////////
+      // Logos were matched on the exact label, so "Taco Bell" (logo label "Tacobell") or a brand
+      // whose first client is another name lost its logo. Now: every client name, then the brand,
+      // compared without case / spaces / symbols ("Taco Bell" = "Tacobell" = "taco-bell"), plus
+      // G.clientLogoAliases for names that differ ("FF01" -> "FF", "FIFA x DF" -> "FIFA26").
+      const logoKey = (text) => String(text || '').toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]/g, '');
+      const aliasesOf = G.clientLogoAliases || {};
+      const clientEntry = (project.clients || []).concat(project.brand || [])
+        .map((name) => aliasesOf[logoKey(name)] || name)
+        .map((name) => (data.filters.clients || []).find((client) => logoKey(client.label) === logoKey(name)))
+        .find(Boolean);
       if (clientEntry && !project.clientIcon) project.clientIcon = clientEntry.icon;
+      ///////////////////////// END logo match (MODIFIED version 2.36) /////////////////////////
       ///////////////////////// END client icon (NEW v5) /////////////////////////
       if ((project.kind || 'project') === 'project') {
         project.filterKeys.forEach((key) => { counts[key] = (counts[key] || 0) + 1; });
@@ -240,6 +250,8 @@ const RwsShell = {
     // label -> logo path, e.g. { 'Left Field Labs': 'assets/clients/leftfieldlabs.svg' }
     const icons = {};
     (data.filters.clients || []).forEach((client) => { if (client.icon) icons[client.label] = client.icon; });
+    // NEW (version 2.36): the same logos under every brand name a card uses ("Taco Bell" -> Tacobell logo)
+    allItems.forEach((project) => { if (project.clientIcon && project.brand && !icons[project.brand]) icons[project.brand] = project.clientIcon; });
     RwsLog.log(FILE, `Logo lookup ready (${Object.keys(icons).length} logos)`);
     RwsNav.icons = icons;                     // NEW (v7): search chip shows the tag's logo
     ///////////////////////// END logo lookup (NEW v6) /////////////////////////

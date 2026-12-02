@@ -277,6 +277,15 @@
   mask: var(--rws-explore-logo) center / contain no-repeat;
 }
 .rws-explore__default-img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* NEW (version 2.36): brand without a logo file -> its name, Header text style, pressed in */
+.rws-explore__default-word {
+  color: var(--color-ink-e06);
+  font-family: var(--header-font-family);
+  font-size: var(--header-font-size);
+  line-height: var(--header-line-height);
+  letter-spacing: var(--header-letter-spacing);
+  text-shadow: 0 -3px 4px rgba(0, 0, 0, 0.25), 0 6px 2px rgba(255, 255, 255, 0.25);
+}
 /* ///////////////////////// END default thumbnail (NEW version 2.35) ///////////////////////// */
 
 .rws-explore__preview-logo {

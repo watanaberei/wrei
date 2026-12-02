@@ -308,3 +308,9 @@ Editing a book in Notion: **Book → AT&T → AT&T Pages**. Swap a picture in **
 - No Thumbnail in Notion → the Explore File card is the default design (Figma 535:106457): light card, brand logo in the middle in the brand colour, pressed in. Colour = Work row "Color" column (e.g. `#d4002a`), else `G.figmaThumb.brandColors` (public/js/global.js), else the logo's own colours. (`public/js/modules/rwsModal.js`, `public/css/modules/modal.css`, `scripts/rwsNotion.js`)
 - `/api/projects` → `_notion.books` shows what the Book table produced (which books, how many pages).
 - `npm run notion:figma`: + Bloqu page, Google → ChromeOS page.
+
+## Version 2.36: Explore default card, client logos, favicon
+- Explore File card without a Notion Thumbnail = Figma 537:65709 (light card + brand logo in the brand colour, pressed in); a brand with no logo file shows its name instead.
+- Client logos now match without case / spaces / symbols ("Taco Bell" → Tacobell logo) and across every client name + the brand; `G.clientLogoAliases` for different names (FF01 → FF). (`public/js/templates/rwsShell.js`, `public/js/global.js`)
+- Favicon = `public/assets/icons/favicon.svg` (+ favicon.png), description "Rei Watanabe | Visual Designer". (`public/index.html`)
+- Brands with no logo in Figma yet (add to the Clients component + `public/assets/clients/` + `data.filters.clients`): Chase, Feeld, AMI, Robovac.

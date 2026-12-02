@@ -419,6 +419,13 @@ const RwsModal = {
             logo.appendChild(makeImg(project.clientIcon, 'rws-explore__default-img', `${project.brand} logo`));
           }
           card.appendChild(logo);
+        } else {
+          // NEW (version 2.36): no logo file for this brand yet -> the brand name, in the brand colour
+          const word = document.createElement('span');
+          word.className = 'rws-explore__default-word';
+          word.textContent = project.brand || '';
+          if (color) word.style.color = color;
+          card.appendChild(word);
         }
         preview.appendChild(card);
         RwsLog.log(FILE, `Explore card uses the default design for "${project.id}"`, { logo: project.clientIcon || '(none)', color: color || '(logo colours)' });

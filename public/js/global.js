@@ -131,7 +131,23 @@ const RwsGlobal = {
     // as <dir>/<file key>.png. Book top cards + the Details "Explore" card use them.
     figmaThumb: Object.freeze({
       dir: 'assets/figma-thumbs',
-      keyPattern: 'figma\\.com\\/(?:design|file|proto|board|slides|deck)\\/([A-Za-z0-9]{10,})'
+      keyPattern: 'figma\\.com\\/(?:design|file|proto|board|slides|deck)\\/([A-Za-z0-9]{10,})',
+      ///////////////////////// START default thumbnail (NEW version 2.35) /////////////////////////
+      // Figma 535:106457 "default thumbnail": with no Thumbnail picture in Notion, the Explore File
+      // card is a light #f8f8fa card with the brand logo in the middle (336 of 546 = 61.5% of the
+      // card height), pressed into the card (soft inset), in the brand colour.
+      // Colour: the Work row's "Color" column in Notion wins; else this list (from the Figma logo
+      // components, keys = brand name lower-case, letters + numbers only); else the logo's own colours.
+      defaultDesign: true,
+      logoHeight: 0.615,
+      brandColors: Object.freeze({
+        avis: '#d4002a', att: '#00a8e0', budget: '#ed451e', abg: '#d4002a', meta: '#0081fb', noblr: '#ff3300',
+        ourrs: '#ca726d', salesforce: '#00a1e0', samsung: '#034ea2', sandiegozoo: '#215732', tacobell: '#682a8d',
+        uci: '#0c2340', wemaste: '#fc9fbe', fourseasons: '#175250', aeir: '#737374', nike: '#000000',
+        ufc: '#000000', servicenow: '#091110', fedex: '#091110', faradayfuture: '#231f20', ff01: '#231f20',
+        fifa: '#010101', allergan: '#925b54', '32degree': '#000000'
+      })
+      ///////////////////////// END default thumbnail (NEW version 2.35) /////////////////////////
     }),
     ///////////////////////// END figma thumbs (NEW version 2.10) /////////////////////////
     ///////////////////////// START related brands (NEW version 2.23) /////////////////////////

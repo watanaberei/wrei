@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/modules/rwsModal.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.35): no Notion Thumbnail -> default design (Figma 535:106457: brand logo in brand colour)
 // MODIFIED (version 2.33): Explore File card picture = Notion "Thumbnail" column (project.figma.thumbnail)
 // MODIFIED (version 2.30): hero peek = the card's video (not a still), sticky bottom-right 15px in
 //   (same as the subtext), header tags stay light while the header is over the hero picture
@@ -393,6 +394,36 @@ const RwsModal = {
         RwsLog.log(FILE, `Explore card uses the Notion Thumbnail for "${project.id}"`);
       } else
       ///////////////////////// END notion thumbnail (NEW version 2.33) /////////////////////////
+      ///////////////////////// START default thumbnail (NEW version 2.35) /////////////////////////
+      // Figma 535:106457: no Notion Thumbnail -> light card + the brand logo in the brand colour,
+      // pressed into the card. The logo is the client icon (project.clientIcon); with a colour it is
+      // painted through a CSS mask, without one the logo file shows in its own colours.
+      if (G.figmaThumb.defaultDesign) {
+        const colorKey = String(project.brand || '').toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]/g, '');
+        const color = project.brandColor || (G.figmaThumb.brandColors || {})[colorKey] || '';
+        const card = document.createElement('div');
+        card.className = 'rws-explore__default';
+        card.style.setProperty('--rws-explore-logo-h', `${(G.figmaThumb.logoHeight || 0.615) * 100}%`);
+        if (project.clientIcon) {
+          const logo = document.createElement('span');
+          logo.className = `rws-explore__default-logo${color ? ' rws-explore__default-logo--color' : ''}`;
+          if (color) {
+            // the colour is painted through a mask on an inner span, so the outer span's
+            // drop shadows (the "pressed in" look) follow the logo's outline
+            const mark = document.createElement('span');
+            mark.className = 'rws-explore__default-mark';
+            mark.style.setProperty('--rws-explore-logo', `url("${project.clientIcon}")`);
+            mark.style.setProperty('--rws-explore-color', color);
+            logo.appendChild(mark);
+          } else {
+            logo.appendChild(makeImg(project.clientIcon, 'rws-explore__default-img', `${project.brand} logo`));
+          }
+          card.appendChild(logo);
+        }
+        preview.appendChild(card);
+        RwsLog.log(FILE, `Explore card uses the default design for "${project.id}"`, { logo: project.clientIcon || '(none)', color: color || '(logo colours)' });
+      } else
+      ///////////////////////// END default thumbnail (NEW version 2.35) /////////////////////////
       if (figmaKey) {
         const thumbImg = makeImg(`${G.figmaThumb.dir}/${figmaKey}.png`, 'rws-explore__preview-img rws-explore__preview-img--figma', '', project.figma.preview || null);
         preview.appendChild(thumbImg);
@@ -400,7 +431,7 @@ const RwsModal = {
       } else if (project.figma.preview) {
         preview.appendChild(makeImg(project.figma.preview, 'rws-explore__preview-img'));
       }
-      if (project.figma.previewLogo && !figmaKey && !notionThumb) preview.appendChild(makeImg(project.figma.previewLogo, 'rws-explore__preview-logo'));
+      if (project.figma.previewLogo && !figmaKey && !notionThumb && !G.figmaThumb.defaultDesign) preview.appendChild(makeImg(project.figma.previewLogo, 'rws-explore__preview-logo'));
       ///////////////////////// END figma thumbnail (MODIFIED version 2.10) /////////////////////////
       const pill = document.createElement('div');
       pill.className = 'rws-explore__pill';

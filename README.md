@@ -303,3 +303,8 @@ Editing a book in Notion: **Book → AT&T → AT&T Pages**. Swap a picture in **
 - **Figma viewer:** no page selector (`public/js/global.js` file.designParams 'page-selector' 'false'); each project's Figma link opens its own page of wrei_figma.
 - NEW `npm run notion:figma` (`scripts/notion-figma.js`): fills each Work row's Figma link with its wrei_figma page (`--dry`, `--overwrite`, `--only=`). Old links are backed up in `scripts/notion-figma-backup.json`.
 - Version 2.34: a book's pages database now sits directly in its Book row (Book → AT&T → database "AT&T"), one level. `scripts/rwsNotion.js` reads any database in the row (the old "<Book> Pages" sub-page still works); `npm run notion:books` makes new books this way (`--two-level` for the old layout). A book is hidden when its Status or Publish column says Drafts / Hidden.
+
+## Version 2.35: default Explore File card + Book report
+- No Thumbnail in Notion → the Explore File card is the default design (Figma 535:106457): light card, brand logo in the middle in the brand colour, pressed in. Colour = Work row "Color" column (e.g. `#d4002a`), else `G.figmaThumb.brandColors` (public/js/global.js), else the logo's own colours. (`public/js/modules/rwsModal.js`, `public/css/modules/modal.css`, `scripts/rwsNotion.js`)
+- `/api/projects` → `_notion.books` shows what the Book table produced (which books, how many pages).
+- `npm run notion:figma`: + Bloqu page, Google → ChromeOS page.

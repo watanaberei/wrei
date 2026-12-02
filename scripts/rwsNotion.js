@@ -389,6 +389,8 @@ const RwsNotion = {
       const exploreThumbFiles = asArray(field(page, ['Thumbnail', 'Explore Thumbnail', 'Figma Thumbnail']));
       content.figmaThumbnail = exploreThumbFiles.length ? await saveFile(exploreThumbFiles[0].url, `${name}-figma-thumbnail`) : null;
       if (content.figmaThumbnail) log(`Explore thumbnail for "${name}"`, content.figmaThumbnail.slice(0, 80));
+      // NEW (version 2.35): "Color" column (e.g. #d4002a) = brand colour of the default Explore File card
+      content.brandColor = asText(field(page, ['Color', 'Brand Color', 'Colour']));
       ///////////////////////// END figma thumbnail (NEW version 2.33) /////////////////////////
       ///////////////////////// START logo (NEW version 2.17) /////////////////////////
       // Optional "Logo" (files) column: the brand logo for a brand that is new to the site
@@ -454,6 +456,7 @@ const RwsNotion = {
         });
       }
       if (project.figma && content.figmaThumbnail) project.figma.thumbnail = content.figmaThumbnail;   // NEW (version 2.33): Notion Thumbnail column
+      if (/^#?[0-9a-f]{3,8}$/i.test(content.brandColor || '')) project.brandColor = content.brandColor.charAt(0) === '#' ? content.brandColor : `#${content.brandColor}`;   // NEW (version 2.35)
       ///////////////////////// START year (NEW version 2.10) /////////////////////////
       // Info page sections + card order (rwsShell.js) read project.year / project.yearDate
       if (content.year) { project.year = content.year; project.yearDate = content.yearDate; }
@@ -958,6 +961,7 @@ const RwsNotion = {
           bookReport.push(`Books page = ${notionBooks.length} Notion book(s)`);
         }
         log(`Book database: ${bookRows.length} row(s)`, bookReport);
+        report.books = bookReport;   // NEW (version 2.35): shown in /api/projects _notion.books
       }
       ///////////////////////// END book database (NEW version 2.25) /////////////////////////
 
@@ -974,7 +978,7 @@ const RwsNotion = {
       const known = (data.filters && data.filters.expertise) || [];
       if (data.filters) data.filters.expertise = known.filter((tag) => tagSet.has(tag)).concat(Array.from(tagSet).filter((tag) => !known.includes(tag)));
 
-      data._notion = { syncedAt: new Date().toISOString(), pages: pages.length, matched: report.matched.length, added: report.added, hidden: report.hidden, skipped: report.skipped };
+      data._notion = { syncedAt: new Date().toISOString(), pages: pages.length, matched: report.matched.length, added: report.added, hidden: report.hidden, skipped: report.skipped, books: report.books || '(no Book database set)' };   // MODIFIED (version 2.35): + books
       log('Notion sync finished', report);
       return data;
     };

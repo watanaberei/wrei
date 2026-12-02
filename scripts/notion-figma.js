@@ -1,4 +1,5 @@
 ///////////////////////// START scripts/notion-figma.js (NEW FILE — version 2.33) /////////////////////////
+// MODIFIED (version 2.35): + Bloqu page, aliases (Google -> ChromeOS page)
 // NEW FILE (version 2.33): scripts/notion-figma.js
 // Purpose : Points every Work row's "Figma" link at ITS OWN PAGE of one Figma file (wrei_figma):
 //             Work row "Avis"  ->  https://www.figma.com/design/<file>/wrei_figma?node-id=2-143928&p=f
@@ -55,10 +56,12 @@ const RwsNotionFigma = {
       notionVersion: '2022-06-28',
       requestGapMs: 340,
       backupFile: path.join(__dirname, 'notion-figma-backup.json'),
-      // wrei_figma pages (read 2026-12-01) — used only when Figma cannot be asked (no token)
+      // NEW (version 2.35): row name -> Figma page name when they differ (lower-case, letters + numbers)
+      aliases: { google: 'ChromeOS', googlechromeos: 'ChromeOS', fifaxdf: 'FiFA' },
+      // wrei_figma pages (read 2026-12-01, + Bloqu 2026-12-02) — used only when Figma cannot be asked (no token)
       knownPages: [
         ['49:27651', 'Wrei'], ['1:120175', 'Aeir'], ['0:1', 'ABG'], ['2:141972', 'AMI'], ['2:143927', 'ATT'],
-        ['2:143928', 'Avis'], ['2:116276', 'Budget'], ['2:202082', 'Canoo'], ['1:171063', 'Chase'],
+        ['2:143928', 'Avis'], ['2:116276', 'Budget'], ['2022:125454', 'Bloqu'], ['2:202082', 'Canoo'], ['1:171063', 'Chase'],
         ['2:59760', 'ChromeOS'], ['2:202083', 'Dreamforce2025'], ['2:202084', 'Dreamforce2026'], ['13:270573', 'Feeld'],
         ['2:202086', 'FF01'], ['2:202087', 'FiFA'], ['2:202088', 'FourSeasons'], ['2:202103', 'RWS'],
         ['2:202089', 'LaCultura'], ['2:202085', 'FedEx'], ['2:202090', 'Medialink'], ['2:202091', 'Neumad'],
@@ -152,7 +155,9 @@ const RwsNotionFigma = {
         const brand = brandProp ? (row.properties[brandProp].select ? row.properties[brandProp].select.name : plain(row.properties[brandProp].rich_text)) : '';
         // "Avis: Luxury Car Rental" -> "Avis"; also tries the full title and the Brand column
         const candidates = [title, title.split(/[:|–-]/)[0], brand].map(norm).filter(Boolean);
-        const page = pages.find((item) => candidates.includes(norm(item.name)))
+        const aliasName = candidates.map((name) => settings.aliases[name]).find(Boolean);   // NEW (version 2.35)
+        const page = (aliasName && pages.find((item) => norm(item.name) === norm(aliasName)))
+          || pages.find((item) => candidates.includes(norm(item.name)))
           || pages.find((item) => candidates.some((name) => name.indexOf(norm(item.name)) === 0 && norm(item.name).length > 2));
         const old = (row.properties[column] && row.properties[column].url) || '';
         if (!page) { report.noPage.push(title); continue; }

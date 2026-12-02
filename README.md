@@ -314,3 +314,9 @@ Editing a book in Notion: **Book → AT&T → AT&T Pages**. Swap a picture in **
 - Client logos now match without case / spaces / symbols ("Taco Bell" → Tacobell logo) and across every client name + the brand; `G.clientLogoAliases` for different names (FF01 → FF). (`public/js/templates/rwsShell.js`, `public/js/global.js`)
 - Favicon = `public/assets/icons/favicon.svg` (+ favicon.png), description "Rei Watanabe | Visual Designer". (`public/index.html`)
 - Brands with no logo in Figma yet (add to the Clients component + `public/assets/clients/` + `data.filters.clients`): Chase, Feeld, AMI, Robovac.
+
+## Version 2.37: books, favicon set, one Media column, new brands
+- Books: the card's own thumbnail was drawn under the book, so the closed cover showed through every open spread — hidden on the shelf (`public/css/components/card.css`). Book pages can be videos (`public/js/components/rwsCard.js`); pages read Media, then an old Video / Image column (`scripts/rwsNotion.js`).
+- Favicon set from wrei_favicon.zip at the site root (favicon.svg / .ico / 96px png, apple-touch-icon, web-app-manifest 192 / 512, site.webmanifest). (`public/index.html`)
+- NEW `npm run notion:media` (`scripts/notion-media.js`): Video-only columns are renamed Media; where both exist, Video files are copied into Media. Nothing is deleted — remove the reported Video columns by hand.
+- New brand rows: any database inside a Work row is its cards (e.g. "Bloqu", "Dreamforce 2025"); Site IDs copied from another brand's row are ignored. `/api/projects` → `_notion.cards` lists what each card row produced.

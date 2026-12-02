@@ -141,7 +141,9 @@ const RwsCard = {
       const showStep = (index) => {
         if (!stepEls.length || index === current) return;
         stepEls[current].classList.remove('is-current');
+        if (stepEls[current].tagName === 'VIDEO') stepEls[current].pause();   // NEW (version 2.37)
         stepEls[index].classList.add('is-current');
+        if (stepEls[index].tagName === 'VIDEO') { const playing = stepEls[index].play(); if (playing && playing.catch) playing.catch(() => {}); }   // NEW (version 2.37)
         current = index;
         bookEl.dataset.step = String(index + 1);
       };
@@ -154,7 +156,19 @@ const RwsCard = {
       };
       if (steps.length) {
         steps.forEach((step, index) => {
-          const stepImg = document.createElement('img');
+          ///////////////////////// START video page (NEW version 2.37) /////////////////////////
+          // a page from Notion's Media column can be a video ({ src, video: true }): it plays muted
+          // and looped while it is the shown page (src / dataset.src work the same as for pictures)
+          const isVideoStep = Boolean(step.video) || /\.(mp4|mov|webm|m4v)(\?|$)/i.test(String(step.src));
+          const stepImg = document.createElement(isVideoStep ? 'video' : 'img');
+          if (isVideoStep) {
+            stepImg.muted = true;
+            stepImg.loop = true;
+            stepImg.playsInline = true;
+            stepImg.preload = 'none';
+            stepImg.setAttribute('aria-hidden', 'true');
+          }
+          ///////////////////////// END video page (NEW version 2.37) /////////////////////////
           stepImg.className = 'rws-book__step';
           stepImg.alt = index === 0 ? `${project.brand}${project.subtitle ? ` — ${project.subtitle}` : ''}` : '';
           stepImg.draggable = false;

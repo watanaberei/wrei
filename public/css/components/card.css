@@ -684,6 +684,11 @@ body.rws-board-dim .rws-board .rws-board__heading { opacity: 0; }
   user-select: none;
 }
 .rws-book__step.is-current { opacity: 1; }
+/* NEW (version 2.37): the book IS the picture — the card's own thumbnail (book.thumbnail = the cover
+   page) was drawn under the stage, so the closed cover showed through every open spread */
+.rws-card--shelf .rws-card__media > .rws-card__img,
+.rws-card--shelf .rws-card__media > .rws-card__video { display: none; }
+video.rws-book__step { object-fit: contain; }
 .rws-book__step.is-missing { display: none; }
 /* closed book (no steps yet): cover picture + spine shading + soft shadow under it */
 .rws-book__cover {

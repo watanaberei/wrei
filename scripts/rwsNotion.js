@@ -1,4 +1,7 @@
 ///////////////////////// START scripts/rwsNotion.js (NEW FILE — version 2.2) /////////////////////////
+// MODIFIED (version 2.37): book pages read Media (any file type, video pages too), then old Video / Image columns;
+//   any database in a brand row = its cards; Site IDs copied from another brand are ignored; _notion.cards
+// MODIFIED (version 2.35): default Explore card colour (Color column), _notion.books
 // MODIFIED (version 2.34): a book's pages database sits directly in its Book row (one level); Status + Publish both checked
 // MODIFIED (version 2.33): Book database = the whole Books page (new rows = new books, no code change);
 //   Work "Thumbnail" (files) column = the Explore File card picture on the Details page
@@ -281,7 +284,9 @@ const RwsNotion = {
         } else if (block.type === 'video') {
           const src = await saveFile(fileUrl(block.video), `${name}-video`);
           if (src) found.videos.push(src);
-        } else if (block.type === 'child_database' && depth === 0 && /^cards$|works$/i.test((block.child_database && block.child_database.title) || '')) {
+        // MODIFIED (version 2.37): ANY database right in the brand row is its cards database (Notion
+        // names it after the row, e.g. "Bloqu" / "Dreamforce 2025" — was only "Cards" / "... Works")
+        } else if (block.type === 'child_database' && depth === 0) {
           found.cardDbs.push(block.id);   // NEW (version 2.21): the brand's own "Cards" database (version 2.23: or "<Brand> Works")
         } else if (block.type === 'child_page' && depth === 0 && /works$/i.test(block.child_page.title || '')) {
           ///////////////////////// START works page (NEW version 2.23) /////////////////////////
@@ -653,6 +658,23 @@ const RwsNotion = {
         let targets = content.siteIds.length
           ? data.projects.filter((project) => content.siteIds.includes(project.id))
           : [];
+        ///////////////////////// START copied row (NEW version 2.37) /////////////////////////
+        // A row duplicated from another brand keeps that brand's Site IDs ("Bloqu" copied from
+        // "Budget" still says budget-web, budget-plp) and would rewrite Budget's cards. Site IDs whose
+        // cards belong to a brand the row's title does not name are ignored — the row is then a
+        // brand of its own (its cards come from the database inside it).
+        if (targets.length) {
+          const rowKey = norm(content.name);
+          const ownTargets = targets.filter((project) => {
+            const brandKey = norm(project.brand);
+            return brandKey && (rowKey.indexOf(brandKey) === 0 || brandKey.indexOf(rowKey) === 0);
+          });
+          if (!ownTargets.length) {
+            report.skipped.push(`${content.name}: Site ID ${content.siteIds.join(', ')} belongs to ${targets[0].brand} — ignored (copied row?)`);
+            targets = [];
+          }
+        }
+        ///////////////////////// END copied row (NEW version 2.37) /////////////////////////
         if (!targets.length) {
           targets = data.projects.filter((project) => norm(project.brand) === norm(content.name));
           if (!targets.length) targets = data.projects.filter((project) => norm(project.subtitle) === norm(content.name));
@@ -943,16 +965,23 @@ const RwsNotion = {
           }
           const published = stepRows
             .filter((stepRow) => !isOff(field(stepRow, ['Status', 'Publish'])))
-            .map((stepRow) => ({ row: stepRow, order: Number(field(stepRow, ['Order', 'Step'])) || 0, files: asArray(field(stepRow, ['Media', 'Image', 'Picture'])) }))
+            // MODIFIED (version 2.37): Media holds any file (png, jpg, gif, webp, mp4, mov, webm); an
+            // old Video / Image / Picture column is still read when Media is empty
+            .map((stepRow) => ({ row: stepRow, order: Number(field(stepRow, ['Order', 'Step'])) || 0,
+              files: [['Media'], ['Video', 'Videos'], ['Image', 'Picture']].map((names) => asArray(field(stepRow, names))).find((list) => list.length) || [] }))
             .filter((item) => item.files.length)
             .sort((a, b) => a.order - b.order);
           const steps = [];
           for (const item of published) {
             const src = await saveFile(item.files[0].url, `book-${book.id}-step-${String(item.order).padStart(2, '0')}`);
-            if (src) steps.push(src);
+            // NEW (version 2.37): a video page is { src, video: true } (rwsCard.js plays it); pictures stay plain paths
+            const isVideoStep = /\.(mp4|mov|webm|m4v)(\?|$)/i.test(String(item.files[0].name || '')) || /\.(mp4|mov|webm|m4v)(\?|$)/i.test(String(item.files[0].url || ''));
+            if (src) steps.push(isVideoStep ? { src: src, video: true } : src);
           }
           if (steps.length) book.steps = steps;
-          if (!book.thumbnail || !book.thumbnail.src) book.thumbnail = { src: book.steps && book.steps[0] ? (book.steps[0].src || book.steps[0]) : null };
+          // MODIFIED (version 2.37): the cover picture = the first picture page (a video page is skipped)
+          const firstPicture = (book.steps || []).find((step) => !(step && step.video));
+          if (!book.thumbnail || !book.thumbnail.src) book.thumbnail = { src: firstPicture ? (firstPicture.src || firstPicture) : null };
           notionBooks.push(book);
           bookReport.push(`${book.id}${isNew ? ' (NEW)' : ''}: ${steps.length ? `${steps.length} page(s) from Notion` : 'no published pages with Media'}${book.prototype ? ' + prototype' : ''}`);
         }
@@ -978,7 +1007,7 @@ const RwsNotion = {
       const known = (data.filters && data.filters.expertise) || [];
       if (data.filters) data.filters.expertise = known.filter((tag) => tagSet.has(tag)).concat(Array.from(tagSet).filter((tag) => !known.includes(tag)));
 
-      data._notion = { syncedAt: new Date().toISOString(), pages: pages.length, matched: report.matched.length, added: report.added, hidden: report.hidden, skipped: report.skipped, books: report.books || '(no Book database set)' };   // MODIFIED (version 2.35): + books
+      data._notion = { syncedAt: new Date().toISOString(), pages: pages.length, matched: report.matched.length, added: report.added, hidden: report.hidden, skipped: report.skipped, cards: report.cards || [], books: report.books || '(no Book database set)' };   // MODIFIED (version 2.37): + cards (version 2.35: + books)
       log('Notion sync finished', report);
       return data;
     };

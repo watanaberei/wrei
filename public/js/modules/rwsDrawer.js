@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/modules/rwsDrawer.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.47): related thumbnails use the sized copy (thumbnail size) of the picture / video
 // MODIFIED (version 2.7): related thumbnails show GIFs as animated images
 // MODIFIED (version 2.5): related thumbnails play their video when the work has one
 // MODIFIED (version 2.2, Figma Work/details 295:370371 + annotation "all projects with the same
@@ -159,7 +160,7 @@ const RwsDrawer = {
     const logoImg = (src, className) => {
       const img = document.createElement('img');
       img.className = className;
-      img.src = src;
+      img.src = window.wRoader ? wRoader.init().pick(src, 'thumb') : src;   // MODIFIED (version 2.47): sized copy when there is one
       img.alt = '';
       img.width = 20;
       img.height = 20;
@@ -362,8 +363,8 @@ const RwsDrawer = {
           video.playsInline = true;
           video.setAttribute('muted', '');
           video.setAttribute('playsinline', '');
-          if (src) video.poster = src;
-          video.src = videoSrc;
+          if (src) video.poster = window.wRoader ? wRoader.init().pick(src, 'thumb') : src;   // MODIFIED (version 2.47): sized copy
+          video.src = window.wRoader ? wRoader.init().pick(videoSrc, 'thumb') : videoSrc;   // MODIFIED (version 2.47): sized copy (was the original)
           video.addEventListener('error', () => {
             video.remove();
             if (src) thumb.appendChild(logoImg(src, 'rws-drawer__related-media'));

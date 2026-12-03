@@ -1,5 +1,6 @@
 ///////////////////////// START public/js/components/wRoader.js (NEW FILE — version 2.39) /////////////////////////
 // NEW FILE (version 2.39): public/js/components/wRoader.js
+// MODIFIED (version 2.47): videos free their download slot at loadedmetadata (pictures never wait behind them)
 // MODIFIED (version 2.42): sized copies — data.media (scripts/notion-variants.js) -> pick(): Large (desktop,
 //   1280px+), Medium (tablet, 768px+) or Small (phone); thumbnails on cards, full sizes on pages / books
 // MODIFIED (version 2.41): one paced queue for the WHOLE site instead of "load only when near":
@@ -123,6 +124,9 @@ const wRoader = {
       const done = () => { loadedCount += 1; reveal(el); free(); };
       if (el.tagName === 'VIDEO') {
         el.addEventListener('loadeddata', done, { once: true });
+        // MODIFIED (version 2.47): a video frees its download slot as soon as its size / length are
+        // known (loadedmetadata) — the rest streams on its own, so pictures never wait behind videos
+        el.addEventListener('loadedmetadata', free, { once: true });
         if (el.preload === 'none') el.preload = 'metadata';
       } else {
         el.addEventListener('load', done, { once: true });

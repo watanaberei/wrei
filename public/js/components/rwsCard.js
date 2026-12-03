@@ -13,6 +13,8 @@
 //     pointer leaves (the stack keeps the new order)
 //   - Books: the top card is the book's Figma file thumbnail (assets/figma-thumbs/<key>.png,
 //     G.figmaThumb) — the same picture as the Details "Explore" card; falls back to the sheet
+// MODIFIED (version 2.47): card videos (picture on top) no longer download at once: the sized copy
+//   (thumbnail size for this screen) starts when the card is near the screen, or on hover
 // MODIFIED (version 2.42): book pages use the full sized copy (wRoader.pick)
 // MODIFIED (version 2.39): card / stack pictures and thumbnail videos load through wRoader (wLoad)
 // MODIFIED (version 2.7): GIFs (in the picture or video slot) autoplay as images
@@ -534,9 +536,23 @@ const RwsCard = {
       video.setAttribute('aria-hidden', 'true');
       video.disablePictureInPicture = true;
 
+      ///////////////////////// START lazy card video (MODIFIED version 2.47) /////////////////////////
+      // The picture covers the card, so the video waits: its src is set by loadVideo() when the card
+      // comes near the screen (autoplay) or on hover. Before, every card's ORIGINAL video started
+      // downloading the moment the page was built (all pages at once), which starved the pictures.
+      const videoSrc = window.wRoader ? wRoader.init().pick(videoConfig.src, 'thumb') : videoConfig.src;   // sized copy for this screen
+      let videoAsked = false;
+      const loadVideo = () => {
+        if (videoAsked || !img) return;
+        videoAsked = true;
+        video.preload = 'auto';
+        video.src = videoSrc;
+        RwsLog.log(FILE, `Video loading for "${project.id}"`, String(videoSrc).split('?')[0].split('/').pop());
+      };
+      ///////////////////////// END lazy card video (MODIFIED version 2.47) /////////////////////////
       if (img) {
         video.preload = 'none';         // image covers the default state; load on hover
-        video.src = videoConfig.src;
+        // MODIFIED (version 2.47): no src yet — loadVideo() sets it (was: video.src = videoConfig.src)
       } else {
         video.preload = 'metadata';     // need the first frame as the thumbnail
         wLoad(video, `${videoConfig.src}#t=${G.video.posterTime}`);   // MODIFIED (version 2.39): was video.src = …
@@ -555,6 +571,7 @@ const RwsCard = {
 
       const playVideo = () => {
         if (videoBroken) return;
+        loadVideo();   // NEW (version 2.47): first play sets the (sized) src
         const attempt = video.play();
         if (attempt && attempt.then) {
           attempt
@@ -578,8 +595,9 @@ const RwsCard = {
       // Figma video fills play on their own: the video runs (muted, looping) while the card is
       // on screen and pauses when it scrolls away. Off -> v1-v2.4 hover-to-play.
       if (G.video.autoplay && 'IntersectionObserver' in window) {
-        video.preload = 'metadata';
-        if (video.src.indexOf('#t=') === -1 && !img) video.src = `${videoConfig.src}#t=${G.video.posterTime}`;
+        // MODIFIED (version 2.47): no preload / src here for cards with a picture — loadVideo() does it
+        // when the card is on screen (the observer below), so off-screen and other pages' videos wait
+        if (!img) video.preload = 'metadata';
         const watcher = new IntersectionObserver((entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) playVideo();

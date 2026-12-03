@@ -1,4 +1,7 @@
 ///////////////////////// START public/js/modules/rwsModal.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.58): Notion page-body pictures (no shape; only Nike) are left out — every page
+//   opens on the card's own hero like the rest; Preview file pill = Figma logo + 14px name; the card
+//   shows "Preview Figma ↗" under the cursor; Preview logo without the pressed-in shadow
 // MODIFIED (version 2.57): those own-shape sections are never wider than the file or taller than the screen
 // MODIFIED (version 2.56): a "full" section without an aspect (Notion page pictures) takes the
 //   picture's own shape (was 0px tall = blank); Preview only when the work has a Figma link in Notion;
@@ -273,6 +276,15 @@ const RwsModal = {
     // 3. Decide the gallery: the project's own, or its card image as a hero
     // ---------------------------------------------------------------
     let gallery = project.gallery;
+    ///////////////////////// START same as every page (NEW version 2.58) /////////////////////////
+    // Pictures from a Notion page body (no set shape — only Nike had them) are left out, so every
+    // project page is built the same way: the card's own picture / video as the hero
+    if (gallery && gallery.length) {
+      const kept = gallery.filter((section) => section.type !== 'full' || section.aspect);
+      if (kept.length !== gallery.length) RwsLog.log(FILE, `Page-body pictures left out for "${project.id}"`, gallery.length - kept.length);
+      gallery = kept;
+    }
+    ///////////////////////// END same as every page (NEW version 2.58) /////////////////////////
     ///////////////////////// START book placeholder (NEW v6) /////////////////////////
     // Figma 783:182846: books open on a dark page with "<brand>  ☺  <subtitle>" centred
     const isBookPlaceholder = project.kind === 'book' && (!gallery || !gallery.length);
@@ -475,7 +487,9 @@ const RwsModal = {
       ///////////////////////// END figma thumbnail (MODIFIED version 2.10) /////////////////////////
       const pill = document.createElement('div');
       pill.className = 'rws-explore__pill';
-      if (project.figma.icon) pill.appendChild(makeImg(project.figma.icon, 'rws-explore__pill-icon'));
+      // MODIFIED (version 2.58, Figma 542:71685): always the Figma logo (assets/icons/figma-logo.svg)
+      const pillIcon = G.file.pillIcon || project.figma.icon;
+      if (pillIcon) pill.appendChild(makeImg(pillIcon, 'rws-explore__pill-icon'));
       const pillName = document.createElement('span');
       pillName.textContent = project.figma.name || `${project.brand}.fig`;
       pill.appendChild(pillName);
@@ -566,10 +580,14 @@ const RwsModal = {
           }
           ///////////////////////// END preview press (NEW version 2.38) /////////////////////////
           explore.classList.add('is-open');
+          delete preview.dataset.tip;   // NEW (version 2.58): no cursor label over the open file
           RwsLog.log(FILE, `Explore pressed -> Figma file opens in place for "${project.id}"`, frame.src);
         };
         // the whole module is the button (capture: replaces the v2.15 new-tab click on the card)
         panel.addEventListener('click', openInPlace, true);
+        // NEW (version 2.58, Figma 542:71685): "Preview Figma ↗" follows the cursor over the card
+        // (components/rwsCursorTip.js); gone once the file is open
+        if (G.file.cursorTip) { preview.dataset.tip = G.file.cursorTip; preview.dataset.tipIcon = 'arrow'; }
         panel.addEventListener('keydown', (event) => { if (!explore.classList.contains('is-open') && (event.key === 'Enter' || event.key === ' ')) openInPlace(event); }, true);
         RwsLog.log(FILE, `Explore module (in-place viewer) for "${project.id}"`);
       }

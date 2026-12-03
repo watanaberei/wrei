@@ -1,4 +1,5 @@
 /* ///////////////////////// START public/css/modules/nav.css (MODIFIED) ///////////////////////// */
+/* MODIFIED (version 2.58): pills / tags / close 40px, details tags light + right after the brand pill, caption 5px from the edges, Preview pill + flat logo, nav tags after the tabs (Figma 295:36673 / 295:373589 / 492:70520 / 542:71685) */
 /* MODIFIED (version 2.26): searched tag top-right on every screen (status pill top-left, landing.css) */
 /* MODIFIED (version 2.25): phones — status pill top-left (Figma mobile frames) */
 /* MODIFIED (version 2.10, Figma Nav03 295:36673): 40px tabs + tags, one active colour, Agency + Brands tabs */
@@ -270,4 +271,19 @@ body.rws-modal-open .rws-search-slot { opacity: 0; pointer-events: none; }
 .rws-nav-bottom__tags .rws-chip { height: var(--size-chip); padding: 0 var(--padding-chip-x); }
 .rws-nav-bottom__tags .rws-chip--filter.is-active { background: var(--color-ink-e06); color: var(--color-bse-e04); }
 /* ///////////////////////// END nav 03 (NEW version 2.10) ///////////////////////// */
+/* ///////////////////////// START nav 03 (NEW version 2.58, Figma 295:36673) ///////////////////////// */
+/* status pill 40px like every pill */
+.rws-status { box-sizing: border-box; height: var(--size-chip); padding-top: 0; padding-bottom: 0; }
+/* tags sit right after the page tabs, a 20px gap with a hairline in the middle (was: tags at the right) */
+html:not(.rws-is-mobile) .rws-nav-bottom__bar { justify-content: flex-start; gap: 0; }
+html:not(.rws-is-mobile) .rws-nav-bottom__tags { margin-left: 0; justify-content: flex-start; }
+html:not(.rws-is-mobile) .rws-nav-bottom__pages::after {
+  content: "";
+  align-self: center;
+  width: var(--stroke-hair);
+  height: calc(var(--size-chip) - var(--spacer02));
+  margin: 0 calc(var(--spacer02) - var(--stroke-hair) / 2);
+  background: var(--color-bse-e05);
+}
+/* ///////////////////////// END nav 03 (NEW version 2.58) ///////////////////////// */
 /* ///////////////////////// END public/css/modules/nav.css (MODIFIED) ///////////////////////// */

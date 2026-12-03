@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/modules/rwsNav.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.58): tags per page from G.nav.pageChips (Figma Nav03 295:36673); the "Agency" tab reads "Clients" (data/projects.json)
 // MODIFIED (v8, Figma Nav02 455:83217 / Search 840:185024):
 //   - The searched tag is no longer in the chip row: it sits on its own at the top-left of
 //     the screen (dark chip + x); the chip row only lists tags tied to that search
@@ -228,6 +229,19 @@ const RwsNav = {
       }
       searchSlot.hidden = !searchTerm;          // NEW (v8)
       ///////////////////////// END search chip (NEW v7) /////////////////////////
+      ///////////////////////// START page chips (NEW version 2.58, Figma Nav03 295:36673) /////////////////////////
+      // RwsGlobal.values.nav.pageChips[page]: only these tags, in this order. A tag found in any of the
+      // page's groups keeps its group (filtering works); one the data does not have yet gets the
+      // first group (shows dimmed until a work uses it).
+      const wanted = ((RwsGlobal.values.nav || {}).pageChips || {})[currentPage];
+      if (Array.isArray(wanted) && pageGroups.length) {
+        const all = pageGroups.reduce((list, pageGroup) => list.concat(pageGroup.items.map((item) => Object.assign({ group: pageGroup.name }, item))), []);
+        const firstGroup = pageGroups[0].name;
+        const items = wanted.map((label) => all.find((item) => String(item.label).toLowerCase() === String(label).toLowerCase()) || { group: firstGroup, label: label });
+        pageGroups = [{ name: firstGroup, items: items }];
+        RwsLog.log(FILE, `Tags for "${currentPage}" from G.nav.pageChips`, items.map((item) => item.label));
+      }
+      ///////////////////////// END page chips (NEW version 2.58) /////////////////////////
       pageGroups.forEach((pageGroup) => {
         const group = document.createElement('div');
         group.className = 'rws-nav-bottom__group';

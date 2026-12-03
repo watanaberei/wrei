@@ -1,4 +1,5 @@
 /* ///////////////////////// START public/css/global.css (MODIFIED) ///////////////////////// */
+/* MODIFIED (version 2.58): --size-close 40px, --color-bse-e03 */
 /* MODIFIED (version 2, Figma v05): Info accent #bdbbc9, stack sizes, caption + details panel tokens,
    900ms open / morph timing (uff.cfda.com reference) */
 /* MODIFIED (v9): global.css is now THE token file. Every colour, font, type style, spacer,
@@ -30,6 +31,7 @@
   --color-bcg-e01: #fbfbfb;          /* Light/RWS-BCG-E01 — page, nav tray, card tags */
   --color-bse-e00: #fdfdff;          /* Light/RWS-BSE-E00 — heading band */
   --color-bse-e01: #fafbff;          /* Light/RWS-BSE-E01 — title objects */
+  --color-bse-e03: #f4f5f8;    /* NEW (version 2.58): Light/RWS-BSE-E03 — details tags, nav tags (Figma 492:70520) */
   --color-bse-e04: #f1f2f7;          /* Light/RWS-BSE-E04 — tabs, chips, pills, status */
   --color-bse-e05: #f1f3f6;          /* Light/RWS-BSE-E05 — tab outline, text on dark */
   --color-bse-e06: #fbfcfd;          /* text on the dark hover pill */
@@ -192,7 +194,7 @@
   --size-tab: 40px;                  /* MODIFIED (version 2.10): 40px standard (was 50) — page tabs */
   --size-chip: 40px;                 /* MODIFIED (version 2.10): 40px standard for every tag (was 49) — badge-expertise / badge-sector */
   --size-button: 50px;               /* round +/chevron buttons */
-  --size-close: 49px;                /* round close button */
+  --size-close: 40px;                /* MODIFIED (version 2.58): 40px like every pill / tag (was 49) — round close button */
   --size-close-frame: 79px;          /* close button frame */
   --size-close-mobile: 70px;
   --size-icon-l: 30px;               /* icons inside round buttons */

@@ -1,4 +1,5 @@
 /* ///////////////////////// START public/css/modules/drawer.css (MODIFIED) ///////////////////////// */
+/* MODIFIED (version 2.58): pills / tags / close 40px, details tags light + right after the brand pill, caption 5px from the edges, Preview pill + flat logo, nav tags after the tabs (Figma 295:36673 / 295:373589 / 492:70520 / 542:71685) */
 /* MODIFIED (version 2): NEW header layout (top bar on work pages), book chevron, bar goes
    transparent while the prototype is used */
 /* MODIFIED (v9): tokens only — headline = Figma "Header" (75/70), Details / Credits = "Title"
@@ -55,7 +56,6 @@
 
 .rws-drawer__bar-main {
   display: flex;
-
   align-items: center;
   justify-content: space-between;
   gap: var(--spacer05);
@@ -371,7 +371,6 @@
   background: var(--color-white);
 }
 .rws-drawer--header .rws-drawer__bar {
-  position: absolute;
   height: var(--size-header-bar);
   padding: var(--spacer03) calc(var(--size-close-frame) + var(--spacer01)) var(--spacer03) var(--spacer03);
   cursor: default;
@@ -404,8 +403,14 @@
 /* ///////////////////////// END header layout (NEW version 2) ///////////////////////// */
 /* ///////////////////////// START active tags (NEW version 2.14) ///////////////////////// */
 /* An open work page: every tag in the header is black (active state) from the start */
-.rws-drawer--header .rws-drawer__tags .rws-chip,
+/* MODIFIED (version 2.58, Figma 492:70520): the tags are light (#F4F5F8 + ink) at all times; the brand pill stays dark */
 .rws-drawer--header .rws-drawer__client-pill { background: var(--color-ink-e06); color: var(--color-white); }
+.rws-drawer--header .rws-drawer__tags .rws-chip,
+.rws-drawer--header.is-scrolled .rws-drawer__tags .rws-chip { background: var(--color-bse-e03, #f4f5f8); color: var(--color-ink-e06); }
 .rws-drawer--header .rws-drawer__tags .rws-chip:hover { opacity: var(--opacity-pill-hover, 0.85); }
 /* ///////////////////////// END active tags (NEW version 2.14) ///////////////////////// */
+/* ///////////////////////// START 40px (NEW version 2.58) ///////////////////////// */
+.rws-drawer__client-pill { box-sizing: border-box; height: var(--size-chip); }
+.rws-drawer__tags { gap: 0; }   /* Figma 492:70520: tags touch */
+/* ///////////////////////// END 40px (NEW version 2.58) ///////////////////////// */
 /* ///////////////////////// END public/css/modules/drawer.css (MODIFIED) ///////////////////////// */

@@ -1,4 +1,5 @@
 /* ///////////////////////// START public/css/components/chip.css (MODIFIED) ///////////////////////// */
+/* MODIFIED (version 2.58): pills / tags / close 40px, details tags light + right after the brand pill, caption 5px from the edges, Preview pill + flat logo, nav tags after the tabs (Figma 295:36673 / 295:373589 / 492:70520 / 542:71685) */
 /* MODIFIED (v9): every value comes from css/global.css tokens (Figma badge-expertise:
    badge 10px + title 10/15px -> 49px tall chip, Paragraph text, 1px row gap) */
 /* MODIFIED (v7): search-link chips (cursor + hover) and the dark search chip with an x */
@@ -82,4 +83,8 @@
 .rws-chip--search .rws-chip__name { font-weight: var(--paragraph-font-weight); }
 .rws-chip__clear { display: block; width: var(--size-icon-s); height: var(--size-icon-s); }
 /* ///////////////////////// END search chips (NEW v7) ///////////////////////// */
+/* ///////////////////////// START 40px (NEW version 2.58, Figma 295:373589) ///////////////////////// */
+/* every pill and tag is 40px tall */
+.rws-chip { box-sizing: border-box; height: var(--size-chip); padding-top: 0; padding-bottom: 0; }
+/* ///////////////////////// END 40px (NEW version 2.58) ///////////////////////// */
 /* ///////////////////////// END public/css/components/chip.css (MODIFIED) ///////////////////////// */

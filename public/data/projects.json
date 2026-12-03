@@ -23,8 +23,8 @@
       ]
     },
     "clients": {
-      "label": "Agency",
-      "title": "Agency",
+      "label": "Clients",
+      "title": "Clients",
       "route": "clients",
       "chips": [
         "sector"

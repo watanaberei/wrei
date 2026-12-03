@@ -1,4 +1,5 @@
 /* ///////////////////////// START public/css/modules/modal.css (MODIFIED) ///////////////////////// */
+/* MODIFIED (version 2.58): pills / tags / close 40px, details tags light + right after the brand pill, caption 5px from the edges, Preview pill + flat logo, nav tags after the tabs (Figma 295:36673 / 295:373589 / 492:70520 / 542:71685) */
 /* MODIFIED (version 2.38): Preview states (Figma 542:71685); the hand-set margin 150px 300px and viewer scale 1.1 are commented out */
 /* MODIFIED (version 2.29): (version 2.30 in README) hero = one screen tall on desktop, peek flush bottom-right, header pill-only left + tags right (Figma 495:93892) */
 /* MODIFIED (version 2.28): hero picture carousel (Previous / Next) with a 25% peek */
@@ -847,7 +848,8 @@ html:not(.rws-is-mobile) .rws-hero--carousel .rws-modal__caption-track .rws-moda
 html:not(.rws-is-mobile) .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__title { display: none; }
 html:not(.rws-is-mobile) .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__bar { width: 100%; box-sizing: border-box; }   /* the floating bar spans the screen (was 630px wide) */
 html:not(.rws-is-mobile) .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__bar-main { justify-content: space-between; }
-html:not(.rws-is-mobile) .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__tags { margin-left: auto; }
+html:not(.rws-is-mobile) .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__tags { margin-left: 0; }   /* MODIFIED (version 2.58, Figma 492:70520): right after the brand pill (was margin-left: auto) */
+html:not(.rws-is-mobile) .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__bar-main { justify-content: flex-start; }   /* NEW (version 2.58) */
 /* ///////////////////////// END hero frame (NEW version 2.29) ///////////////////////// */
 /* ///////////////////////// START preview (NEW version 2.38) ///////////////////////// */
 /* Figma 542:71685 "preview" — four states:
@@ -893,4 +895,19 @@ html:not(.rws-is-mobile) .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__
 .rws-explore--preview .rws-explore__pill { z-index: 2; }
 .rws-is-mobile .rws-explore--preview.rws-explore--v05.rws-explore--inline .rws-explore__panel { padding: var(--spacer05); }
 /* ///////////////////////// END preview (NEW version 2.38) ///////////////////////// */
+/* ///////////////////////// START version 2.58 ///////////////////////// */
+/* image subtext: 5px from the picture's edges (Figma 492:70542) */
+html:not(.rws-is-mobile) .rws-modal__caption,
+html:not(.rws-is-mobile) .rws-hero--carousel .rws-modal__caption-track .rws-modal__caption.rws-modal__caption--hero { left: var(--spacer01); bottom: var(--spacer01); }
+html:not(.rws-is-mobile) .rws-hero--carousel .rws-modal__caption-track { padding: var(--spacer01); }
+/* Preview file pill (Figma 542:71685): 40px, #fafafa, 5px corners, Figma logo 9.75 x 15 + 14px name */
+.rws-explore--v05 .rws-explore__pill { height: var(--size-chip); padding: 0 var(--spacer02); gap: 0; border-radius: var(--spacer01); font-size: 14px; line-height: normal; }
+.rws-explore--v05 .rws-explore__pill > * { padding: 0 var(--spacer01); }
+.rws-explore--v05 .rws-explore__pill-icon { box-sizing: content-box; width: 9.75px; height: 15px; }
+/* Preview logo: flat, no pressed-in shadows (Figma 542:71685) */
+.rws-explore__default-logo { filter: none; }
+.rws-explore__default-word { text-shadow: none; }
+/* the card shows a pointer; "Preview Figma ↗" follows it (rwsCursorTip.js) */
+.rws-explore--preview:not(.is-open) .rws-explore__preview { cursor: pointer; }
+/* ///////////////////////// END version 2.58 ///////////////////////// */
 /* ///////////////////////// END public/css/modules/modal.css (MODIFIED) ///////////////////////// */

@@ -430,7 +430,17 @@ const RwsGlobal = {
     nav: Object.freeze({
       fadeOnScroll: false,         // v2-v4: chips faded out while the board moved
       hideUnavailableChips: false, // v2-v4: chips with no matching project left the bar
-      dimUnavailableChips: true    // chips with no matching project stay, at lower opacity
+      dimUnavailableChips: true,   // chips with no matching project stay, at lower opacity
+      ///////////////////////// START page chips (NEW version 2.58, Figma Nav03 295:36673) /////////////////////////
+      // The tags each page shows, in this order (labels, any letter case). A label the data does not
+      // have yet still shows (dimmed). null / missing = every tag from the data (Info years are built).
+      pageChips: Object.freeze({
+        works: Object.freeze(['Ecommerce', '3D', 'UX', 'Product Design', 'Systems', 'Pitch', 'Marketing', 'Motion', 'Visual', 'AI']),
+        clients: Object.freeze(['Health', 'Auto', 'Services', 'Beauty', 'Tech', 'Social', 'Telecom', 'Finance']),
+        books: Object.freeze(['Case Study', 'Process', 'Pitch', 'Beauty', 'Tech', 'Social', 'Telecom', 'Finance']),
+        info: null
+      })
+      ///////////////////////// END page chips (NEW version 2.58) /////////////////////////
     }),
     ///////////////////////// END text + nav (NEW v5) /////////////////////////
 
@@ -451,6 +461,8 @@ const RwsGlobal = {
       // Figma file loads) -> loaded (the file shows INSIDE the card, no shadows). No button under it.
       previewMode: true,
       previewButton: false,
+      pillIcon: 'assets/icons/figma-logo.svg',   // NEW (version 2.58): file pill icon (Figma logo, 542:71685)
+      cursorTip: 'Preview Figma',               // NEW (version 2.58): label that follows the cursor over the card ('' = off)
       ///////////////////////// END preview states (NEW version 2.38) /////////////////////////
       inline: true,            // NEW (version 2.26, Figma 495:75961 press): the Explore module opens the file IN PLACE
                                //   (grows to full width, Figma viewer inside); false = newTab behaviour above

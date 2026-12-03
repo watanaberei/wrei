@@ -366,3 +366,8 @@ Editing a book in Notion: **Book → AT&T → AT&T Pages**. Swap a picture in **
   - Stacking cards (stack thumbnails, book sheets): no shadows.
   - Full screen always uses the highest resolution (Large Full) on anything bigger than a phone; sizes are picked by real pixels (screen width x pixel ratio).
   - Notion page pictures on a project page are never wider than the file itself or taller than the screen (the Nike page showed a 960 x 1440 picture stretched across the width).
+- Version 2.58:
+  - Project pages: pictures from a Notion page body (no set shape — only Nike had them) are left out, so every page opens the same way (the card's hero).
+  - Nav (Figma Nav03 295:36673): "Agency" tab reads "Clients"; tags sit right after the tabs with a hairline between; each page shows the Figma tag list (`G.nav.pageChips`).
+  - Every pill / tag / status / close button is 40px (Figma 295:373589); details tags are light (#F4F5F8) at all times and sit right after the brand pill (Figma 492:70520); image subtext 5px from the picture's edges.
+  - Preview (Figma 542:71685): file pill with the Figma logo (assets/icons/figma-logo.svg, NEW FILE) + 14px name; "Preview Figma ↗" follows the cursor over the card (arrow from arrow.svg); the logo is flat (no pressed-in shadow).

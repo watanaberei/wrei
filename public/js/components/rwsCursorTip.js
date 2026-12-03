@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/components/rwsCursorTip.js (NEW FILE — version 2.27) /////////////////////////
+// MODIFIED (version 2.58): + 'arrow' glyph (Figma 542:71685 arrow.svg) for the Preview card
 // MODIFIED (version 2.28): works inside an open page for the page's own [data-tip] (hero Previous / Next);
 //   data-tip-icon picks the glyph (link arrow / previous chevron before the text / next chevron)
 // NEW FILE (version 2.27): public/js/components/rwsCursorTip.js
@@ -34,7 +35,9 @@ const RwsCursorTip = {
     const icons = {
       link: '<svg width="9" height="9" viewBox="0 0 10 10" fill="none"><path d="M1.5 8.5L8.5 1.5M2.75 1.5H8.5V7.25" stroke="currentColor" stroke-width="1.1"/></svg>',
       previous: '<svg width="9" height="9" viewBox="0 0 10 10" fill="none"><path d="M6.5 1.5L3 5L6.5 8.5" stroke="currentColor" stroke-width="1.1"/></svg>',
-      next: '<svg width="9" height="9" viewBox="0 0 10 10" fill="none"><path d="M3.5 1.5L7 5L3.5 8.5" stroke="currentColor" stroke-width="1.1"/></svg>'
+      next: '<svg width="9" height="9" viewBox="0 0 10 10" fill="none"><path d="M3.5 1.5L7 5L3.5 8.5" stroke="currentColor" stroke-width="1.1"/></svg>',
+      // NEW (version 2.58): the arrow from Figma 542:71685 (arrow.svg) — "Preview Figma ↗"
+      arrow: '<svg width="9" height="15" viewBox="0 0 9 15" fill="none"><path d="M1.2085 11.3359L6.18701 6.35645H1.21533V5.41797H7.3208L7.7915 5.41699L7.79053 5.8877V11.9941H6.85107V7.02148L1.87256 12L1.2085 11.3359Z" fill="currentColor"/></svg>'
     };
     arrow.innerHTML = icons.link;
     tip.appendChild(label);

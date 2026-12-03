@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/rwsApp.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.53): live data after a backup copy -> fresh links swapped in place when no reload
 // MODIFIED (version 2.41): wRoader prefetches the pictures of every page in the background
 // MODIFIED (version 2.40): never blank — slow live data -> saved copy / built-in projects.json, then one quiet swap
 // MODIFIED (version 2.39): starts wRoader (lazy media loader)
@@ -153,7 +154,10 @@ const RwsApp = {
           RwsLog.log(FILE, 'Live data ready — reloading once to show it');
           window.location.reload();
         } else {
-          RwsLog.log(FILE, 'Live data ready — saved for the next visit', { touched: touched });
+          // MODIFIED (version 2.53): no reload -> the fresh Notion links are swapped in place (an older
+          // copy's links expire after 1 hour, which left tiles blank)
+          live.then((fresh) => { if (window.wRoader) wRoader.init().refresh(fresh); });
+          RwsLog.log(FILE, 'Live data ready — fresh links swapped in, saved for the next visit', { touched: touched });
         }
       }).catch((error) => RwsLog.log(FILE, 'Live data failed — keeping the backup copy', error.message));
     }

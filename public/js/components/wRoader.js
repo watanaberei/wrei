@@ -1,5 +1,10 @@
 ///////////////////////// START public/js/components/wRoader.js (NEW FILE — version 2.39) /////////////////////////
 // NEW FILE (version 2.39): public/js/components/wRoader.js
+// MODIFIED (version 2.53): fresh links — Notion's file links (Amazon S3, signed) stop working after 1 hour.
+//   A page showing an older copy of the data (saved copy, CDN copy, a tab left open) had blank tiles.
+//   refresh(fresh) swaps every expired link — in the site data held in memory AND on the page — for the
+//   new one (same file path, new signature), without reloading. It runs when live data arrives, when a
+//   Notion file fails to load, and when the links in the data are older than ~50 minutes.
 // MODIFIED (version 2.47): videos free their download slot at loadedmetadata (pictures never wait behind them)
 // MODIFIED (version 2.42): sized copies — data.media (scripts/notion-variants.js) -> pick(): Large (desktop,
 //   1280px+), Medium (tablet, 768px+) or Small (phone); thumbnails on cards, full sizes on pages / books
@@ -24,6 +29,7 @@
 //           loader.add(imgOrVideo, src);      // rwsCard.js, instead of el.src = src
 //           loader.prefetch(data);            // rwsApp.js, once the data is in (NEW version 2.41)
 //           loader.pick(src, 'full' | 'thumb')  // NEW (version 2.42): the sized copy for this screen
+//           loader.refresh(freshData)         // NEW (version 2.53): swap expired Notion links for fresh ones
 // Settings: RwsGlobal.values.wRoader (global.js)
 
 // wRoader -> modular object with ONE function: init(config)
@@ -38,7 +44,7 @@ const wRoader = {
     // 1. Off (or an old browser): load straight away, no fade
     // ---------------------------------------------------------------
     if (settings.enabled === false || !('IntersectionObserver' in window)) {
-      wRoader.ready = { add: (el, src) => { if (src) el.src = src; return el; }, prefetch: () => {}, enabled: false };
+      wRoader.ready = { add: (el, src) => { if (src) el.src = src; return el; }, prefetch: () => {}, pick: (src) => src, refresh: () => {}, enabled: false };   // MODIFIED (version 2.53): + pick / refresh
       RwsLog.log(FILE, 'wRoader off — media load directly', { enabled: settings.enabled });
       return wRoader.ready;
     }
@@ -83,11 +89,13 @@ const wRoader = {
     ///////////////////////// START sized copies (NEW version 2.42) /////////////////////////
     // pick(): the sized copy of a file for this screen, else the file itself
     let media = {};
+    let mediaByPath = {};   // NEW (version 2.53): the same table keyed by file path (no signature)
+    const pathOf = (url) => String(url || '').split('#')[0].split('?')[0];   // NEW (version 2.53)
     const pick = (src, kind) => {
       const hashAt = String(src || '').indexOf('#');
       const key = hashAt === -1 ? src : src.slice(0, hashAt);   // a video's "#t=0.1" start time is kept
       const tail = hashAt === -1 ? '' : src.slice(hashAt);
-      const entry = key && media[key];
+      const entry = key && (media[key] || mediaByPath[pathOf(key)]);   // MODIFIED (version 2.53): an older link to the same file matches too
       if (!entry) return src;
       const width = window.innerWidth;
       const size = width >= 1280 ? 'large' : (width >= 768 ? 'medium' : 'small');
@@ -247,6 +255,9 @@ const wRoader = {
     const prefetch = (data) => {
       if (!data) return;
       media = data.media || {};   // NEW (version 2.42): sized copies from Notion
+      held = data;                // NEW (version 2.53): the data the site uses (refresh() updates it in place)
+      mediaByPath = Object.keys(media).reduce((all, key) => Object.assign(all, { [pathOf(key)]: media[key] }), {});
+      checkAge();
       RwsLog.log(FILE, 'Sized copies', { files: Object.keys(media).length });
       const seen = new Set();
       const walk = (value, level) => {
@@ -277,6 +288,103 @@ const wRoader = {
     };
     ///////////////////////// END prefetch (NEW version 2.41) /////////////////////////
 
+    ///////////////////////// START fresh links (NEW version 2.53) /////////////////////////
+    // ---------------------------------------------------------------
+    // 7. Fresh links: Notion file links are signed for 1 hour (X-Amz-Date + X-Amz-Expires)
+    // ---------------------------------------------------------------
+    let held = null;               // the site data in use (prefetch)
+    let asking = null;             // one fresh read at a time
+    let lastAsk = 0;
+    const isSigned = (url) => typeof url === 'string' && url.indexOf('X-Amz-') !== -1;
+    // signedAt(): when a link was signed (ms), from X-Amz-Date=20261203T005258Z
+    const signedAt = (url) => {
+      const found = /X-Amz-Date=(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z/.exec(String(url));
+      return found ? Date.UTC(+found[1], +found[2] - 1, +found[3], +found[4], +found[5], +found[6]) : 0;
+    };
+    // refresh(fresh): every signed link in the held data and on the page -> the fresh link of the same file
+    const refresh = (fresh) => {
+      if (!fresh) return 0;
+      const byPath = {};
+      const collect = (value) => {
+        if (typeof value === 'string') { if (isSigned(value)) byPath[pathOf(value)] = value.split('#')[0]; return; }
+        if (!value || typeof value !== 'object') return;
+        if (Array.isArray(value)) { value.forEach(collect); return; }
+        Object.keys(value).forEach((key) => { if (isSigned(key)) byPath[pathOf(key)] = key; collect(value[key]); });
+      };
+      collect(fresh);
+      const swap = (url) => {
+        if (!isSigned(url)) return url;
+        const next = byPath[pathOf(url)];
+        if (!next) return url;
+        const hashAt = url.indexOf('#');
+        return next + (hashAt === -1 ? '' : url.slice(hashAt));   // keeps a video's "#t=" start
+      };
+      // 1. the data in memory (cards / pages / books built later read from it)
+      let inData = 0;
+      const update = (value) => {
+        if (!value || typeof value !== 'object') return;
+        Object.keys(value).forEach((key) => {
+          const item = value[key];
+          if (typeof item === 'string' && isSigned(item)) { const next = swap(item); if (next !== item) { value[key] = next; inData += 1; } return; }
+          update(item);
+        });
+      };
+      if (held && held !== fresh) {
+        update(held);
+        if (fresh.media) { held.media = fresh.media; }
+      }
+      if (fresh.media) { media = fresh.media; mediaByPath = Object.keys(media).reduce((all, key) => Object.assign(all, { [pathOf(key)]: media[key] }), {}); }
+      // 2. the page: pictures, videos, posters, media still waiting in the queue
+      let onPageCount = 0;
+      document.querySelectorAll('img, video, source').forEach((el) => {
+        ['src', 'poster'].forEach((attr) => {
+          const now = el.getAttribute(attr);
+          if (!isSigned(now)) return;
+          const next = swap(now);
+          if (next === now) return;
+          el.setAttribute(attr, next);
+          if (el.tagName === 'VIDEO' && attr === 'src') el.load();
+          onPageCount += 1;
+        });
+        if (isSigned(el.dataset.wsrc)) { const next = swap(el.dataset.wsrc); if (next !== el.dataset.wsrc) { el.dataset.wsrc = next; onPageCount += 1; } }
+      });
+      RwsLog.log(FILE, 'Fresh links swapped in', { inData: inData, onPage: onPageCount });
+      return onPageCount;
+    };
+    // askFresh(): a fresh read of the data (past the cached copy), at most once a minute
+    const askFresh = (why) => {
+      if (asking || Date.now() - lastAsk < 60000) return asking;
+      lastAsk = Date.now();
+      const url = `${(G.data && G.data.url) || '/api/projects'}?fresh=${Math.floor(Date.now() / 300000)}`;   // one fresh read per 5 minutes, shared by every visitor
+      RwsLog.log(FILE, `Links expired (${why}) — asking for fresh ones`, url);
+      asking = fetch(url, { cache: 'no-store' }).then((response) => (response.ok ? response.json() : null)).then((fresh) => {
+        asking = null;
+        if (!fresh || !fresh.projects) return;
+        try { localStorage.setItem((G.data && G.data.savedKey) || 'wrei:data', JSON.stringify(fresh)); } catch (error) { /* storage full / private mode */ }
+        refresh(fresh);
+      }).catch((error) => { asking = null; RwsLog.log(FILE, 'Fresh links failed', error.message); });
+      return asking;
+    };
+    // checkAge(): links in the data signed more than ~50 minutes ago -> ask now, before they fail
+    const checkAge = () => {
+      let oldest = 0;
+      const look = (value) => {
+        if (oldest) return;
+        if (typeof value === 'string') { if (isSigned(value)) oldest = signedAt(value); return; }
+        if (value && typeof value === 'object') Object.keys(value).some((key) => { look(value[key]); return Boolean(oldest); });
+      };
+      look(held && held.projects);
+      if (oldest && Date.now() - oldest > 50 * 60 * 1000) askFresh(`signed ${Math.round((Date.now() - oldest) / 60000)} min ago`);
+    };
+    // a Notion file that fails to load (an expired link answers 403) -> fresh links for the whole page
+    window.addEventListener('error', (event) => {
+      const el = event.target;
+      if (!el || !/^(IMG|VIDEO|SOURCE)$/.test(el.tagName || '')) return;
+      if (isSigned(el.currentSrc || el.getAttribute('src'))) askFresh('a file did not load');
+    }, true);
+    setInterval(checkAge, 5 * 60 * 1000);   // a tab left open keeps working
+    ///////////////////////// END fresh links (NEW version 2.53) /////////////////////////
+
     // the board scale changes on resize: new observers pick up the new tile size
     window.addEventListener('resize', () => {
       observers.forEach((observer) => observer.disconnect());
@@ -289,6 +397,7 @@ const wRoader = {
       add: add,
       prefetch: prefetch,
       pick: pick,   // NEW (version 2.42)
+      refresh: refresh,   // NEW (version 2.53)
       enabled: true,
       stats: () => ({ loaded: loadedCount, active: active, near: near.size, page: onPage.length, otherPages: fetchList.length, waiting: document.querySelectorAll('[data-wsrc]').length })
     };

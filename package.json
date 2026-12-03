@@ -1,5 +1,5 @@
 {
-  "_note": "MODIFIED (version 2.29): license MIT (LICENSE \u2014 code only; portfolio content all rights reserved). MODIFIED (v6): + 'unpack' script (scripts/unpack-assets.js). No dependencies; only Node built-ins are used. MODIFIED (version 2.46): + 'plugin' script (scripts/plugin-server.js, the local server for the wRei Sync Figma plugin in figma-plugin/wrei-sync).",
+  "_note": "MODIFIED (version 2.29): license MIT (LICENSE \u2014 code only; portfolio content all rights reserved). MODIFIED (v6): + 'unpack' script (scripts/unpack-assets.js). No dependencies; only Node built-ins are used. MODIFIED (version 2.46): + 'plugin' script (scripts/plugin-server.js, the local server for the wRei Sync Figma plugin in figma-plugin/wrei-sync). MODIFIED (version 2.48): + 'notion:videos' (scripts/notion-videos.js).",
   "name": "files-reiwatanabe-v04",
   "version": "2.5.2",
   "private": true,
@@ -17,7 +17,8 @@
     "notion:figma": "node scripts/notion-figma.js",
     "notion:media": "node scripts/notion-media.js",
     "notion:variants": "node scripts/notion-variants.js",
-    "plugin": "node scripts/plugin-server.js"
+    "plugin": "node scripts/plugin-server.js",
+    "notion:videos": "node scripts/notion-videos.js"
   },
   "license": "MIT",
   "author": "Rei Watanabe"

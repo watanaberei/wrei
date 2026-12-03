@@ -303,6 +303,42 @@ const RwsNotion = {
       }
     };
 
+    ///////////////////////// START brand logo helper (NEW version 2.59) /////////////////////////
+    // useBrandLogo(): ONE place that turns a Notion "Brand" files cell (the SVG logo) into the
+    // brand's logo EVERYWHERE — pills, search chips, credits company pills, Preview cards — for
+    // works AND books of that brand. Moved out of the Book code (v2.57) so the Work database's
+    // brand rows use it too. The logo is stored as the file itself (data: link), so it never
+    // expires like Notion's 1-hour file links.
+    //   files : the Brand column value (list of { name, url })
+    //   names : brand names this logo belongs to (row title, card brand ...)
+    //   label : the name used when the brand is new to filters.clients
+    // returns the data: link, or null when there is no file / it could not be read
+    const useBrandLogo = async (files, names, label) => {
+      const file = asArray(files).find((item) => item && item.url);
+      if (!file) return null;
+      const keys = Array.from(new Set(asArray(names).filter(Boolean).map(norm))).filter(Boolean);
+      const tmp = path.join(require('os').tmpdir(), `rws-logo-${slug(label) || 'brand'}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
+      await api.download(file.url, tmp);
+      const bytes = fs.readFileSync(tmp);
+      fs.unlinkSync(tmp);
+      const name = String(file.name || '').toLowerCase();
+      const isSvg = /\.svg($|\?)/.test(name) || /^\s*(<\?xml|<svg)/.test(bytes.slice(0, 200).toString('utf8'));
+      const type = isSvg ? 'image/svg+xml' : (/\.png/.test(name) ? 'image/png' : /\.jpe?g/.test(name) ? 'image/jpeg' : 'image/png');
+      const logo = `data:${type};base64,${bytes.toString('base64')}`;
+      const matches = (text) => keys.includes(norm(text));
+      const clientList = data.filters && Array.isArray(data.filters.clients) ? data.filters.clients : ((data.filters = data.filters || {}).clients = []);
+      let replaced = 0;
+      clientList.forEach((client) => { if (matches(client.label)) { client.icon = logo; replaced += 1; } });
+      if (!replaced) clientList.push({ label: label, icon: logo });
+      let works = 0;
+      (data.projects || []).forEach((project) => { if (matches(project.brand)) { project.clientIcon = logo; works += 1; } });
+      let books = 0;
+      (data.books || []).forEach((book) => { if (matches(book.brand)) { book.clientIcon = logo; books += 1; } });
+      log(`Brand logo "${label}"`, { kb: Math.round(bytes.length / 1024), type: type, pills: replaced ? 'replaced' : 'new', works: works, books: books });
+      return logo;
+    };
+    ///////////////////////// END brand logo helper (NEW version 2.59) /////////////////////////
+
     // ---------------------------------------------------------------
     // 5. Page body: gallery images (+ captions), card picture, videos
     // ---------------------------------------------------------------
@@ -708,9 +744,16 @@ const RwsNotion = {
       const mediaMakesCards = settings.newCardsFromMedia && !cardsActive;
       log('Card source', { cardsDatabaseRows: cardRows.length, mediaFilesMakeCards: mediaMakesCards });
       ///////////////////////// END cards first (NEW version 2.20) /////////////////////////
+      const workBrandLogos = [];   // NEW (version 2.59): Work rows with a "Brand" logo file
       for (const page of pages) {
         const content = await toContent(page);
         contentByPage[String(content.notionId).replace(/-/g, '')] = content;   // NEW (version 2.19)
+        ///////////////////////// START work brand logo (NEW version 2.59) /////////////////////////
+        // Work database brand row "Brand" column (files: the SVG logo) -> noted here, used after all
+        // the cards exist (see "apply work brand logos" before the Book database)
+        const brandLogoFiles = asArray(field(page, ['Brand'])).filter((item) => item && item.url);
+        if (brandLogoFiles.length) workBrandLogos.push({ files: brandLogoFiles, names: [content.name], label: content.name.replace(/\s*\(\d+\)\s*$/, '') });
+        ///////////////////////// END work brand logo (NEW version 2.59) /////////////////////////
         ///////////////////////// START brand cards database (NEW version 2.21) /////////////////////////
         // A brand row with its own "Cards" database inside: those rows are this brand's cards
         content.hasCards = false;
@@ -753,6 +796,9 @@ const RwsNotion = {
           targets = data.projects.filter((project) => norm(project.brand) === norm(content.name));
           if (!targets.length) targets = data.projects.filter((project) => norm(project.subtitle) === norm(content.name));
         }
+        // NEW (version 2.59): the logo noted above also belongs to the brand its cards carry
+        const noted = workBrandLogos.find((item) => item.names[0] === content.name);
+        if (noted && targets.length) noted.names.push(targets[0].brand);
         // one row per brand: a later duplicate made by the integration does not override the owner
         const brandKey = targets.length ? norm(targets[0].brand) : '';
         if (brandKey && brandOwner[brandKey] && content.createdByBot) {
@@ -974,6 +1020,16 @@ const RwsNotion = {
       }
       ///////////////////////// END cards database (NEW version 2.19) /////////////////////////
 
+      ///////////////////////// START apply work brand logos (NEW version 2.59) /////////////////////////
+      // Every card exists now (Work rows + Cards databases) -> each Work row's Brand logo goes on its
+      // brand's pills / cards / books. Read side by side (small files). The Book "Brand" column
+      // runs after this, so a book's own logo still wins for that brand.
+      const logoResults = await Promise.all(workBrandLogos.map((item) => useBrandLogo(item.files, item.names, item.label)
+        .then((logo) => `${item.label}: ${logo ? 'logo from Notion' : 'no file'}`)
+        .catch((error) => `${item.label}: logo could not be read (${error.message})`)));
+      log(`Work brand logos: ${workBrandLogos.length}`, logoResults);
+      ///////////////////////// END apply work brand logos (NEW version 2.59) /////////////////////////
+
       ///////////////////////// START book database (NEW version 2.25) /////////////////////////
       // MODIFIED (version 2.33): the Book database is the WHOLE Books page — no code change for a new
       // book. Every Book row = one book:
@@ -1040,25 +1096,14 @@ const RwsNotion = {
           // pills, search chips, Preview cards — for books AND works of the same brand (it replaces the
           // logo file from assets/clients). Stored in the data as the file itself (data: link), so it
           // never expires like Notion's 1-hour file links.
+          // MODIFIED (version 2.59): the work is done by useBrandLogo() (shared with the Work rows)
           const brandFiles = asArray(field(row, ['Brand', 'Logo']));
           if (brandFiles.length && brandFiles[0].url) {
             try {
-              const tmp = path.join(require('os').tmpdir(), `rws-logo-${slug(book.brand)}-${Date.now()}`);
-              await api.download(brandFiles[0].url, tmp);
-              const bytes = fs.readFileSync(tmp);
-              fs.unlinkSync(tmp);
-              const name = String(brandFiles[0].name || '').toLowerCase();
-              const isSvg = /\.svg($|\?)/.test(name) || /^\s*(<\?xml|<svg)/.test(bytes.slice(0, 200).toString('utf8'));
-              const type = isSvg ? 'image/svg+xml' : (/\.png/.test(name) ? 'image/png' : /\.jpe?g/.test(name) ? 'image/jpeg' : 'image/png');
-              const logo = `data:${type};base64,${bytes.toString('base64')}`;
-              const clientList = data.filters && Array.isArray(data.filters.clients) ? data.filters.clients : ((data.filters = data.filters || {}).clients = []);
               const names = Array.from(new Set([book.brand].concat(book.clients || [], rowName).filter(Boolean)));
-              let replaced = 0;
-              clientList.forEach((client) => { if (names.some((item) => norm(item) === norm(client.label))) { client.icon = logo; replaced += 1; } });
-              if (!replaced) clientList.push({ label: book.brand, icon: logo });
-              book.clientIcon = logo;
-              (data.projects || []).forEach((project) => { if (names.some((item) => norm(item) === norm(project.brand))) project.clientIcon = logo; });
-              bookReport.push(`${book.brand}: Brand logo from Notion (${Math.round(bytes.length / 1024)} KB, ${replaced ? 'replaces the old logo' : 'new logo'})`);
+              const logo = await useBrandLogo(brandFiles, names, book.brand);
+              if (logo) book.clientIcon = logo;
+              bookReport.push(`${book.brand}: Brand logo from Notion`);
             } catch (error) {
               bookReport.push(`${book.brand}: Brand logo could not be read (${error.message})`);
             }

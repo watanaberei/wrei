@@ -29,6 +29,7 @@
 //     drawer's company chips / credits show logos
 //   - Books get filter keys from book.bookTypes ("bookType:Process") for the Books chips
 //   - isMobile() passed through to the canvas (single column on phones)
+// MODIFIED (version 2.56): + project.brandIcon (the brand's own logo, for the Preview card)
 // MODIFIED (v5): each card gets project.clientIcon (from data.filters.clients) for the
 //   logo inside its title pill
 // MODIFIED (v4):
@@ -233,6 +234,11 @@ const RwsShell = {
         .map((name) => (data.filters.clients || []).find((client) => logoKey(client.label) === logoKey(name)))
         .find(Boolean);
       if (clientEntry && !project.clientIcon) project.clientIcon = clientEntry.icon;
+      // NEW (version 2.56): the BRAND's own logo (no client / agency fallback) — the Preview card uses it
+      const brandEntry = [project.brand].map((name) => aliasesOf[logoKey(name)] || name)
+        .map((name) => (data.filters.clients || []).find((client) => logoKey(client.label) === logoKey(name)))
+        .find(Boolean);
+      if (brandEntry && !project.brandIcon) project.brandIcon = brandEntry.icon;
       ///////////////////////// END logo match (MODIFIED version 2.36) /////////////////////////
       ///////////////////////// END client icon (NEW v5) /////////////////////////
       if ((project.kind || 'project') === 'project') {

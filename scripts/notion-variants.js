@@ -6,9 +6,15 @@
 //           The seven columns it had added to the top tables are removed again (Media is never touched).
 //           In each inside table the seven columns are placed right after Media, 120 px wide.
 // MODIFIED (version 2.45): the name column is placed first in every inside table view.
+// MODIFIED (version 2.56): "Media" IS the original — the "Original" copy column is no longer made, and is
+//           removed from the inside tables (Media is never touched; kept if a row had files only there).
+//           Higher quality, no lost resolution: Large Full keeps the file's own size (only compressed,
+//           WebP 90 / H.264 CRF 20), the other sizes are made for 2-3x screens at quality 82-88 / CRF 21-24,
+//           videos use the slower, sharper x264 preset. A copy that would come out BIGGER than the
+//           original uses the original file instead. Run once with --force to redo the earlier copies.
 // Purpose : Resized + compressed copies of EVERY picture / video in Notion, stored back in Notion as
 //           new columns next to "Media" (one file per Media file, same order):
-//             Original           the Media file, unchanged (a copy)
+//             (Media itself stays the original — version 2.56)
 //             Large Full         desktop, full screen      Large Thumbnail    desktop card
 //             Medium Full        tablet, full screen       Medium Thumbnail   tablet card
 //             Small Full         mobile, full screen       Small Thumbnail    mobile card
@@ -70,18 +76,23 @@ const RwsNotionVariants = {
       requestGapMs: 340,
       partBytes: 10 * 1024 * 1024,      // files over 20 MB go up in 10 MB parts
       singleMaxBytes: 20 * 1024 * 1024,
-      // the six sizes: longest side in px (never upscaled), WebP quality / H.264 CRF, sound
+      // the six sizes: longest side in px (null = the file's own size; never upscaled), WebP quality /
+      // H.264 CRF (lower = better; 18-20 looks like the original), sound
+      // MODIFIED (version 2.56): higher quality, Large Full keeps the full resolution
       variants: [
-        { column: 'Large Full', picture: { max: 2560, quality: 82 }, video: { max: 1920, crf: 23, audio: true } },
-        { column: 'Large Thumbnail', picture: { max: 1280, quality: 78 }, video: { max: 1280, crf: 27, audio: false } },
-        { column: 'Medium Full', picture: { max: 1600, quality: 80 }, video: { max: 1280, crf: 24, audio: true } },
-        { column: 'Medium Thumbnail', picture: { max: 800, quality: 76 }, video: { max: 854, crf: 28, audio: false } },
-        { column: 'Small Full', picture: { max: 1200, quality: 78 }, video: { max: 1080, crf: 25, audio: true } },
-        { column: 'Small Thumbnail', picture: { max: 600, quality: 74 }, video: { max: 640, crf: 29, audio: false } }
+        { column: 'Large Full', picture: { max: null, quality: 90 }, video: { max: null, crf: 20, audio: true } },
+        { column: 'Large Thumbnail', picture: { max: 1600, quality: 86 }, video: { max: 1280, crf: 22, audio: false } },
+        { column: 'Medium Full', picture: { max: 2048, quality: 88 }, video: { max: 1280, crf: 21, audio: true } },
+        { column: 'Medium Thumbnail', picture: { max: 1080, quality: 84 }, video: { max: 960, crf: 23, audio: false } },
+        { column: 'Small Full', picture: { max: 1440, quality: 86 }, video: { max: 1080, crf: 22, audio: true } },
+        { column: 'Small Thumbnail', picture: { max: 750, quality: 82 }, video: { max: 720, crf: 24, audio: false } }
       ],
-      originalColumn: 'Original'
+      videoPreset: 'slow',              // NEW (version 2.56): sharper at the same size (slower to make)
+      originalColumn: 'Original'        // version 2.56: no longer made — removed from the inside tables
     }, config || {});
-    const allColumns = [settings.originalColumn].concat(settings.variants.map((variant) => variant.column));
+    // MODIFIED (version 2.56): the six sizes only (Media is the original); "Original" is a column to remove
+    const allColumns = settings.variants.map((variant) => variant.column);
+    const oldColumns = [settings.originalColumn];
     log('Starting', { databases: settings.databaseIds.length, dry: settings.dry, force: settings.force, picturesOnly: settings.picturesOnly, layoutOnly: settings.layoutOnly, only: settings.only || '(all rows)' });
 
     // ---------------------------------------------------------------
@@ -233,7 +244,11 @@ const RwsNotionVariants = {
       if (['.png', '.jpg', '.jpeg', '.webp'].includes(ext)) return 'picture';
       return 'other';   // svg and anything else: only the Original copy
     };
-    const scaleFilter = (max) => `scale='if(gte(iw,ih),min(${max},iw),-2)':'if(gte(iw,ih),-2,min(${max},ih))'`;
+    // MODIFIED (version 2.56): max null = the file's own size; video sizes are always even (H.264 needs it)
+    const scaleFilter = (max, even) => {
+      const fit = max ? `scale='if(gte(iw,ih),min(${max},iw),-2)':'if(gte(iw,ih),-2,min(${max},ih))':flags=lanczos` : 'scale=iw:ih';
+      return even ? `${fit},scale=trunc(iw/2)*2:trunc(ih/2)*2` : fit;
+    };
     const runFfmpeg = (args) => {
       const result = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y'].concat(args), { encoding: 'utf8', maxBuffer: 1024 * 1024 * 20 });
       if (result.status !== 0) throw new Error(`ffmpeg: ${(result.stderr || '').trim().split('\n').slice(-2).join(' ').slice(0, 240)}`);
@@ -292,7 +307,7 @@ const RwsNotionVariants = {
         if (!hasX264) throw new Error('this ffmpeg has no H.264 encoder (brew reinstall ffmpeg)');
         const out = `${outBase}.mp4`;
         const audio = variant.video.audio ? ['-c:a', 'aac', '-b:a', '128k'] : ['-an'];
-        runFfmpeg(['-i', source, '-vf', scaleFilter(variant.video.max), '-c:v', 'libx264', '-preset', 'medium', '-crf', String(variant.video.crf), '-pix_fmt', 'yuv420p', '-movflags', '+faststart'].concat(audio, [out]));
+        runFfmpeg(['-i', source, '-vf', scaleFilter(variant.video.max, true), '-c:v', 'libx264', '-preset', settings.videoPreset, '-profile:v', 'high', '-crf', String(variant.video.crf), '-pix_fmt', 'yuv420p', '-movflags', '+faststart'].concat(audio, [out]));   // MODIFIED (version 2.56): preset / profile / even size
         return out;
       }
       return null;
@@ -358,7 +373,7 @@ const RwsNotionVariants = {
       // Safety: the "Original" column is kept when any row has a file in Original but NOT in Media
       // (then Original would be the only copy).
       if (depth === 0) {
-        const added = allColumns.filter((name) => columns[name] && columns[name].type === 'files');
+        const added = allColumns.concat(oldColumns).filter((name) => columns[name] && columns[name].type === 'files');   // MODIFIED (version 2.56): + Original
         if (added.length) {
           const onlyCopy = rows.filter((row) => {
             const originals = (row.properties[settings.originalColumn] && row.properties[settings.originalColumn].files) || [];
@@ -373,6 +388,24 @@ const RwsNotionVariants = {
         }
       }
       ///////////////////////// END top tables (NEW version 2.44) /////////////////////////
+
+      ///////////////////////// START no Original column (NEW version 2.56) /////////////////////////
+      // Media is the original; the "Original" copy column goes. Kept when a row has files in Original
+      // but none in Media (then it would be the only copy).
+      if (mediaName && depth > 0 && columns[settings.originalColumn] && columns[settings.originalColumn].type === 'files') {
+        const onlyCopy = rows.filter((row) => {
+          const originals = (row.properties[settings.originalColumn] && row.properties[settings.originalColumn].files) || [];
+          const media = (row.properties[mediaName] && row.properties[mediaName].files) || [];
+          return originals.length > 0 && media.length === 0;
+        });
+        if (onlyCopy.length) log(`  "${settings.originalColumn}" kept in "${title}" — these rows have files only there`, onlyCopy.map((row) => row.id));
+        else {
+          log(`  "${title}": remove the "${settings.originalColumn}" copy column (Media is the original)${settings.dry ? ' (dry run)' : ''}`);
+          if (!settings.dry) await request('PATCH', `databases/${databaseId}`, { properties: { [settings.originalColumn]: null } });
+          report.columnsRemoved.push(`${title}: Original`);
+        }
+      }
+      ///////////////////////// END no Original column (NEW version 2.56) /////////////////////////
 
       if (mediaName && depth > 0) {   // MODIFIED (version 2.44): inside tables only
         // the seven columns (files) — added when missing
@@ -402,9 +435,7 @@ const RwsNotionVariants = {
               const base = `${slug(rowTitle)}-${index + 1}-${slug(path.parse(file.name || 'file').name)}`;
               const source = path.join(settings.workDir, `${base}${path.extname(file.name || '') || '.bin'}`);
               await download(file.type === 'external' ? file.external.url : file.file.url, source);
-              // Original: the file itself, unchanged
-              const original = await keepFile(file, base, source);
-              out[settings.originalColumn].push(original);
+              // MODIFIED (version 2.56): no "Original" copy any more — Media is the original
               const skipVideo = kind === 'video' && settings.picturesOnly;
               if (kind === 'other' || skipVideo) {
                 // svg / skipped videos: the same file in every size (uploaded once per column)
@@ -414,7 +445,14 @@ const RwsNotionVariants = {
               }
               for (const variant of settings.variants) {
                 const outBase = path.join(settings.workDir, `${base}-${slug(variant.column)}`);
-                const made = makeVariant(source, kind, variant, outBase);
+                let made = makeVariant(source, kind, variant, outBase);
+                // NEW (version 2.56): a copy that came out bigger than the original -> the original itself
+                if (fs.statSync(made).size >= fs.statSync(source).size) {
+                  log(`    ${variant.column}: the original is already smaller — using it`);
+                  fs.unlinkSync(made);
+                  made = `${outBase}${path.extname(source)}`;
+                  fs.copyFileSync(source, made);
+                }
                 const uploaded = await uploadFile(made, `${base}-${slug(variant.column)}${path.extname(made)}`);
                 out[variant.column].push(uploaded);
                 report.filesMade += 1;

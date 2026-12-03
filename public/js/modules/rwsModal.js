@@ -1,4 +1,8 @@
 ///////////////////////// START public/js/modules/rwsModal.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.56): a "full" section without an aspect (Notion page pictures) takes the
+//   picture's own shape (was 0px tall = blank); Preview only when the work has a Figma link in Notion;
+//   the Preview logo is always painted (mask) in the brand colour or ink — white logo files no longer
+//   vanish on the light card — and uses the BRAND's own logo (project.brandIcon), not an agency's
 // MODIFIED (version 2.42): page pictures / videos use the full sized copy (wRoader.pick)
 // MODIFIED (version 2.38): Explore = "Preview" (Figma 542:71685): file opens inside the card, dark while loading, no button
 // MODIFIED (version 2.35): no Notion Thumbnail -> default design (Figma 535:106457: brand logo in brand colour)
@@ -144,12 +148,27 @@ const RwsModal = {
         const wrap = document.createElement('div');
         wrap.className = 'rws-modal__full';
         if (index === 0) wrap.classList.add('rws-modal__full--first');
-        wrap.style.aspectRatio = section.aspect;
+        ///////////////////////// START own shape (NEW version 2.56) /////////////////////////
+        // no aspect (pictures from the Notion page body) -> 16/9 until the file is in, then its own shape
+        const ownShape = !section.aspect;
+        wrap.style.aspectRatio = section.aspect || '16 / 9';
+        const fitShape = (el) => {
+          if (!ownShape || !el) return el;
+          const apply = () => {
+            const w = el.naturalWidth || el.videoWidth;
+            const h = el.naturalHeight || el.videoHeight;
+            if (w && h) { wrap.style.aspectRatio = `${w} / ${h}`; RwsLog.log(FILE, `Section ${index} takes its own shape`, `${w}x${h}`); }
+          };
+          el.addEventListener(el.tagName === 'VIDEO' ? 'loadedmetadata' : 'load', apply);
+          if (el.complete) apply();
+          return el;
+        };
+        ///////////////////////// END own shape (NEW version 2.56) /////////////////////////
         ///////////////////////// START hero video (NEW version 2.5) /////////////////////////
         // section.video -> a muted looping video (Figma video fill), the image is its poster
         // NEW (version 2.7): a GIF hero is an image (it animates by itself)
         if (section.video && /\.gif(\?|#|$)/i.test(section.video)) {
-          wrap.appendChild(makeImg(section.video, 'rws-modal__img', altText, section.src));
+          wrap.appendChild(fitShape(makeImg(section.video, 'rws-modal__img', altText, section.src)));   // MODIFIED (version 2.56): + fitShape
           RwsLog.log(FILE, `GIF hero for "${project.id}"`, section.video);
           return wrap;
         }
@@ -169,11 +188,11 @@ const RwsModal = {
             video.replaceWith(makeImg(section.src, 'rws-modal__img', altText, section.fallback));
           });
           video.addEventListener('loadeddata', () => RwsLog.log(FILE, `Hero video playing for "${project.id}"`));
-          wrap.appendChild(video);
+          wrap.appendChild(fitShape(video));   // MODIFIED (version 2.56): + fitShape
           return wrap;
         }
         ///////////////////////// END hero video (NEW version 2.5) /////////////////////////
-        wrap.appendChild(makeImg(section.src, 'rws-modal__img', index === 0 ? altText : '', section.fallback));   // MODIFIED (version 2): + fallback
+        wrap.appendChild(fitShape(makeImg(section.src, 'rws-modal__img', index === 0 ? altText : '', section.fallback)));   // MODIFIED (version 2): + fallback; (version 2.56) + fitShape
         return wrap;
       }
 
@@ -370,7 +389,8 @@ const RwsModal = {
     ///////////////////////// END details panel (NEW version 2) /////////////////////////
 
     let exploreEl = null;   // NEW (version 2.14): moved into the Details panel after the drawer fills it
-    if (project.figma) {
+    // MODIFIED (version 2.56): only with a Figma link (Notion "Figma" column) or a prototype
+    if (project.figma && (project.figma.url || project.prototype)) {
       const explore = document.createElement('section');
       explore.className = 'rws-explore rws-explore--v05';   // MODIFIED (version 2.14, Figma 322:52731)
       const panel = document.createElement('div');
@@ -402,11 +422,14 @@ const RwsModal = {
       // painted through a CSS mask, without one the logo file shows in its own colours.
       if (G.figmaThumb.defaultDesign) {
         const colorKey = String(project.brand || '').toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]/g, '');
-        const color = project.brandColor || (G.figmaThumb.brandColors || {})[colorKey] || '';
+        // MODIFIED (version 2.56): always a colour — the brand's, else ink (logo files are white for the
+        // dark pills, so shown as they are they vanished on the light card)
+        const color = project.brandColor || (G.figmaThumb.brandColors || {})[colorKey] || G.figmaThumb.logoInk || '#151615';
+        const logoFile = project.brandIcon || '';   // NEW (version 2.56): the brand's own logo only (rwsShell.js)
         const card = document.createElement('div');
         card.className = 'rws-explore__default';
         card.style.setProperty('--rws-explore-logo-h', `${(G.figmaThumb.logoHeight || 0.615) * 100}%`);
-        if (project.clientIcon) {
+        if (logoFile) {   // MODIFIED (version 2.56): was project.clientIcon (could be an agency's logo)
           const logo = document.createElement('span');
           logo.className = `rws-explore__default-logo${color ? ' rws-explore__default-logo--color' : ''}`;
           if (color) {
@@ -414,11 +437,11 @@ const RwsModal = {
             // drop shadows (the "pressed in" look) follow the logo's outline
             const mark = document.createElement('span');
             mark.className = 'rws-explore__default-mark';
-            mark.style.setProperty('--rws-explore-logo', `url("${project.clientIcon}")`);
+            mark.style.setProperty('--rws-explore-logo', `url("${logoFile}")`);
             mark.style.setProperty('--rws-explore-color', color);
             logo.appendChild(mark);
           } else {
-            logo.appendChild(makeImg(project.clientIcon, 'rws-explore__default-img', `${project.brand} logo`));
+            logo.appendChild(makeImg(logoFile, 'rws-explore__default-img', `${project.brand} logo`));
           }
           card.appendChild(logo);
         } else {
@@ -430,7 +453,7 @@ const RwsModal = {
           card.appendChild(word);
         }
         preview.appendChild(card);
-        RwsLog.log(FILE, `Explore card uses the default design for "${project.id}"`, { logo: project.clientIcon || '(none)', color: color || '(logo colours)' });
+        RwsLog.log(FILE, `Explore card uses the default design for "${project.id}"`, { logo: logoFile || '(none — brand name)', color: color });
       } else
       ///////////////////////// END default thumbnail (NEW version 2.35) /////////////////////////
       if (figmaKey) {

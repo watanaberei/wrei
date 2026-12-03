@@ -1,5 +1,8 @@
 ///////////////////////// START public/js/components/wRoader.js (NEW FILE — version 2.39) /////////////////////////
 // NEW FILE (version 2.39): public/js/components/wRoader.js
+// MODIFIED (version 2.56): the shape colour is set as soon as a card is on the page (from its layout:
+//   landscape / portrait / square / wide / tall) — before, it waited for the observer, so cards that
+//   were not seen yet (e.g. Search results) stayed white instead of coloured
 // MODIFIED (version 2.53): fresh links — Notion's file links (Amazon S3, signed) stop working after 1 hour.
 //   A page showing an older copy of the data (saved copy, CDN copy, a tab left open) had blank tiles.
 //   refresh(fresh) swaps every expired link — in the site data held in memory AND on the page — for the
@@ -139,7 +142,13 @@ const wRoader = {
       } else {
         el.addEventListener('load', done, { once: true });
       }
-      el.addEventListener('error', () => { RwsLog.log(FILE, 'Media failed — shown anyway', src.split('?')[0].slice(-60)); reveal(el); free(); }, { once: true });
+      // MODIFIED (version 2.56): a failed file keeps the shape colour (was revealed = white); the fresh-links
+      // swap (section 7) gives it a new link, and its load then reveals it
+      el.addEventListener('error', () => {
+        RwsLog.log(FILE, 'Media failed — colour kept until it loads', src.split('?')[0].slice(-60));
+        el.addEventListener(el.tagName === 'VIDEO' ? 'loadeddata' : 'load', () => reveal(el), { once: true });
+        free();
+      }, { once: true });
       setTimeout(free, 15000);   // a stuck download never blocks the queue
       el.src = src;
       if (el.tagName === 'IMG' && el.complete && el.naturalWidth) done();   // already in the browser cache
@@ -225,6 +234,16 @@ const wRoader = {
       pending = [];
       list.forEach((el) => {
         if (!el.isConnected) { if (el.dataset.wsrc) pending.push(el); return; }   // not on the page yet
+        ///////////////////////// START colour now (NEW version 2.56) /////////////////////////
+        const holder = el.parentElement;
+        if (holder && !holder.dataset.wcolor) {
+          const card = el.closest('[data-layout]');
+          const layout = card && card.dataset.layout;
+          const rect = holder.getBoundingClientRect();
+          const color = (layout && colors[layout]) || (rect.width ? colorOf(rect.width, rect.height) : colors.square);
+          if (color) { holder.dataset.wcolor = color; holder.style.setProperty('--wroader-color', color); }
+        }
+        ///////////////////////// END colour now (NEW version 2.56) /////////////////////////
         observerFor(rootOf(el)).observe(el);
         onPage.push(el);   // NEW (version 2.41): also in the background list of this page
       });

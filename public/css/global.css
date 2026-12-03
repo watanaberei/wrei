@@ -291,6 +291,7 @@
   --radius-explore-module: 15px;
   /* NEW (version 2.38): Preview module (Figma 542:71685) */
   --padding-preview-module: clamp(40px, 7.8vw, 150px) clamp(20px, 15.6vw, 300px);   /* 150 / 300 on 1920 */
+  --scale-explore-frame: 1.1;   /* NEW (version 2.56): the Figma file inside the Preview card (.rws-explore__frame) */
   --radius-preview-module: 20px;
   --color-preview-module: #f4f5f8;
   --color-preview-loading: #2c2c2c;

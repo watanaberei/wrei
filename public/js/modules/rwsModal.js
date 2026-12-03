@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/modules/rwsModal.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.57): those own-shape sections are never wider than the file or taller than the screen
 // MODIFIED (version 2.56): a "full" section without an aspect (Notion page pictures) takes the
 //   picture's own shape (was 0px tall = blank); Preview only when the work has a Figma link in Notion;
 //   the Preview logo is always painted (mask) in the brand colour or ink — white logo files no longer
@@ -157,7 +158,14 @@ const RwsModal = {
           const apply = () => {
             const w = el.naturalWidth || el.videoWidth;
             const h = el.naturalHeight || el.videoHeight;
-            if (w && h) { wrap.style.aspectRatio = `${w} / ${h}`; RwsLog.log(FILE, `Section ${index} takes its own shape`, `${w}x${h}`); }
+            if (w && h) {
+              wrap.style.aspectRatio = `${w} / ${h}`;
+              // MODIFIED (version 2.57): never bigger than the file itself or one screen tall (a 960 x 1440
+              // picture was stretched over the whole width = blurry and huge); centred
+              wrap.style.width = `min(100%, ${w}px, calc(100svh * ${w} / ${h}))`;
+              wrap.style.marginInline = 'auto';
+              RwsLog.log(FILE, `Section ${index} takes its own shape`, `${w}x${h}`);
+            }
           };
           el.addEventListener(el.tagName === 'VIDEO' ? 'loadedmetadata' : 'load', apply);
           if (el.complete) apply();

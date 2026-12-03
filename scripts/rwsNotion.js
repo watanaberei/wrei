@@ -1,4 +1,5 @@
 ///////////////////////// START scripts/rwsNotion.js (NEW FILE — version 2.2) /////////////////////////
+// MODIFIED (version 2.57): Book "Brand" column (SVG logo) = that brand's logo everywhere (books + works), stored as a data: link
 // MODIFIED (version 2.55): book pages order themselves top to bottom: Order, else the name's number, else the name, else when made
 // MODIFIED (version 2.54): a Book row with no pages is left off the Books page (it showed as an empty first book)
 // MODIFIED (version 2.42): data.media = the sized copies made by scripts/notion-variants.js
@@ -998,6 +999,35 @@ const RwsNotion = {
             const coverSrc = await saveFile(coverFiles[0].url, `book-${book.id}-cover`);
             if (coverSrc) book.thumbnail = { src: coverSrc };
           }
+          ///////////////////////// START brand logo (NEW version 2.57) /////////////////////////
+          // Book "Brand" column (a files column with the SVG logo): the logo of this brand EVERYWHERE —
+          // pills, search chips, Preview cards — for books AND works of the same brand (it replaces the
+          // logo file from assets/clients). Stored in the data as the file itself (data: link), so it
+          // never expires like Notion's 1-hour file links.
+          const brandFiles = asArray(field(row, ['Brand', 'Logo']));
+          if (brandFiles.length && brandFiles[0].url) {
+            try {
+              const tmp = path.join(require('os').tmpdir(), `rws-logo-${slug(book.brand)}-${Date.now()}`);
+              await api.download(brandFiles[0].url, tmp);
+              const bytes = fs.readFileSync(tmp);
+              fs.unlinkSync(tmp);
+              const name = String(brandFiles[0].name || '').toLowerCase();
+              const isSvg = /\.svg($|\?)/.test(name) || /^\s*(<\?xml|<svg)/.test(bytes.slice(0, 200).toString('utf8'));
+              const type = isSvg ? 'image/svg+xml' : (/\.png/.test(name) ? 'image/png' : /\.jpe?g/.test(name) ? 'image/jpeg' : 'image/png');
+              const logo = `data:${type};base64,${bytes.toString('base64')}`;
+              const clientList = data.filters && Array.isArray(data.filters.clients) ? data.filters.clients : ((data.filters = data.filters || {}).clients = []);
+              const names = Array.from(new Set([book.brand].concat(book.clients || [], rowName).filter(Boolean)));
+              let replaced = 0;
+              clientList.forEach((client) => { if (names.some((item) => norm(item) === norm(client.label))) { client.icon = logo; replaced += 1; } });
+              if (!replaced) clientList.push({ label: book.brand, icon: logo });
+              book.clientIcon = logo;
+              (data.projects || []).forEach((project) => { if (names.some((item) => norm(item) === norm(project.brand))) project.clientIcon = logo; });
+              bookReport.push(`${book.brand}: Brand logo from Notion (${Math.round(bytes.length / 1024)} KB, ${replaced ? 'replaces the old logo' : 'new logo'})`);
+            } catch (error) {
+              bookReport.push(`${book.brand}: Brand logo could not be read (${error.message})`);
+            }
+          }
+          ///////////////////////// END brand logo (NEW version 2.57) /////////////////////////
           ///////////////////////// START pages one level (MODIFIED version 2.34) /////////////////////////
           // the book's pages database sits RIGHT IN the row (any name, e.g. "AT&T") — one level;
           // the older two-level layout (a "... Pages" sub-page holding the database) still works

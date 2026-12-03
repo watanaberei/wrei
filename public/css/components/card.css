@@ -1,4 +1,5 @@
 /* ///////////////////////// START public/css/components/card.css (MODIFIED) ///////////////////////// */
+/* MODIFIED (version 2.57): stacking cards (stack thumbnails, book sheets) have no shadows */
 /* MODIFIED (version 2.51): book pages keep their shape (object-fit: contain), never stretched */
 /* MODIFIED (version 2.27): hover = dark pill + tags, subtitle follows the cursor; stack pills dark on hover */
 /* MODIFIED (version 2.25): image-only Work cards (tags on hover) + NEW book shelf (Books page) */
@@ -296,7 +297,7 @@
   transition: transform var(--motion-open) var(--motion-open-easing);
 }
 
-.rws-card__sheet--shadow { box-shadow: var(--shadow-sheet); }
+/* .rws-card__sheet--shadow { box-shadow: var(--shadow-sheet); }   MODIFIED (version 2.57): no shadows on stacking cards */
 
 .rws-card__sheet img {
   position: absolute;
@@ -403,7 +404,7 @@
   border-radius: calc(var(--radius-card) / 2);
   background: var(--color-bse-e04);
   rotate: var(--rws-stack-r, 0deg);
-  box-shadow: var(--shadow-sheet);
+  /* box-shadow: var(--shadow-sheet);   MODIFIED (version 2.57): no shadows on stacking cards */
   transition: rotate var(--motion-duration) var(--motion-easing), translate var(--motion-duration) var(--motion-easing);
 }
 .rws-stack__thumb img,

@@ -1,5 +1,6 @@
 ///////////////////////// START public/js/components/wRoader.js (NEW FILE — version 2.39) /////////////////////////
 // NEW FILE (version 2.39): public/js/components/wRoader.js
+// MODIFIED (version 2.57): pick() — full screen always the highest resolution (Large Full), sizes by real pixels
 // MODIFIED (version 2.56): the shape colour is set as soon as a card is on the page (from its layout:
 //   landscape / portrait / square / wide / tall) — before, it waited for the observer, so cards that
 //   were not seen yet (e.g. Search results) stayed white instead of coloured
@@ -100,8 +101,16 @@ const wRoader = {
       const tail = hashAt === -1 ? '' : src.slice(hashAt);
       const entry = key && (media[key] || mediaByPath[pathOf(key)]);   // MODIFIED (version 2.53): an older link to the same file matches too
       if (!entry) return src;
+      ///////////////////////// START sharp full screen (MODIFIED version 2.57) /////////////////////////
+      // Full screen = the highest resolution: Large Full (the file's own size) on every screen bigger
+      // than a phone, and on a phone whenever its real pixels (width x pixel ratio) pass Small Full's
+      // 1440 px. Thumbnails pick by real pixels too (a 2x laptop gets the large thumbnail).
       const width = window.innerWidth;
-      const size = width >= 1280 ? 'large' : (width >= 768 ? 'medium' : 'small');
+      const pixels = width * (window.devicePixelRatio || 1);
+      const size = kind === 'full'
+        ? (width >= 768 || pixels > 1440 ? 'large' : 'small')
+        : (pixels >= 1600 ? 'large' : (pixels >= 1080 ? 'medium' : 'small'));
+      ///////////////////////// END sharp full screen (MODIFIED version 2.57) /////////////////////////
       const want = kind === 'full' ? 'full' : 'thumb';
       const chosen = (entry[size] && entry[size][want]) || (entry.large && entry.large[want]);
       return chosen ? chosen + tail : src;

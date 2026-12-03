@@ -360,3 +360,9 @@ Editing a book in Notion: **Book → AT&T → AT&T Pages**. Swap a picture in **
   - Details page: pictures from the Notion page body without a set shape take their own shape (they were 0px tall = blank).
   - Preview: only when the work has a Figma link in Notion (e.g. Nike has none -> no Preview); the logo is always painted in the brand colour or ink (white logo files vanished on the light card) and is the brand's own logo, not an agency's; the Figma file inside is scaled 1.1 (`--scale-explore-frame`).
   - `notion:variants`: Media is the original — the "Original" copy column is removed from the inside tables (kept only if a row had files there and none in Media). Higher quality: Large Full keeps the full resolution (WebP 90 / CRF 20), other sizes 82-88 / CRF 21-24, slower sharper video preset, and a copy bigger than its original uses the original. Run `npm run notion:variants -- --force` once to redo the earlier copies.
+- Version 2.57:
+  - Favicon: one SVG, black #151615 in light mode and white #FBFBFB in dark mode (the one-colour 96px PNG link is commented out).
+  - Book "Brand" column (SVG logo in Notion) = that brand's logo everywhere (pills, search chips, Preview), for books and works of the same brand; replaces the assets/clients logo; stored as a data: link (never expires).
+  - Stacking cards (stack thumbnails, book sheets): no shadows.
+  - Full screen always uses the highest resolution (Large Full) on anything bigger than a phone; sizes are picked by real pixels (screen width x pixel ratio).
+  - Notion page pictures on a project page are never wider than the file itself or taller than the screen (the Nike page showed a 960 x 1440 picture stretched across the width).

@@ -1,5 +1,7 @@
 ///////////////////////// START scripts/plugin-server.js (NEW FILE — version 2.46) /////////////////////////
 // NEW FILE (version 2.46): scripts/plugin-server.js
+// MODIFIED (version 2.52): /tables also lists the row's child pages; /sync takes the table name and makes
+//           the card row when it does not exist yet (the plugin's + / Copy on a table = a NEW row)
 // MODIFIED (version 2.49): + POST /sync (one picture into its exact place: brand / card row / column / index),
 //           /variants takes { only, force } — the plugin's Binder (Copy / Add / Sync Update) uses these
 // Purpose : The local bridge between the "wRei Sync" Figma plugin (figma-plugin/wrei-sync) and Notion.
@@ -52,7 +54,7 @@ const RwsPluginServer = {
     const configFile = path.join(rootDir, 'notion.config.json');
     const fileConfig = fs.existsSync(configFile) ? JSON.parse(fs.readFileSync(configFile, 'utf8')) : {};
     const settings = Object.assign({
-      version: '2.49.0',
+      version: '2.52.0',
       host: '127.0.0.1',                                   // this Mac only
       port: Number(process.env.PLUGIN_PORT) || 3100,       // Spaces uses 3000, so 3100 here
       token: process.env.NOTION_TOKEN || fileConfig.token || '',
@@ -283,8 +285,10 @@ const RwsPluginServer = {
         const columns = db.properties || {};
         tables.push({ id: table.id, title: table.title || plain(db.title), columns: Object.keys(columns).reduce((all, name) => Object.assign(all, { [name]: columns[name].type }), {}), rows: rows.map((row) => rowSummary(row, columns)) });
       }
-      log(`/tables ${rowId.slice(0, 8)}`, tables.map((table) => `${table.title}: ${table.rows.length} rows`));
-      return { tables };
+      // NEW (version 2.52): the child pages of the row (Content > Page in the plugin)
+      const pages = (await childrenOf(rowId)).filter((block) => block.type === 'child_page').map((block) => ({ id: block.id, title: block.child_page.title, url: `https://www.notion.so/${block.id.replace(/-/g, '')}` }));
+      log(`/tables ${rowId.slice(0, 8)}`, tables.map((table) => `${table.title}: ${table.rows.length} rows`).concat(pages.length ? [`${pages.length} page(s)`] : []));
+      return { tables, pages };
     };
 
     // POST /push -> one card into Notion
@@ -434,9 +438,21 @@ const RwsPluginServer = {
       const brandRow = (await queryAll(databaseId)).find((row) => want(titleOf(row)) === want(body.brand));
       if (!brandRow) throw new Error(`no row "${body.brand}" in the ${body.db === 'book' ? 'Book' : 'Work'} table`);
       let found = null;
-      for (const table of await insideTables(brandRow.id)) {
+      // MODIFIED (version 2.52): body.table (its name) narrows the search; a missing row is MADE in that table
+      const tables = await insideTables(brandRow.id);
+      const pickTables = body.table ? tables.filter((table) => want(table.title) === want(body.table)) : tables;
+      if (body.table && !pickTables.length) throw new Error(`no table "${body.table}" inside ${titleOf(brandRow)}`);
+      for (const table of pickTables) {
         const row = (await queryAll(table.id)).find((item) => want(titleOf(item)) === want(body.row));
         if (row) { found = { table, row }; break; }
+      }
+      if (!found && body.table && body.row) {
+        const target = pickTables[0];
+        const schema = await notion('GET', `databases/${target.id}`);
+        const titleColumn = Object.keys(schema.properties).find((name) => schema.properties[name].type === 'title');
+        const made = await notion('POST', 'pages', { parent: { database_id: target.id }, properties: { [titleColumn]: writeValue('title', body.row) } });
+        found = { table: target, row: made, isNew: true };
+        log(`/sync new row "${body.row}" in ${target.title}`);
       }
       if (!found) throw new Error(`no row "${body.row}" inside ${titleOf(brandRow)}`);
       const db = await notion('GET', `databases/${found.table.id}`);
@@ -466,7 +482,7 @@ const RwsPluginServer = {
       }
       props[column] = { files: kept };
       await notion('PATCH', `pages/${found.row.id}`, { properties: props });
-      const result = { ok: true, brand: titleOf(brandRow), table: found.table.title, row: titleOf(found.row), rowId: found.row.id, column, index: at, replaced: replaced ? replaced.name : null, kb: Math.round(buffer.length / 1024) };
+      const result = { ok: true, brand: titleOf(brandRow), table: found.table.title, row: titleOf(found.row), rowId: found.row.id, rowIsNew: Boolean(found.isNew), column, index: at, replaced: replaced ? replaced.name : null, kb: Math.round(buffer.length / 1024) };   // MODIFIED (version 2.52): + rowIsNew
       log('/sync', result);
       return result;
     };

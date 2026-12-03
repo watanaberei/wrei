@@ -1,5 +1,8 @@
 <!-- ///////////////////////// START figma-plugin/wrei-sync/ui.html (MODIFIED — version 2.49) ///////////////////////// -->
 <!-- NEW FILE (version 2.46): figma-plugin/wrei-sync/ui.html
+     MODIFIED (version 2.52): the Directory follows the Notion page: Brand / book > Properties > Content >
+       TableName (+ / Copy = NEW rows) > RowName > its properties (files columns open to their files) > Page.
+       Ids now carry the table: "#Work/<brand>/<table>/<row>/<column>/<n>" (the 2.49 ids without a table still work).
      MODIFIED (version 2.50): moving layers (video fill / animation) go up as MP4 (code.js); a layer that
        could only be sent as a still is counted in the footer ("1 sent as a still") and named in the console
      MODIFIED (version 2.49): rebuilt as a simple Binder, after the Spaces design (Figma "[W] Figma Spaces",
@@ -211,14 +214,16 @@ const WreiSyncUi = {
     const slug = (text) => String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
     // ---------------------------------------------------------------
-    // 4. Ids: "#Work/<brand>/<card row>/<column>/<index>"  (a card row name may hold "/")
+    // 4. Ids: "#Work/<brand>/<table>/<row>/<column>/<index>"  (MODIFIED version 2.52: + the table)
+    //    The 2.49 ids "#Work/<brand>/<row>/<column>/<index>" (5 parts) still read: table = '' (any table).
     // ---------------------------------------------------------------
-    const makeTag = (db, brand, row, column, index) => `#${db === 'book' ? 'Book' : 'Work'}/${brand}/${row}/${column}/${index}`;
+    const makeTag = (db, brand, table, row, column, index) => `#${db === 'book' ? 'Book' : 'Work'}/${brand}/${table}/${row}/${column}/${index}`;
     const parseTag = (tag) => {
       const parts = String(tag).replace(/^#/, '').split('/');
       if (parts.length < 5) return null;
       const index = Number(parts[parts.length - 1]);
-      return { db: low(parts[0]) === 'book' ? 'book' : 'work', brand: parts[1], row: parts.slice(2, -2).join('/'), column: parts[parts.length - 2], index: Number.isFinite(index) ? index : 0 };
+      const withTable = parts.length >= 6;
+      return { db: low(parts[0]) === 'book' ? 'book' : 'work', brand: parts[1], table: withTable ? parts[2] : '', row: parts.slice(withTable ? 3 : 2, -2).join('/'), column: parts[parts.length - 2], index: Number.isFinite(index) ? index : 0 };
     };
     const tagsFor = (db, brand, row, column, index) => state.tags.filter((item) => {
       const p = item.parsed;
@@ -238,6 +243,9 @@ const WreiSyncUi = {
       video: '<svg class="ws-node__icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="2.5" y="3.5" width="11" height="9" rx="1"/><path d="M7 6v4l3-2z" fill="currentColor"/></svg>',
       copy: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="5" y="5" width="8.5" height="8.5" rx="1"/><path d="M3 10.5V3.5a1 1 0 0 1 1-1h6.5"/></svg>',
       plus: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 3v10M3 8h10"/></svg>',
+ props: '<svg class="ws-node__icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M6 4h8M6 8h8M6 12h8"/><circle cx="3" cy="4" r=".6" fill="currentColor"/><circle cx="3" cy="8" r=".6" fill="currentColor"/><circle cx="3" cy="12" r=".6" fill="currentColor"/></svg>',
+      content: '<svg class="ws-node__icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="2" y="2.5" width="12" height="11" rx="1"/><path d="M5 6h6M5 9h6M5 12h3"/></svg>',
+      field: '<svg class="ws-node__icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M3 4h10M3 8h10M3 12h6"/></svg>',
       open: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3L7.5 8.5"/></svg>'
     };
 
@@ -248,11 +256,29 @@ const WreiSyncUi = {
     const nodeHtml = (o) => {
       // o: { key, depth, icon, name, open, hasKids, count, linked, pill, actions: [ { act, icon, title } ], cls }
       const chev = ICON.chev.replace('{c}', `${o.open ? ' is-open' : ''}${o.hasKids ? '' : ' is-empty'}`);
-      const acts = (o.actions || []).map((a) => `<button class="ws-act" data-act="${a.act}" data-key="${esc(o.key)}" title="${esc(a.title)}">${a.icon}</button>`).join('');
+      const acts = (o.actions || []).map((a) => `<button class="ws-act" data-act="${a.act}" data-key="${esc(a.column ? `${o.key}|${a.column}` : o.key)}" title="${esc(a.title)}">${a.icon}</button>`).join('');   // MODIFIED (version 2.52): an action can point at a files column of the row
       return `<div class="ws-node ${o.cls || ''}${o.linked ? ' is-linked' : ''}${state.flash === o.key ? ' is-flash' : ''}" data-key="${esc(o.key)}" style="padding-left:${6 + o.depth * 12}px">${chev}${o.icon}<span class="ws-node__name">${esc(o.name)}</span>${o.pill || ''}<span class="ws-node__actions">${acts}</span><span class="ws-node__count">${o.count == null ? '' : o.count}</span></div>`;
     };
     const filesColumns = (table) => Object.keys(table.columns).filter((name) => table.columns[name] === 'files' && !CONFIG.variantColumns.includes(low(name)));
     const isVideoName = (name) => /\.(mp4|mov|webm|m4v)$/i.test(String(name || '').split('?')[0]);
+    ///////////////////////// START render (MODIFIED version 2.52) /////////////////////////
+    // Brand / book page
+    //   > Properties            (the page's own columns: name + value)
+    //   v Content
+    //       v TableName         (+ = new rows from the selected layers, Copy = name them as new rows)
+    //           > RowName       (+ = add to its Media, Copy = next file)
+    //               Property: value ...      (files columns open to their files: Copy = replace that file)
+    //       > Page              (child pages, open in Notion)
+    const showValue = (value) => {
+      if (value == null || value === '') return '—';
+      if (Array.isArray(value)) return value.length && typeof value[0] === 'object' ? `${value.length} file${value.length === 1 ? '' : 's'}` : (value.join(', ') || '—');
+      return String(value);
+    };
+    const propLeaves = (html, key, depth, values, columns, skip) => {
+      Object.keys(values).filter((name) => !skip.includes(name) && !CONFIG.variantColumns.includes(low(name)) && (!columns || columns[name] !== 'title')).forEach((name) => {
+        html.push(nodeHtml({ key: `${key}|@p|${name}`, depth, icon: ICON.field, name: `${name}: ${showValue(values[name])}`, hasKids: false }));
+      });
+    };
     const render = () => {
       const db = settings.db;
       document.querySelectorAll('.ws-collection').forEach((button) => button.classList.toggle('is-active', button.dataset.db === db));
@@ -263,49 +289,80 @@ const WreiSyncUi = {
         const bKey = `${db}|${brand.id}`;
         const bOpen = state.open.has(bKey);
         const bTags = tagsFor(db, brand.name);
-        html.push(nodeHtml({ key: bKey, depth: 0, icon: ICON.folder, name: brand.name || '(no name)', open: bOpen, hasKids: true, linked: bTags.length > 0, cls: 'ws-node--brand', pill: bTags.length ? `<span class="ws-pill ws-pill--green">${bTags.length} Connection${bTags.length === 1 ? '' : 's'}</span>` : '' }));
+        html.push(nodeHtml({ key: bKey, depth: 0, icon: ICON.page, name: brand.name || '(no name)', open: bOpen, hasKids: true, linked: bTags.length > 0, cls: 'ws-node--brand', pill: bTags.length ? `<span class="ws-pill ws-pill--green">${bTags.length} Connection${bTags.length === 1 ? '' : 's'}</span>` : '', actions: [{ act: 'notion-brand', icon: ICON.open, title: 'Open in Notion' }] }));
         if (!bOpen) return;
-        const tables = state.tables[brand.id];
-        if (!tables) { html.push(`<div class="ws-note" style="padding-left:30px">Loading…</div>`); return; }
-        if (!tables.length) html.push(`<div class="ws-note" style="padding-left:30px">No table inside this row yet.</div>`);
+        // > Properties (the brand / book row itself)
+        const pKey = `${bKey}|@props`;
+        const pOpen = state.open.has(pKey);
+        const brandValues = brand.values || {};
+        html.push(nodeHtml({ key: pKey, depth: 1, icon: ICON.props, name: 'Properties', open: pOpen, hasKids: true, count: Object.keys(brandValues).length }));
+        if (pOpen) propLeaves(html, pKey, 2, brandValues, null, Object.keys(brandValues).filter((name) => brandValues[name] === brand.name));   // the name column is the row itself
+        // v Content
+        const loaded = state.tables[brand.id];
+        const cKey = `${bKey}|@content`;
+        const cOpen = !state.open.has(`${cKey}|closed`);
+        html.push(nodeHtml({ key: cKey, depth: 1, icon: ICON.content, name: 'Content', open: cOpen, hasKids: true }));
+        if (!cOpen) return;
+        if (!loaded) { html.push('<div class="ws-note" style="padding-left:42px">Loading…</div>'); return; }
+        const tables = loaded.tables;
+        if (!tables.length && !loaded.pages.length) html.push('<div class="ws-note" style="padding-left:42px">Nothing inside this page yet.</div>');
         tables.forEach((table) => {
           const tKey = `${bKey}|${table.id}`;
-          const tOpen = state.open.has(tKey) || tables.length === 1;
-          html.push(nodeHtml({ key: tKey, depth: 1, icon: ICON.table, name: table.title, open: tOpen, hasKids: table.rows.length > 0, count: table.rows.length, linked: false }));
+          const tOpen = !state.open.has(`${tKey}|closed`);
+          const newRows = state.tags.filter((item) => item.parsed && item.parsed.db === db && low(item.parsed.brand) === low(brand.name) && low(item.parsed.table) === low(table.title) && !table.rows.some((row) => low(row.name) === low(item.parsed.row)));
+          html.push(nodeHtml({ key: tKey, depth: 2, icon: ICON.table, name: table.title, open: tOpen, hasKids: true, count: table.rows.length, linked: newRows.length > 0, actions: [
+            { act: 'copy-row', icon: ICON.copy, title: 'Copy: name the selected layers as NEW rows (they go up on Sync Update)' },
+            { act: 'add-row', icon: ICON.plus, title: 'Add to source: each selected layer becomes a NEW row now (its name, picture in Media)' }
+          ] }));
           if (!tOpen) return;
           table.rows.forEach((row) => {
             const rKey = `${tKey}|${row.id}`;
             const rOpen = state.open.has(rKey);
             const rTags = tagsFor(db, brand.name, row.name);
             const ready = rTags.filter((item) => !item.synced).length;
-            html.push(nodeHtml({ key: rKey, depth: 2, icon: ICON.page, name: row.name || '(no name)', open: rOpen, hasKids: true, linked: rTags.length > 0, pill: ready ? `<span class="ws-pill ws-pill--blue">${ready} Ready</span>` : '', actions: [{ act: 'notion', icon: ICON.open, title: 'Open in Notion' }] }));
+            const mainFiles = filesColumns(table)[0];
+            html.push(nodeHtml({ key: rKey, depth: 3, icon: ICON.page, name: row.name || '(no name)', open: rOpen, hasKids: true, linked: rTags.length > 0, pill: ready ? `<span class="ws-pill ws-pill--blue">${ready} Ready</span>` : '', actions: (mainFiles ? [
+              { act: 'copy-next', icon: ICON.copy, title: `Copy: name the selected layer as a NEW file in ${mainFiles} (goes up on Sync Update)`, column: mainFiles },
+              { act: 'add', icon: ICON.plus, title: `Add to source: the selected layers go into ${mainFiles} now`, column: mainFiles }
+            ] : []).concat([{ act: 'notion', icon: ICON.open, title: 'Open in Notion' }]) }));
             if (!rOpen) return;
+            // its properties: plain values as leaves, files columns open to their files
+            propLeaves(html, rKey, 4, row.values, table.columns, filesColumns(table));
             filesColumns(table).forEach((column) => {
-              const cKey = `${rKey}|${column}`;
-              const cOpen = state.open.has(cKey) || true;
+              const fcKey = `${rKey}|${column}`;
+              const fcOpen = !state.open.has(`${fcKey}|closed`);
               const files = row.values[column] || [];
               const cTags = tagsFor(db, brand.name, row.name, column);
-              html.push(nodeHtml({ key: cKey, depth: 3, icon: ICON.group, name: column, open: cOpen, hasKids: files.length > 0, count: files.length, linked: cTags.length > 0, actions: [
+              html.push(nodeHtml({ key: fcKey, depth: 4, icon: ICON.group, name: column, open: fcOpen, hasKids: files.length > 0 || cTags.length > 0, count: files.length, linked: cTags.length > 0, actions: [
                 { act: 'copy-next', icon: ICON.copy, title: 'Copy: name the selected layer as a NEW file here (goes up on Sync Update)' },
                 { act: 'add', icon: ICON.plus, title: 'Add to source: the selected layers go into Notion now' }
               ] }));
+              if (!fcOpen) return;
               files.forEach((file, index) => {
-                const fKey = `${cKey}|${index + 1}`;
+                const fKey = `${fcKey}|${index + 1}`;
                 const fTags = tagsFor(db, brand.name, row.name, column, index + 1);
                 const fReady = fTags.filter((item) => !item.synced).length;
-                html.push(nodeHtml({ key: fKey, depth: 4, icon: isVideoName(file.name) ? ICON.video : ICON.image, name: file.name, open: false, hasKids: false, count: index + 1, linked: fTags.length > 0, pill: fReady ? '<span class="ws-pill ws-pill--blue">Ready</span>' : '', actions: [{ act: 'copy', icon: ICON.copy, title: 'Copy: name the selected layer with this file\'s id (replaces it on Sync Update)' }] }));
+                html.push(nodeHtml({ key: fKey, depth: 5, icon: isVideoName(file.name) ? ICON.video : ICON.image, name: file.name, hasKids: false, count: index + 1, linked: fTags.length > 0, pill: fReady ? '<span class="ws-pill ws-pill--blue">Ready</span>' : '', actions: [{ act: 'copy', icon: ICON.copy, title: 'Copy: name the selected layer with this file\'s id (replaces it on Sync Update)' }] }));
               });
-              // new files named with an index past the end (Copy on the column) wait here until Sync
               cTags.filter((item) => item.parsed.index > files.length).forEach((item) => {
-                html.push(nodeHtml({ key: `${cKey}|new|${item.id}`, depth: 4, icon: ICON.image, name: item.synced ? 'New file (synced)' : 'New file — goes up on Sync', hasKids: false, count: item.parsed.index, linked: true, pill: item.synced ? '' : '<span class="ws-pill ws-pill--blue">Ready</span>' }));
+                html.push(nodeHtml({ key: `${fcKey}|new|${item.id}`, depth: 5, icon: ICON.image, name: item.synced ? 'New file (synced)' : 'New file — goes up on Sync', hasKids: false, count: item.parsed.index, linked: true, pill: item.synced ? '' : '<span class="ws-pill ws-pill--blue">Ready</span>' }));
               });
             });
           });
+          // new rows named with Copy on the table, waiting for Sync Update
+          newRows.forEach((item) => {
+            html.push(nodeHtml({ key: `${tKey}|newrow|${item.id}`, depth: 3, icon: ICON.page, name: `${item.parsed.row} — new row`, hasKids: false, linked: true, pill: item.synced ? '' : '<span class="ws-pill ws-pill--blue">Ready</span>' }));
+          });
+        });
+        // > Page (child pages)
+        loaded.pages.forEach((page) => {
+          html.push(nodeHtml({ key: `${bKey}|@page|${page.id}`, depth: 2, icon: ICON.page, name: page.title || 'Untitled', hasKids: false, actions: [{ act: 'notion-page', icon: ICON.open, title: 'Open in Notion' }] }));
         });
       });
       tree.innerHTML = html.join('');
       renderFooter();
     };
+    ///////////////////////// END render (MODIFIED version 2.52) /////////////////////////
     const renderFooter = () => {
       const synced = state.tags.filter((item) => item.synced).length;
       const ready = state.tags.filter((item) => !item.synced && item.parsed).length;
@@ -321,7 +378,7 @@ const WreiSyncUi = {
     const find = (key) => {
       const [db, brandId, tableId, rowId, column, index] = key.split('|');
       const brand = state.brands[db].find((item) => item.id === brandId);
-      const table = (state.tables[brandId] || []).find((item) => item.id === tableId);
+      const table = ((state.tables[brandId] || {}).tables || []).find((item) => item.id === tableId);   // MODIFIED (version 2.52): { tables, pages }
       const row = table && table.rows.find((item) => item.id === rowId);
       return { db, brand, table, row, column, index: Number(index) || 0 };
     };
@@ -338,8 +395,8 @@ const WreiSyncUi = {
     const loadTables = async (brand, force) => {
       if (state.tables[brand.id] && !force) return;
       const data = await api('GET', `/tables?row=${brand.id}`);
-      state.tables[brand.id] = data.tables;
-      log(`${brand.name}: ${data.tables.map((table) => `${table.title} (${table.rows.length})`).join(', ') || 'no inside table'}`);
+      state.tables[brand.id] = { tables: data.tables || [], pages: data.pages || [] };   // MODIFIED (version 2.52): + child pages
+      log(`${brand.name}: ${data.tables.map((table) => `${table.title} (${table.rows.length})`).join(', ') || 'no inside table'}${(data.pages || []).length ? ` + ${data.pages.length} page(s)` : ''}`);
       render();
     };
     // autoOpen(): a brand with layers on this page opens by itself (once), with its connected rows
@@ -349,7 +406,7 @@ const WreiSyncUi = {
         opened.add(brand.id);
         state.open.add(`${settings.db}|${brand.id}`);
         loadTables(brand).then(() => {
-          (state.tables[brand.id] || []).forEach((table) => table.rows.forEach((row) => {
+          ((state.tables[brand.id] || {}).tables || []).forEach((table) => table.rows.forEach((row) => {
             if (tagsFor(settings.db, brand.name, row.name).length) state.open.add(`${settings.db}|${brand.id}|${table.id}|${row.id}`);
           }));
           render();
@@ -364,7 +421,7 @@ const WreiSyncUi = {
       try {
         const health = await api('GET', '/health');
         log('connected', health);
-        if (!/^2\.(49|[5-9]\d)/.test(health.version)) throw new Error(`the server is ${health.version} — restart npm run plugin (needs 2.49+)`);
+        if (!/^2\.(5[2-9]|[6-9]\d)/.test(health.version)) throw new Error(`the server is ${health.version} — restart npm run plugin (needs 2.52+)`);   // MODIFIED (version 2.52)
         showView('binder');
         render();
         toCode('scan-tags');
@@ -400,7 +457,7 @@ const WreiSyncUi = {
       const pending = tagsFor(at.db, at.brand.name, at.row.name, at.column).filter((item) => item.parsed.index > files.length).length;
       items.forEach((item, offset) => {
         const index = next ? files.length + pending + offset + 1 : at.index;
-        const tag = makeTag(at.db, at.brand.name, at.row.name, at.column, index);
+        const tag = makeTag(at.db, at.brand.name, at.table.title, at.row.name, at.column, index);
         toCode('tag-node', { nodeId: item.id, tag });
         log(`Copy -> ${tag}`, item.name);
       });
@@ -412,7 +469,7 @@ const WreiSyncUi = {
     const syncOne = async (item, place) => {
       if (item.note) { stills.push(item.name); log(`${item.name}: ${item.note}`); }   // NEW (version 2.50)
       const fileName = `${slug(place.brand)}-${slug(place.row)}-${place.index}.${item.ext}`;
-      return api('POST', '/sync', { db: place.db, brand: place.brand, row: place.row, column: place.column, index: place.index, file: { name: fileName, base64: toBase64(item.bytes) } });
+      return api('POST', '/sync', { db: place.db, brand: place.brand, table: place.table || '', row: place.row, column: place.column, index: place.index, file: { name: fileName, base64: toBase64(item.bytes) } });   // MODIFIED (version 2.52): + table (a missing row is made there)
     };
     // sized copies for the rows that changed (forced: a replaced file keeps the same count)
     const makeVariants = async (rows) => {
@@ -438,8 +495,8 @@ const WreiSyncUi = {
         for (const item of exported) {
           if (item.error) { log(item.error); continue; }
           setStatus(`Adding ${item.name}…`);
-          const result = await syncOne(item, { db: at.db, brand: at.brand.name, row: at.row.name, column: at.column, index: 9999 });
-          toCode('mark-synced', { nodeId: item.id, tag: makeTag(at.db, result.brand, result.row, result.column, result.index) });
+          const result = await syncOne(item, { db: at.db, brand: at.brand.name, table: at.table.title, row: at.row.name, column: at.column, index: 9999 });
+          toCode('mark-synced', { nodeId: item.id, tag: makeTag(at.db, result.brand, result.table, result.row, result.column, result.index) });
           added += 1;
         }
         await makeVariants([`${at.table.title} / ${at.row.name}`]);
@@ -453,6 +510,56 @@ const WreiSyncUi = {
         log('add failed', error.message);
       } finally { state.busy = false; renderFooter(); }
     };
+
+    ///////////////////////// START new rows (NEW version 2.52) /////////////////////////
+    // rowNameOf(): a layer's name as a row name (an id already on it -> its row part)
+    const rowNameOf = (item) => { const parsed = parseTag(item.name); return (parsed ? parsed.row : item.name).trim() || 'Untitled'; };
+    // Copy on a table: each selected layer is named as a NEW row (its name), first file in the files column
+    const copyRows = (key) => {
+      const items = needSelection();
+      if (!items.length) return;
+      const at = find(key);
+      const column = filesColumns(at.table)[0];
+      if (!column) { setStatus(`${at.table.title} has no files column`); return; }
+      items.forEach((item) => {
+        const tag = makeTag(at.db, at.brand.name, at.table.title, rowNameOf(item), column, 1);
+        toCode('tag-node', { nodeId: item.id, tag });
+        log(`Copy (new row) -> ${tag}`);
+      });
+      flash(key);
+    };
+    // + on a table: each selected layer becomes a NEW row now (name = layer name, picture in the files column)
+    const addRows = async (key) => {
+      const items = needSelection();
+      if (!items.length || state.busy) return;
+      const at = find(key);
+      const column = filesColumns(at.table)[0];
+      if (!column) { setStatus(`${at.table.title} has no files column`); return; }
+      state.busy = true;
+      try {
+        setStatus('Exporting…');
+        const exported = await exportNodes(items.map((item) => item.id));
+        const rows = [];
+        for (const item of exported) {
+          if (item.error) { log(item.error); continue; }
+          const rowName = rowNameOf(item);
+          setStatus(`Adding row ${rowName}…`);
+          const result = await syncOne(item, { db: at.db, brand: at.brand.name, table: at.table.title, row: rowName, column, index: 9999 });
+          toCode('mark-synced', { nodeId: item.id, tag: makeTag(at.db, result.brand, result.table, result.row, result.column, result.index) });
+          rows.push(`${result.table} / ${result.row}`);
+        }
+        await makeVariants(rows);
+        await loadTables(at.brand, true);
+        await rescan();
+        setStatus(`${rows.length} row${rows.length === 1 ? '' : 's'} added`);
+        setTimeout(() => setStatus(''), 4000);
+        flash(key);
+      } catch (error) {
+        setStatus(`Add failed: ${error.message}`);
+        log('add rows failed', error.message);
+      } finally { state.busy = false; renderFooter(); }
+    };
+    ///////////////////////// END new rows (NEW version 2.52) /////////////////////////
 
     // Sync Update: every Ready layer on this page
     $('ws-sync').addEventListener('click', async () => {
@@ -472,7 +579,7 @@ const WreiSyncUi = {
           setStatus(`Syncing ${done + 1} of ${ordered.length}…`);
           try {
             const result = await syncOne(item, item.parsed);
-            const tag = makeTag(item.parsed.db, result.brand, result.row, result.column, result.index);
+            const tag = makeTag(item.parsed.db, result.brand, result.table, result.row, result.column, result.index);
             toCode('mark-synced', { nodeId: item.id, tag });
             rows.add(`${result.table} / ${result.row}`);
             done += 1;
@@ -503,12 +610,20 @@ const WreiSyncUi = {
         if (act.dataset.act === 'copy') copyTo(key, false);
         if (act.dataset.act === 'copy-next') copyTo(key, true);
         if (act.dataset.act === 'add') addNow(key);
+        if (act.dataset.act === 'copy-row') copyRows(key);   // NEW (version 2.52)
+        if (act.dataset.act === 'add-row') addRows(key);     // NEW (version 2.52)
+        if (act.dataset.act === 'notion-brand') { const brand = state.brands[key.split('|')[0]].find((item) => item.id === key.split('|')[1]); if (brand && brand.url) window.open(brand.url, '_blank'); }
+        if (act.dataset.act === 'notion-page') { const parts = key.split('|'); const page = ((state.tables[parts[1]] || {}).pages || []).find((item) => item.id === parts[3]); if (page) window.open(page.url, '_blank'); }
         if (act.dataset.act === 'notion') { const at = find(key); if (at.row && at.row.url) window.open(at.row.url, '_blank'); }
         return;
       }
       const node = event.target.closest('.ws-node');
       if (!node) return;
       const key = node.dataset.key;
+      // MODIFIED (version 2.52): Content, tables and files columns start OPEN (a "|closed" marker closes them)
+      if (/\|@p\||\|@page\||\|new/.test(key)) return;   // leaves (property values, pages, new rows / files)
+      const startsOpen = /\|@content$/.test(key) || (key.split('|').length === 3 && !/\|@/.test(key)) || key.split('|').length === 5;
+      if (startsOpen) { const marker = `${key}|closed`; if (state.open.has(marker)) state.open.delete(marker); else state.open.add(marker); render(); return; }
       if (state.open.has(key)) state.open.delete(key); else state.open.add(key);
       const parts = key.split('|');
       if (parts.length === 2 && state.open.has(key)) {

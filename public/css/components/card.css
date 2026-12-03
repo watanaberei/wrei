@@ -1,4 +1,5 @@
 /* ///////////////////////// START public/css/components/card.css (MODIFIED) ///////////////////////// */
+/* MODIFIED (version 2.51): book pages keep their shape (object-fit: contain), never stretched */
 /* MODIFIED (version 2.27): hover = dark pill + tags, subtitle follows the cursor; stack pills dark on hover */
 /* MODIFIED (version 2.25): image-only Work cards (tags on hover) + NEW book shelf (Books page) */
 /* MODIFIED (version 2.12, Figma 352:72127 update): tags hidden by default, fade in on hover */
@@ -688,7 +689,10 @@ body.rws-board-dim .rws-board .rws-board__heading { opacity: 0; }
    page) was drawn under the stage, so the closed cover showed through every open spread */
 .rws-card--shelf .rws-card__media > .rws-card__img,
 .rws-card--shelf .rws-card__media > .rws-card__video { display: none; }
-video.rws-book__step { object-fit: contain; }
+/* MODIFIED (version 2.51): pictures were stretched to the 1840 x 860 stage (only videos had contain);
+   every step now keeps its own shape, centred in the stage — never stretched */
+.rws-book__step,
+video.rws-book__step { object-fit: contain; object-position: 50% 50%; }
 .rws-book__step.is-missing { display: none; }
 /* closed book (no steps yet): cover picture + spine shading + soft shadow under it */
 .rws-book__cover {

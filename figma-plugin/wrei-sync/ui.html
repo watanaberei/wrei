@@ -468,7 +468,8 @@ const WreiSyncUi = {
     let stills = [];   // NEW (version 2.50): moving layers that went up as a still (not a top-level frame)
     const syncOne = async (item, place) => {
       if (item.note) { stills.push(item.name); log(`${item.name}: ${item.note}`); }   // NEW (version 2.50)
-      const fileName = `${slug(place.brand)}-${slug(place.row)}-${place.index}.${item.ext}`;
+      // MODIFIED (version 2.55): an added file (index 9999 = "at the end") gets a time stamp, not "9999"
+      const fileName = `${slug(place.brand)}-${slug(place.row)}-${place.index >= 9999 ? Date.now().toString(36) : place.index}.${item.ext}`;
       return api('POST', '/sync', { db: place.db, brand: place.brand, table: place.table || '', row: place.row, column: place.column, index: place.index, file: { name: fileName, base64: toBase64(item.bytes) } });   // MODIFIED (version 2.52): + table (a missing row is made there)
     };
     // sized copies for the rows that changed (forced: a replaced file keeps the same count)

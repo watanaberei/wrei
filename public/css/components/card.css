@@ -1,4 +1,5 @@
 /* ///////////////////////// START public/css/components/card.css (MODIFIED) ///////////////////////// */
+/* MODIFIED (version 2.58): no shape colour behind books */
 /* MODIFIED (version 2.57): stacking cards (stack thumbnails, book sheets) have no shadows */
 /* MODIFIED (version 2.51): book pages keep their shape (object-fit: contain), never stretched */
 /* MODIFIED (version 2.27): hover = dark pill + tags, subtitle follows the cursor; stack pills dark on hover */
@@ -793,6 +794,10 @@ video.rws-book__step { object-fit: contain; object-position: 50% 50%; }
    solid colour picked by its shape (G.wRoader.colors); the media then fades in over 250ms,
    staggered (--wroader-delay set per item) */
 [data-wcolor]:not(.has-wloaded) { background-color: var(--wroader-color) !important; }
+/* NEW (version 2.58): books have no shape colour behind them (the pages fade in on the page itself) */
+.rws-card--kind-book [data-wcolor]:not(.has-wloaded),
+.rws-book[data-wcolor]:not(.has-wloaded),
+.rws-book [data-wcolor]:not(.has-wloaded) { background-color: transparent !important; }
 .wroader {
   opacity: 0;
   transition: opacity var(--wroader-fade) var(--motion-easing) var(--wroader-delay, 0ms);

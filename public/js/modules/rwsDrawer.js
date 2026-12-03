@@ -250,7 +250,14 @@ const RwsDrawer = {
             sep.className = 'rws-drawer__credit-sep';
             sep.textContent = entry.separator || ',';
             whoEl.appendChild(sep);
-            whoEl.appendChild(darkChip(entry.company, icons[entry.company], 'rws-drawer__company'));
+            ///////////////////////// START company logo (MODIFIED version 2.59) /////////////////////////
+            // Figma credits 607:75735: company pill = logo + name. Same label first, then the
+            // same label in any letter case ("instrument" -> Instrument logo)
+            const companyKey = Object.keys(icons).find((label) => label.toLowerCase() === String(entry.company).toLowerCase());
+            const companyIcon = icons[entry.company] || (companyKey ? icons[companyKey] : null);
+            RwsLog.log(FILE, 'Credit row', { group: group.group, role: entry.role, person: entry.person, company: entry.company, logo: companyIcon || 'none' });
+            whoEl.appendChild(darkChip(entry.company, companyIcon, 'rws-drawer__company'));
+            ///////////////////////// END company logo (MODIFIED version 2.59) /////////////////////////
           }
           row.appendChild(roleEl);
           row.appendChild(whoEl);

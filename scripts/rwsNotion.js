@@ -352,10 +352,43 @@ const RwsNotion = {
     // ---------------------------------------------------------------
     // 6. Notion page -> content object
     // ---------------------------------------------------------------
-    const parseCredits = (text) => asList(text).map((entry) => {
-      const [name, company, role] = entry.split('/').map((part) => (part || '').trim());
-      return [role || '', name || '', company || ''];
-    }).filter((person) => person[1]);
+    ///////////////////////// START parseCredits (MODIFIED version 2.59) /////////////////////////
+    // Figma credits 607:75735: the Notion "Credits" multi-select now holds
+    //   "Category/Role/Name/Company"   e.g. "Design/Design Director/Aaron F./Instrument"
+    //   "Category/Role/Name"           e.g. "Design/Design Director/Chris F."  (no company pill)
+    // and turns into GROUPS for the Details page (rwsDrawer.js buildCredits):
+    //   [{ group: 'Design', people: [[role, name, company], ...] }, { group: 'Project Management', ... }]
+    // - the group (category) is shown once, on its first row ("Design:")
+    // - each row: role | person chip , company pill (logo from filters.clients, e.g. Instrument)
+    // - groups and rows keep the Notion order
+    // - "Role/Name" (2 parts) or just "Name" go in the "Team" group
+    // (was: read as "Name/Company/Role", which put the category in the name and the role in the company)
+    const parseCredits = (text) => {
+      const groups = [];
+      asList(text).forEach((entry) => {
+        const parts = entry.split('/').map((part) => (part || '').trim());
+        let group = 'Team';
+        let role = '';
+        let name = '';
+        let company = '';
+        if (parts.length >= 3) [group, role, name, company] = parts;   // Category/Role/Name(/Company)
+        else if (parts.length === 2) [role, name] = parts;             // Role/Name
+        else [name] = parts;                                           // Name
+        if (!name) {
+          log('Credit skipped (no name)', entry);
+          return;
+        }
+        let target = groups.find((item) => item.group === (group || 'Team'));
+        if (!target) {
+          target = { group: group || 'Team', people: [] };
+          groups.push(target);
+        }
+        target.people.push([role || '', name, company || '']);
+      });
+      log('Credits parsed', groups.map((item) => `${item.group}: ${item.people.length}`));
+      return groups;
+    };
+    ///////////////////////// END parseCredits (MODIFIED version 2.59) /////////////////////////
 
     const toContent = async (page) => {
       const name = titleOf(page);
@@ -479,7 +512,10 @@ const RwsNotion = {
       if (content.delivery) rows.push({ label: 'Delivery', text: content.delivery });
       if (content.outcome) rows.push({ label: 'Outcome', text: content.outcome });
       if (content.tools.length) rows.push({ label: 'Tools', tools: content.tools });
-      if (content.credits.length) rows.push({ label: 'Credit', credits: [{ group: 'Team', people: content.credits }] });
+      ///////////////////////// START credits row (MODIFIED version 2.59) /////////////////////////
+      // content.credits is already grouped by category (parseCredits above) — was one "Team" group
+      if (content.credits.length) rows.push({ label: 'Credit', credits: content.credits });
+      ///////////////////////// END credits row (MODIFIED version 2.59) /////////////////////////
       if (rows.length) {
         // Notion rows replace the same rows from projects.json; others stay
         const replaced = new Set(rows.map((row) => row.label));

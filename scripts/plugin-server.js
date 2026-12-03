@@ -1,5 +1,7 @@
 ///////////////////////// START scripts/plugin-server.js (NEW FILE — version 2.46) /////////////////////////
 // NEW FILE (version 2.46): scripts/plugin-server.js
+// MODIFIED (version 2.49): + POST /sync (one picture into its exact place: brand / card row / column / index),
+//           /variants takes { only, force } — the plugin's Binder (Copy / Add / Sync Update) uses these
 // Purpose : The local bridge between the "wRei Sync" Figma plugin (figma-plugin/wrei-sync) and Notion.
 //           Figma plugins cannot call Notion themselves (Notion sends no CORS headers), and the Notion
 //           key must never sit inside a plugin — so this small server runs on your Mac, holds the key
@@ -19,7 +21,8 @@
 //   GET  /brands?db=work|book            -> { rows: [ { id, name, status, figma, url } ] }
 //   GET  /tables?row=<brand row id>      -> { tables: [ { id, title, columns: { name: type }, rows: [...] } ] }
 //   POST /push                           -> creates / updates one brand row, its inside table and one card row
-//   POST /variants   { only }            -> runs scripts/notion-variants.js --only=<only> (sized copies)
+//   POST /sync                           -> one picture into  #Work/<brand>/<card row>/<column>/<index>  (NEW 2.49)
+//   POST /variants   { only, force }     -> runs scripts/notion-variants.js --only=<only> [--force] (sized copies)
 //   GET  /asset?url=<notion file url>    -> the file's bytes (Notion-hosted files only), for Pull
 
 const http = require('http');                  // Node built-in: the local server
@@ -49,7 +52,7 @@ const RwsPluginServer = {
     const configFile = path.join(rootDir, 'notion.config.json');
     const fileConfig = fs.existsSync(configFile) ? JSON.parse(fs.readFileSync(configFile, 'utf8')) : {};
     const settings = Object.assign({
-      version: '2.46.0',
+      version: '2.49.0',
       host: '127.0.0.1',                                   // this Mac only
       port: Number(process.env.PLUGIN_PORT) || 3100,       // Spaces uses 3000, so 3100 here
       token: process.env.NOTION_TOKEN || fileConfig.token || '',
@@ -416,13 +419,66 @@ const RwsPluginServer = {
       return { ok: true, brand: { id: brandRow.id, name: titleOf(brandRow), url: brandRow.url }, table: { id: tableId, title: plain(table.title) }, row: { id: row.id, url: row.url, name: titleOf(row), isNew }, steps, files: fileReport, skipped };
     };
 
+    ///////////////////////// START sync (NEW version 2.49) /////////////////////////
+    // POST /sync -> one picture into its exact place (the plugin's layer id):
+    //   { db: 'work'|'book', brand: 'Avis', row: 'Luxury Car Rental', column: 'Media', index: 2,
+    //     file: { name, base64 } }
+    //   index <= files in the cell -> that file is REPLACED by the new one; the old file is kept in the
+    //                                 row's "Previous" column (made when missing) — nothing is lost
+    //   index >  files in the cell -> the new file is ADDED at the end (its real index comes back)
+    // The card row is found in the brand's inside tables by its name (title column).
+    const handleSync = async (body) => {
+      const databaseId = dbIdFor(body.db);
+      if (!databaseId) throw new Error('no database id for this collection in notion.config.json');
+      const want = (text) => String(text || '').trim().toLowerCase();
+      const brandRow = (await queryAll(databaseId)).find((row) => want(titleOf(row)) === want(body.brand));
+      if (!brandRow) throw new Error(`no row "${body.brand}" in the ${body.db === 'book' ? 'Book' : 'Work'} table`);
+      let found = null;
+      for (const table of await insideTables(brandRow.id)) {
+        const row = (await queryAll(table.id)).find((item) => want(titleOf(item)) === want(body.row));
+        if (row) { found = { table, row }; break; }
+      }
+      if (!found) throw new Error(`no row "${body.row}" inside ${titleOf(brandRow)}`);
+      const db = await notion('GET', `databases/${found.table.id}`);
+      const columns = db.properties || {};
+      const column = findColumn(columns, body.column || 'Media');
+      if (!column || columns[column].type !== 'files') throw new Error(`"${body.column}" is not a files column in ${found.table.title}`);
+      const files = found.row.properties[column].files || [];
+      const index = Math.max(1, Number(body.index) || files.length + 1);
+      const buffer = Buffer.from(body.file.base64, 'base64');
+      const fresh = await uploadBuffer(buffer, body.file.name);
+      const kept = [];
+      for (const file of files) kept.push(await keepFile(file));   // every file already there stays
+      const props = {};
+      let replaced = null;
+      let at = kept.length + 1;
+      if (index <= kept.length) {
+        replaced = kept[index - 1];
+        kept[index - 1] = fresh;
+        at = index;
+        // the replaced file goes to "Previous" (kept, never deleted)
+        if (!columns.Previous) await notion('PATCH', `databases/${found.table.id}`, { properties: { Previous: { files: {} } } });
+        const previous = [];
+        for (const file of (found.row.properties.Previous && found.row.properties.Previous.files) || []) previous.push(await keepFile(file));
+        props.Previous = { files: previous.concat(replaced) };
+      } else {
+        kept.push(fresh);
+      }
+      props[column] = { files: kept };
+      await notion('PATCH', `pages/${found.row.id}`, { properties: props });
+      const result = { ok: true, brand: titleOf(brandRow), table: found.table.title, row: titleOf(found.row), rowId: found.row.id, column, index: at, replaced: replaced ? replaced.name : null, kb: Math.round(buffer.length / 1024) };
+      log('/sync', result);
+      return result;
+    };
+    ///////////////////////// END sync (NEW version 2.49) /////////////////////////
+
     // POST /variants { only } -> scripts/notion-variants.js --only=<only> (its log comes back)
     let variantsRunning = false;
     const handleVariants = (body) => new Promise((resolve) => {
       if (variantsRunning) { resolve({ ok: false, log: ['sized copies are already being made — wait for that run to finish'] }); return; }
       variantsRunning = true;
       const only = String(body.only || '').replace(/[^\w\s/&().-]/g, '').trim();
-      const args = [path.join(__dirname, 'notion-variants.js')].concat(only ? [`--only=${only}`] : []);
+      const args = [path.join(__dirname, 'notion-variants.js')].concat(only ? [`--only=${only}`] : [], body.force ? ['--force'] : []);   // MODIFIED (version 2.49): + --force (a replaced picture keeps the same file count)
       log('/variants', { only: only || '(all)' });
       const child = spawn(process.execPath, args, { cwd: rootDir });
       const lines = [];
@@ -479,6 +535,7 @@ const RwsPluginServer = {
         if (req.method === 'GET' && parsed.pathname === '/brands') return sendJson(res, 200, await handleBrands(parsed.searchParams));
         if (req.method === 'GET' && parsed.pathname === '/tables') return sendJson(res, 200, await handleTables(parsed.searchParams));
         if (req.method === 'POST' && parsed.pathname === '/push') return sendJson(res, 200, await handlePush(await readBody(req)));
+        if (req.method === 'POST' && parsed.pathname === '/sync') return sendJson(res, 200, await handleSync(await readBody(req)));   // NEW (version 2.49)
         if (req.method === 'POST' && parsed.pathname === '/variants') return sendJson(res, 200, await handleVariants(await readBody(req)));
         if (req.method === 'GET' && parsed.pathname === '/asset') return await handleAsset(parsed.searchParams, res);
         sendJson(res, 404, { error: `no ${req.method} ${parsed.pathname}` });

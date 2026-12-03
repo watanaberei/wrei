@@ -1,11 +1,15 @@
-<!-- ///////////////////////// START figma-plugin/wrei-sync/ui.html (NEW FILE — version 2.46) ///////////////////////// -->
+<!-- ///////////////////////// START figma-plugin/wrei-sync/ui.html (MODIFIED — version 2.49) ///////////////////////// -->
 <!-- NEW FILE (version 2.46): figma-plugin/wrei-sync/ui.html
-     Purpose : The plugin window. Four tabs:
-                 Connect  — the local server (npm run plugin), its pairing key, the Figma file link
-                 Push     — selected layers -> Notion (top row -> inside table -> card row, picture into Media)
-                 Pull     — Notion -> Figma (see the rows, link / select layers, place pictures, rename layers)
-                 Rules    — export settings: which Notion cell gets what, naming conventions, picture format
-               Talks ONLY to the local server; the Notion key never comes here.
+     MODIFIED (version 2.49): rebuilt as a simple Binder, after the Spaces design (Figma "[W] Figma Spaces",
+       Binder 40000269:34927, Connect 40000269:34687). The version 2.46 Push / Pull / Rules tabs are
+       replaced (they are in git history: commit 7352a86).
+     Flow    : Connect -> pick a collection (Work / Book) -> open a brand / book -> its card rows -> Media
+               Copy (on a file or on Media) = the selected layer is renamed to that Notion id, e.g.
+                 "#Work/Avis/Luxury Car Rental/Media/2" — it is Ready and goes up on Sync Update
+               + (on Media)                 = the selected layers go into Notion NOW (added at the end)
+               Sync Update                  = every Ready layer on this page is exported to its place in
+                                              Notion, then the sized copies are made (notion:variants)
+     Talks ONLY to the local server (npm run plugin); the Notion key never comes here.
      Usage   : WreiSyncUi.run();  (called at the bottom) -->
 <!DOCTYPE html>
 <html lang="en">
@@ -13,182 +17,176 @@
 <meta charset="utf-8">
 <title>wRei Sync</title>
 <style>
-  /* ---- tokens: Figma's own theme colours (themeColors: true), with fallbacks ---- */
+  /* ---- tokens (Spaces design) ---- */
   :root {
-    --ws-bg: var(--figma-color-bg, #ffffff);
-    --ws-bg-2: var(--figma-color-bg-secondary, #f5f5f5);
-    --ws-text: var(--figma-color-text, #1e1e1e);
-    --ws-text-2: var(--figma-color-text-secondary, #757575);
-    --ws-border: var(--figma-color-border, #e6e6e6);
-    --ws-brand: var(--figma-color-bg-brand, #0d99ff);
-    --ws-on-brand: var(--figma-color-text-onbrand, #ffffff);
-    --ws-danger: var(--figma-color-text-danger, #dc3412);
-    --ws-success: var(--figma-color-text-success, #14ae5c);
-    --ws-radius: 6px;
-    --ws-gap: 8px;
+    --ws-bg: #ffffff;
+    --ws-hover: #f5f5f5;
+    --ws-text: #1e1e1e;
+    --ws-text-2: #757575;
+    --ws-text-3: #b3b3b3;
+    --ws-border: #e6e6e6;
+    --ws-blue: #0d99ff;
+    --ws-blue-soft: #e5f4ff;
+    --ws-green: #14ae5c;
+    --ws-green-row: #effbf3;
+    --ws-green-on: #dcf6e5;
+    --ws-green-pill: #cff7d3;
+    --ws-red: #dc3412;
+    --ws-pad: 12px;
+    --ws-row: 24px;
+    --ws-indent: 12px;
+    --ws-radius: 5px;
     --ws-font: 11px/16px Inter, system-ui, -apple-system, sans-serif;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: var(--ws-font); color: var(--ws-text); background: var(--ws-bg); }
-  .ws-tabs { display: flex; gap: 2px; padding: 8px 8px 0; border-bottom: 1px solid var(--ws-border); position: sticky; top: 0; background: var(--ws-bg); z-index: 2; }
-  .ws-tab { border: 0; background: none; color: var(--ws-text-2); font: inherit; font-weight: 600; padding: 6px 10px 8px; cursor: pointer; border-bottom: 2px solid transparent; }
-  .ws-tab.is-active { color: var(--ws-text); border-bottom-color: var(--ws-text); }
-  .ws-panel { display: none; padding: 12px; }
-  .ws-panel.is-active { display: block; }
-  .ws-row { display: flex; gap: var(--ws-gap); align-items: center; margin-bottom: var(--ws-gap); }
-  .ws-row > label { width: 92px; flex: none; color: var(--ws-text-2); }
-  .ws-row > input, .ws-row > select { flex: 1; min-width: 0; }
-  input, select { font: inherit; color: var(--ws-text); background: var(--ws-bg); border: 1px solid var(--ws-border); border-radius: var(--ws-radius); padding: 5px 7px; }
-  input:focus, select:focus { outline: 1px solid var(--ws-brand); border-color: var(--ws-brand); }
-  .ws-btn { font: inherit; font-weight: 600; border: 1px solid var(--ws-border); background: var(--ws-bg); color: var(--ws-text); border-radius: var(--ws-radius); padding: 6px 10px; cursor: pointer; }
-  .ws-btn--primary { background: var(--ws-brand); border-color: var(--ws-brand); color: var(--ws-on-brand); }
-  .ws-btn--small { padding: 2px 7px; font-weight: 500; }
-  .ws-btn:disabled { opacity: .45; cursor: default; }
-  .ws-h { font-weight: 600; margin: 14px 0 6px; }
-  .ws-h:first-child { margin-top: 0; }
-  .ws-note { color: var(--ws-text-2); margin: 4px 0 10px; }
-  .ws-list { border: 1px solid var(--ws-border); border-radius: var(--ws-radius); max-height: 240px; overflow: auto; }
-  .ws-item { padding: 7px 8px; border-bottom: 1px solid var(--ws-border); }
-  .ws-item:last-child { border-bottom: 0; }
-  .ws-item__top { display: flex; gap: 6px; align-items: center; }
-  .ws-item__name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ws-item__meta { color: var(--ws-text-2); }
-  .ws-item__actions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
-  .ws-pill { font-size: 10px; padding: 0 6px; border-radius: 9px; background: var(--ws-bg-2); color: var(--ws-text-2); white-space: nowrap; }
-  .ws-pill--new { background: #fff1c2; color: #7a5a00; }
-  .ws-pill--linked { background: #dff3e7; color: #0b6b39; }
-  .ws-cells { width: 100%; border-collapse: collapse; }
-  .ws-cells td { padding: 2px 2px; }
-  .ws-cells input[type="text"] { width: 100%; }
-  .ws-cells th { text-align: left; font-weight: 500; color: var(--ws-text-2); padding: 0 2px 4px; }
-  .ws-log { margin: 0; padding: 8px 12px; border-top: 1px solid var(--ws-border); background: var(--ws-bg-2); color: var(--ws-text-2); font: 10px/14px ui-monospace, Menlo, monospace; max-height: 120px; overflow: auto; white-space: pre-wrap; position: sticky; bottom: 0; }
-  .ws-log .is-error { color: var(--ws-danger); }
-  .ws-log .is-ok { color: var(--ws-success); }
-  .ws-status { font-weight: 600; }
-  .ws-status.is-ok { color: var(--ws-success); }
-  .ws-status.is-error { color: var(--ws-danger); }
-  code { font: 10px ui-monospace, Menlo, monospace; background: var(--ws-bg-2); padding: 0 3px; border-radius: 3px; }
+  html, body { height: 100%; }
+  body { margin: 0; font: var(--ws-font); color: var(--ws-text); background: var(--ws-bg); display: flex; flex-direction: column; overflow: hidden; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  svg { display: block; flex: none; }
+  .ws-top { height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--ws-pad); border-bottom: 1px solid var(--ws-border); flex: none; }
+  .ws-icon-btn { width: 24px; height: 24px; display: grid; place-items: center; border-radius: var(--ws-radius); color: var(--ws-text-2); }
+  .ws-icon-btn:hover { background: var(--ws-hover); color: var(--ws-text); }
+  .ws-view { display: none; flex: 1; min-height: 0; flex-direction: column; }
+  .ws-view.is-active { display: flex; }
+  .ws-section { border-bottom: 1px solid var(--ws-border); padding: 6px 8px; flex: none; }
+  .ws-section__head { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px; font-weight: 600; }
+  .ws-collection { display: flex; align-items: center; gap: 8px; width: 100%; height: 26px; padding: 0 6px; border-radius: var(--ws-radius); font-weight: 600; }
+  .ws-collection:hover { background: var(--ws-hover); }
+  .ws-collection.is-active { background: var(--ws-hover); }
+  .ws-dir { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .ws-dir .ws-section__head { padding: 12px 14px 6px; }
+  .ws-tree { flex: 1; overflow: auto; padding: 0 8px 8px; }
+  /* tree rows */
+  .ws-node { display: flex; align-items: center; gap: 6px; height: var(--ws-row); padding-right: 6px; border-radius: 0; position: relative; white-space: nowrap; }
+  .ws-node:hover { background: var(--ws-hover); }
+  .ws-node__chev { width: 12px; height: 12px; color: var(--ws-text-2); transition: transform .12s; }
+  .ws-node__chev.is-open { transform: rotate(90deg); }
+  .ws-node__chev.is-empty { visibility: hidden; }
+  .ws-node__icon { color: var(--ws-text-2); }
+  .ws-node__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .ws-node--brand .ws-node__name { font-weight: 600; }
+  .ws-node__count { color: var(--ws-text-3); min-width: 12px; text-align: right; }
+  .ws-node__actions { display: none; gap: 2px; }
+  .ws-node:hover .ws-node__actions { display: flex; }
+  .ws-node:hover .ws-node__count { display: none; }
+  .ws-act { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 4px; color: var(--ws-text-2); }
+  .ws-act:hover { background: rgba(0,0,0,.06); color: var(--ws-text); }
+  .ws-pill { font-size: 10px; line-height: 16px; padding: 0 6px; border-radius: 4px; white-space: nowrap; }
+  .ws-pill--green { background: var(--ws-green-pill); color: var(--ws-green); }
+  .ws-pill--blue { background: var(--ws-blue-soft); color: var(--ws-blue); }
+  /* connected (a layer on this page carries this id) */
+  .ws-node.is-linked { color: var(--ws-green); background: var(--ws-green-row); }
+  .ws-node.is-linked .ws-node__icon, .ws-node.is-linked .ws-node__chev { color: var(--ws-green); }
+  .ws-node.is-linked:hover { background: var(--ws-green-on); }
+  .ws-node.is-flash { background: var(--ws-green-on); }
+  .ws-note { color: var(--ws-text-2); padding: 8px 6px; }
+  /* footer */
+  .ws-foot { height: 48px; flex: none; border-top: 1px solid var(--ws-border); display: flex; align-items: center; gap: 6px; padding: 0 var(--ws-pad); }
+  .ws-foot__status { flex: 1; min-width: 0; display: flex; gap: 4px; align-items: center; overflow: hidden; color: var(--ws-text-2); white-space: nowrap; text-overflow: ellipsis; }
+  .ws-btn { height: 30px; padding: 0 12px; border-radius: var(--ws-radius); font-weight: 500; font-size: 12px; }
+  .ws-btn--primary { background: var(--ws-blue); color: #fff; }
+  .ws-btn--primary:disabled { background: #d9d9d9; color: #fff; cursor: default; }
+  .ws-btn--link { color: var(--ws-blue); padding: 0 6px; }
+  /* connect */
+  .ws-connect { padding: 20px var(--ws-pad); display: flex; flex-direction: column; gap: 10px; }
+  .ws-connect h2 { font-size: 13px; margin: 0 0 4px; }
+  .ws-field { display: flex; flex-direction: column; gap: 4px; }
+  .ws-field label { color: var(--ws-text-2); }
+  .ws-field input { font: inherit; border: 1px solid var(--ws-border); border-radius: var(--ws-radius); padding: 7px 8px; outline: none; }
+  .ws-field input:focus { border-color: var(--ws-blue); }
+  .ws-help { color: var(--ws-text-2); }
+  code { font: 10px ui-monospace, Menlo, monospace; background: var(--ws-hover); padding: 1px 4px; border-radius: 3px; }
+  .ws-loading { flex: 1; display: grid; place-items: center; color: var(--ws-text-2); font-size: 13px; }
+  .ws-error { color: var(--ws-red); }
 </style>
 </head>
 <body>
-  <nav class="ws-tabs">
-    <button class="ws-tab is-active" data-tab="connect">Connect</button>
-    <button class="ws-tab" data-tab="push">Push</button>
-    <button class="ws-tab" data-tab="pull">Pull</button>
-    <button class="ws-tab" data-tab="rules">Rules</button>
-  </nav>
+  <header class="ws-top">
+    <!-- wRei mark: three stacked rings (Spaces-style logomark, drawn here) -->
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1e1e1e" stroke-width="1.2" aria-label="wRei Sync"><ellipse cx="7" cy="8" rx="4" ry="5"/><ellipse cx="12" cy="8" rx="4" ry="5"/><ellipse cx="17" cy="8" rx="4" ry="5"/><ellipse cx="7" cy="16" rx="4" ry="5"/><ellipse cx="12" cy="16" rx="4" ry="5"/><ellipse cx="17" cy="16" rx="4" ry="5"/></svg>
+    <div style="display:flex;gap:2px">
+      <button class="ws-icon-btn" id="ws-settings" title="Connection"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg></button>
+      <button class="ws-icon-btn" id="ws-close" title="Close"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.2"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+    </div>
+  </header>
 
   <!-- ===================== Connect ===================== -->
-  <section class="ws-panel is-active" data-panel="connect">
-    <div class="ws-h">Local server</div>
-    <p class="ws-note">In the site folder run <code>npm run plugin</code>. It prints the pairing key (also saved as <code>pluginKey</code> in notion.config.json).</p>
-    <div class="ws-row"><label>Server</label><input id="ws-server" type="text" placeholder="http://localhost:3100"></div>
-    <div class="ws-row"><label>Pairing key</label><input id="ws-key" type="password" autocomplete="off" placeholder="from npm run plugin"></div>
-    <div class="ws-row"><label>Figma file link</label><input id="ws-file-url" type="text" placeholder="only needed if links come out empty"></div>
-    <div class="ws-row"><label></label><button class="ws-btn ws-btn--primary" id="ws-connect">Save + test</button><span class="ws-status" id="ws-connect-status"></span></div>
-  </section>
-
-  <!-- ===================== Push ===================== -->
-  <section class="ws-panel" data-panel="push">
-    <div class="ws-row"><label>Notion table</label><select id="ws-push-db"><option value="work">Work</option><option value="book">Book</option></select></div>
-    <div class="ws-row"><label>Brand / book</label><select id="ws-push-brand"><option value="">From the naming rule</option></select><button class="ws-btn ws-btn--small" id="ws-push-refresh" title="Reload from Notion">↻</button></div>
-    <div class="ws-h">Selection</div>
-    <p class="ws-note" id="ws-push-hint">Select frames in Figma. Each one becomes (or updates) a row in the brand's inside table, its picture added to Media.</p>
-    <div class="ws-list" id="ws-push-list"></div>
-    <div class="ws-row" style="margin-top:10px">
-      <button class="ws-btn ws-btn--primary" id="ws-push-go" disabled>Push to Notion</button>
-      <label style="width:auto;display:flex;gap:4px;align-items:center"><input type="checkbox" id="ws-push-variants"> make sized copies after</label>
+  <section class="ws-view" data-view="connect">
+    <div class="ws-connect">
+      <h2>Connect to Notion</h2>
+      <p class="ws-help">In the site folder run <code>npm run plugin</code>. It prints the pairing key (also saved as <code>pluginKey</code> in notion.config.json).</p>
+      <div class="ws-field"><label for="ws-server">Server</label><input id="ws-server" type="text" placeholder="http://localhost:3100"></div>
+      <div class="ws-field"><label for="ws-key">Pairing key</label><input id="ws-key" type="password" autocomplete="off" placeholder="from npm run plugin"></div>
+      <p class="ws-help ws-error" id="ws-connect-error"></p>
     </div>
+    <div style="flex:1"></div>
+    <footer class="ws-foot"><span class="ws-foot__status"></span><button class="ws-btn ws-btn--primary" id="ws-connect">Connect</button></footer>
   </section>
 
-  <!-- ===================== Pull ===================== -->
-  <section class="ws-panel" data-panel="pull">
-    <div class="ws-row"><label>Notion table</label><select id="ws-pull-db"><option value="work">Work</option><option value="book">Book</option></select></div>
-    <div class="ws-row"><label>Brand / book</label><select id="ws-pull-brand"><option value="">—</option></select><button class="ws-btn ws-btn--small" id="ws-pull-load">Load</button></div>
-    <div class="ws-list" id="ws-pull-list" style="max-height:330px"></div>
-    <div class="ws-row" style="margin-top:10px"><button class="ws-btn" id="ws-pull-names">Rename linked layers from Notion</button></div>
-  </section>
+  <!-- ===================== Connecting ===================== -->
+  <section class="ws-view" data-view="loading"><div class="ws-loading">Connecting to Notion…</div></section>
 
-  <!-- ===================== Rules ===================== -->
-  <section class="ws-panel" data-panel="rules">
-    <div class="ws-row"><label>Rules for</label><select id="ws-rules-db"><option value="work">Work</option><option value="book">Book</option></select></div>
-    <div class="ws-h">Naming</div>
-    <p class="ws-note">Words: <code>{brand}</code> <code>{work}</code> <code>{layer}</code> <code>{parent}</code> <code>{page}</code> <code>{ratio}</code> <code>{date}</code> <code>{figma}</code> (link to the layer) <code>{figmaPage}</code> (link to the page) <code>{next}</code> (number columns: highest + 1)</p>
-    <div class="ws-row"><label>Brand comes from</label><select id="ws-rule-brand-from"><option value="page">Page name</option><option value="parent">Top frame / section name</option><option value="layer">Layer name (pattern below)</option></select></div>
-    <div class="ws-row"><label>Layer pattern</label><input id="ws-rule-pattern" type="text" placeholder="{work}  or  {brand} / {work}"></div>
-    <div class="ws-row"><label>Inside table</label><input id="ws-rule-table" type="text" placeholder="{brand} Works"></div>
-    <div class="ws-row"><label>Same row when</label><input id="ws-rule-match-col" type="text" placeholder="Name" style="flex:.8"><span>=</span><input id="ws-rule-match-val" type="text" placeholder="{work}"></div>
-    <div class="ws-h">Cells in the card row</div>
-    <table class="ws-cells" id="ws-rule-cells"><thead><tr><th>Column</th><th>Value</th><th title="only written when the cell is empty">If empty</th><th></th></tr></thead><tbody></tbody></table>
-    <button class="ws-btn ws-btn--small" id="ws-rule-add-cell">+ cell</button>
-    <div class="ws-h">Cells in the brand / book row</div>
-    <table class="ws-cells" id="ws-rule-top-cells"><thead><tr><th>Column</th><th>Value</th><th title="always only when empty">If empty</th><th></th></tr></thead><tbody></tbody></table>
-    <button class="ws-btn ws-btn--small" id="ws-rule-add-top">+ cell</button>
-    <div class="ws-h">Picture</div>
-    <div class="ws-row"><label>Files column</label><input id="ws-rule-file-col" type="text" placeholder="Media"></div>
-    <div class="ws-row"><label>File name</label><input id="ws-rule-file-name" type="text" placeholder="{brand}-{work}"></div>
-    <div class="ws-row"><label>Format</label><select id="ws-rule-format"><option>PNG</option><option>JPG</option></select><select id="ws-rule-scale"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></div>
-    <div class="ws-row"><label></label><label style="width:auto;display:flex;gap:4px;align-items:center"><input type="checkbox" id="ws-rule-original"> a layer that is one picture sends that picture as is</label></div>
-    <div class="ws-row"><label></label><button class="ws-btn ws-btn--primary" id="ws-rules-save">Save rules</button><button class="ws-btn" id="ws-rules-reset">Defaults</button></div>
+  <!-- ===================== Binder ===================== -->
+  <section class="ws-view" data-view="binder">
+    <div class="ws-section">
+      <div class="ws-section__head">Collections</div>
+      <button class="ws-collection" data-db="work"><svg class="ws-node__icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M2 3.5c2-.8 4-.8 6 .5 2-1.3 4-1.3 6-.5v9c-2-.8-4-.8-6 .5-2-1.3-4-1.3-6-.5z"/><path d="M8 4v9"/></svg>Work</button>
+      <button class="ws-collection" data-db="book"><svg class="ws-node__icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M2 3.5c2-.8 4-.8 6 .5 2-1.3 4-1.3 6-.5v9c-2-.8-4-.8-6 .5-2-1.3-4-1.3-6-.5z"/><path d="M8 4v9"/></svg>Book</button>
+    </div>
+    <div class="ws-dir">
+      <div class="ws-section__head">Directory
+        <span style="display:flex;gap:2px">
+          <button class="ws-icon-btn" id="ws-refresh" title="Reload from Notion"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M13 2.5v2.6h-2.6"/></svg></button>
+          <button class="ws-icon-btn" id="ws-collapse" title="Close all"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 4h7M2 8h7M2 12h7M11 5l2 2 2-2M11 11l2-2 2 2"/></svg></button>
+        </span>
+      </div>
+      <div class="ws-tree" id="ws-tree"></div>
+    </div>
+    <footer class="ws-foot">
+      <span class="ws-foot__status" id="ws-status"></span>
+      <button class="ws-btn ws-btn--primary" id="ws-sync" disabled>Sync Update</button>
+    </footer>
   </section>
-
-  <pre class="ws-log" id="ws-log"></pre>
 
 <script>
 // WreiSyncUi -> modular object with ONE function: run()
 const WreiSyncUi = {
   run() {
     // ---------------------------------------------------------------
-    // 1. Log (the plugin's console + the small log at the bottom of the window)
-    //    "[wrei-sync/ui.html:<line>] message"
+    // 1. Log: "[wrei-sync/ui.html:<line>] message" (plugin console: Plugins > Development > Show console)
     // ---------------------------------------------------------------
-    const logBox = document.getElementById('ws-log');
-    const log = (message, data, kind) => {
+    const log = (message, data) => {
       const stackLines = (new Error().stack || '').split('\n');
       const callerLine = stackLines.find((line, index) => index > 1 && /:\d+:\d+/.test(line)) || '';
       const match = callerLine.match(/:(\d+):\d+\)?\s*$/);
       const tag = `[wrei-sync/ui.html:${match ? match[1] : '?'}]`;
       if (data === undefined) console.log(`${tag} ${message}`); else console.log(`${tag} ${message}`, data);
-      const line = document.createElement('div');
-      line.textContent = message + (data !== undefined && typeof data !== 'object' ? ` ${data}` : '');
-      if (kind) line.className = `is-${kind}`;
-      logBox.appendChild(line);
-      while (logBox.childNodes.length > 80) logBox.removeChild(logBox.firstChild);
-      logBox.scrollTop = logBox.scrollHeight;
     };
 
     // ---------------------------------------------------------------
-    // 2. Settings (saved on this computer through figma.clientStorage)
+    // 2. State
     // ---------------------------------------------------------------
-    const defaultRules = {
-      work: {
-        brandFrom: 'page', pattern: '{work}', table: '{brand} Works', matchColumn: 'Name', matchValue: '{work}',
-        cells: [
-          { column: 'Name', value: '{work}', onlyEmpty: false },
-          { column: 'Summary', value: '{work}', onlyEmpty: true },
-          { column: 'Status', value: 'Drafts', onlyEmpty: true },
-          { column: 'Aspect Ratio', value: '{ratio}', onlyEmpty: true },
-          { column: 'Order', value: '{next}', onlyEmpty: true }
-        ],
-        topCells: [{ column: 'Figma', value: '{figmaPage}', onlyEmpty: true }],
-        fileColumn: 'Media', fileName: '{brand}-{work}', format: 'PNG', scale: 2, useOriginal: true
-      },
-      book: {
-        brandFrom: 'page', pattern: '{work}', table: '', matchColumn: 'Name', matchValue: '{work}',
-        cells: [{ column: 'Name', value: '{work}', onlyEmpty: false }],
-        topCells: [],
-        fileColumn: 'Media', fileName: '{brand}-{work}', format: 'PNG', scale: 2, useOriginal: true
-      }
+    const $ = (id) => document.getElementById(id);
+    const CONFIG = {
+      variantColumns: ['original', 'large full', 'large thumbnail', 'medium full', 'medium thumbnail', 'small full', 'small thumbnail', 'previous'],   // not shown in the Directory
+      flashMs: 6000                                         // the green "connection" highlight after Copy / Add
     };
-    const copy = (value) => JSON.parse(JSON.stringify(value));
-    let settings = { server: 'http://localhost:3100', key: '', fileUrl: '', pushDb: 'work', variants: true, rules: copy(defaultRules) };
-    const save = () => parent.postMessage({ pluginMessage: { type: 'save-settings', payload: settings } }, '*');
+    let settings = { server: 'http://localhost:3100', key: '', db: 'work' };
+    const state = {
+      brands: { work: [], book: [] },   // top rows
+      tables: {},                        // brand row id -> [ { id, title, columns, rows } ]
+      open: new Set(),                   // open tree keys
+      tags: [],                          // tagged layers on this page: { id, name, tag, print, synced, parsed }
+      selection: [],                     // selected layers
+      flash: '',                         // tree key highlighted after Copy / Add
+      busy: false,
+      status: ''                         // footer text (replaces the pills while something runs)
+    };
     const toCode = (type, payload) => parent.postMessage({ pluginMessage: { type, payload } }, '*');
-    let fileInfo = { fileKey: '', fileName: '', pageName: '' };
-    let selection = [];
-    const brandsByDb = { work: [], book: [] };
-    let linkedNodes = [];
-    let pendingExport = null;
+    const save = () => toCode('save-settings', settings);
+    const esc = (text) => String(text == null ? '' : text).replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[char]));
+    const low = (text) => String(text || '').trim().toLowerCase();
+    const showView = (name) => document.querySelectorAll('.ws-view').forEach((view) => view.classList.toggle('is-active', view.dataset.view === name));
 
     // ---------------------------------------------------------------
     // 3. Server calls (pairing key in every request)
@@ -199,9 +197,8 @@ const WreiSyncUi = {
         headers: Object.assign({ 'x-plugin-key': settings.key }, body ? { 'Content-Type': 'application/json' } : {}),
         body: body ? JSON.stringify(body) : undefined
       });
-      const isJson = (response.headers.get('content-type') || '').includes('json');
-      const data = isJson ? await response.json() : await response.arrayBuffer();
-      if (!response.ok) throw new Error((data && data.error) || `HTTP ${response.status}`);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
       return data;
     };
     const toBase64 = (bytes) => {
@@ -209,318 +206,328 @@ const WreiSyncUi = {
       for (let index = 0; index < bytes.length; index += 0x8000) text += String.fromCharCode.apply(null, bytes.subarray(index, index + 0x8000));
       return btoa(text);
     };
-
-    // ---------------------------------------------------------------
-    // 4. Naming: words in {braces} -> values
-    // ---------------------------------------------------------------
     const slug = (text) => String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const fileKey = () => fileInfo.fileKey || ((settings.fileUrl.match(/figma\.com\/(?:design|file)\/([A-Za-z0-9]+)/) || [])[1] || '');
-    const figmaLink = (nodeId) => {
-      const key = fileKey();
-      return key ? `https://www.figma.com/design/${key}/${encodeURIComponent(fileInfo.fileName || 'file')}?node-id=${String(nodeId).replace(':', '-')}` : '';
+
+    // ---------------------------------------------------------------
+    // 4. Ids: "#Work/<brand>/<card row>/<column>/<index>"  (a card row name may hold "/")
+    // ---------------------------------------------------------------
+    const makeTag = (db, brand, row, column, index) => `#${db === 'book' ? 'Book' : 'Work'}/${brand}/${row}/${column}/${index}`;
+    const parseTag = (tag) => {
+      const parts = String(tag).replace(/^#/, '').split('/');
+      if (parts.length < 5) return null;
+      const index = Number(parts[parts.length - 1]);
+      return { db: low(parts[0]) === 'book' ? 'book' : 'work', brand: parts[1], row: parts.slice(2, -2).join('/'), column: parts[parts.length - 2], index: Number.isFinite(index) ? index : 0 };
     };
-    // parsePattern(): "{brand} / {work}" against "Avis / Luxury Car Rental" -> { brand: 'Avis', work: 'Luxury Car Rental' }
-    const parsePattern = (pattern, name) => {
-      const words = [];
-      const source = String(pattern || '{work}').replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(\w+)\}/g, (all, word) => { words.push(word); return '(.+?)'; });
-      const found = new RegExp(`^${source}$`).exec(String(name).trim());
-      if (!found) return { work: String(name).trim() };
-      return words.reduce((all, word, index) => Object.assign(all, { [word]: found[index + 1].trim() }), {});
-    };
-    const fill = (template, words) => String(template || '').replace(/\{(\w+)\}/g, (all, word) => (word === 'next' ? '{next}' : (words[word] !== undefined ? words[word] : all)));
-    // wordsFor(): everything a template can use, for one selected layer
-    const wordsFor = (item, rules, pickedBrand) => {
-      const parsed = parsePattern(rules.pattern, item.name);
-      const brandAuto = rules.brandFrom === 'parent' ? item.parentName : rules.brandFrom === 'layer' ? (parsed.brand || '') : item.pageName;
-      return {
-        brand: pickedBrand ? pickedBrand.name : (item.link && item.link.brandName) || brandAuto || item.pageName,
-        work: parsed.work || item.name,
-        layer: item.name, parent: item.parentName, page: item.pageName, ratio: item.ratio,
-        date: new Date().toISOString().slice(0, 10),
-        figma: figmaLink(item.id), figmaPage: figmaLink(item.pageId)
-      };
+    const tagsFor = (db, brand, row, column, index) => state.tags.filter((item) => {
+      const p = item.parsed;
+      return p && p.db === db && low(p.brand) === low(brand) && (row === undefined || low(p.row) === low(row)) && (column === undefined || low(p.column) === low(column)) && (index === undefined || p.index === index);
+    });
+
+    // ---------------------------------------------------------------
+    // 5. Icons (Spaces set, simplified)
+    // ---------------------------------------------------------------
+    const ICON = {
+      chev: '<svg class="ws-node__chev{c}" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>',
+      folder: '<svg class="ws-node__icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1.5 4h4.5l1.5 1.5h7v7.5h-13z"/><path d="M1.5 8h13"/></svg>',
+      table: '<svg class="ws-node__icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="2" y="3" width="12" height="10"/><path d="M2 6.5h12M2 9.8h12M6.5 3v10"/></svg>',
+      page: '<svg class="ws-node__icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3"/></svg>',
+      group: '<svg class="ws-node__icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="2" y="2.5" width="12" height="11"/><circle cx="6" cy="6.5" r="1.2"/><path d="M2.5 12l3.5-3.5 2.5 2.5 2-2 3.5 3"/></svg>',
+      image: '<svg class="ws-node__icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/><circle cx="10.5" cy="5.5" r="1"/><path d="M2.5 11.5l3.5-3.5 5.5 5.5"/></svg>',
+      video: '<svg class="ws-node__icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="2.5" y="3.5" width="11" height="9" rx="1"/><path d="M7 6v4l3-2z" fill="currentColor"/></svg>',
+      copy: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="5" y="5" width="8.5" height="8.5" rx="1"/><path d="M3 10.5V3.5a1 1 0 0 1 1-1h6.5"/></svg>',
+      plus: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 3v10M3 8h10"/></svg>',
+      open: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3L7.5 8.5"/></svg>'
     };
 
     // ---------------------------------------------------------------
-    // 5. Tabs
+    // 6. The Directory tree: brand -> inside table -> card row -> files column -> files
     // ---------------------------------------------------------------
-    const showTab = (name) => {
-      document.querySelectorAll('.ws-tab').forEach((tab) => tab.classList.toggle('is-active', tab.dataset.tab === name));
-      document.querySelectorAll('.ws-panel').forEach((panel) => panel.classList.toggle('is-active', panel.dataset.panel === name));
-      if (name === 'pull') toCode('find-linked');
+    const tree = $('ws-tree');
+    const nodeHtml = (o) => {
+      // o: { key, depth, icon, name, open, hasKids, count, linked, pill, actions: [ { act, icon, title } ], cls }
+      const chev = ICON.chev.replace('{c}', `${o.open ? ' is-open' : ''}${o.hasKids ? '' : ' is-empty'}`);
+      const acts = (o.actions || []).map((a) => `<button class="ws-act" data-act="${a.act}" data-key="${esc(o.key)}" title="${esc(a.title)}">${a.icon}</button>`).join('');
+      return `<div class="ws-node ${o.cls || ''}${o.linked ? ' is-linked' : ''}${state.flash === o.key ? ' is-flash' : ''}" data-key="${esc(o.key)}" style="padding-left:${6 + o.depth * 12}px">${chev}${o.icon}<span class="ws-node__name">${esc(o.name)}</span>${o.pill || ''}<span class="ws-node__actions">${acts}</span><span class="ws-node__count">${o.count == null ? '' : o.count}</span></div>`;
     };
-    document.querySelectorAll('.ws-tab').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
+    const filesColumns = (table) => Object.keys(table.columns).filter((name) => table.columns[name] === 'files' && !CONFIG.variantColumns.includes(low(name)));
+    const isVideoName = (name) => /\.(mp4|mov|webm|m4v)$/i.test(String(name || '').split('?')[0]);
+    const render = () => {
+      const db = settings.db;
+      document.querySelectorAll('.ws-collection').forEach((button) => button.classList.toggle('is-active', button.dataset.db === db));
+      const html = [];
+      const brands = state.brands[db];
+      if (!brands.length) html.push('<div class="ws-note">Loading…</div>');
+      brands.forEach((brand) => {
+        const bKey = `${db}|${brand.id}`;
+        const bOpen = state.open.has(bKey);
+        const bTags = tagsFor(db, brand.name);
+        html.push(nodeHtml({ key: bKey, depth: 0, icon: ICON.folder, name: brand.name || '(no name)', open: bOpen, hasKids: true, linked: bTags.length > 0, cls: 'ws-node--brand', pill: bTags.length ? `<span class="ws-pill ws-pill--green">${bTags.length} Connection${bTags.length === 1 ? '' : 's'}</span>` : '' }));
+        if (!bOpen) return;
+        const tables = state.tables[brand.id];
+        if (!tables) { html.push(`<div class="ws-note" style="padding-left:30px">Loading…</div>`); return; }
+        if (!tables.length) html.push(`<div class="ws-note" style="padding-left:30px">No table inside this row yet.</div>`);
+        tables.forEach((table) => {
+          const tKey = `${bKey}|${table.id}`;
+          const tOpen = state.open.has(tKey) || tables.length === 1;
+          html.push(nodeHtml({ key: tKey, depth: 1, icon: ICON.table, name: table.title, open: tOpen, hasKids: table.rows.length > 0, count: table.rows.length, linked: false }));
+          if (!tOpen) return;
+          table.rows.forEach((row) => {
+            const rKey = `${tKey}|${row.id}`;
+            const rOpen = state.open.has(rKey);
+            const rTags = tagsFor(db, brand.name, row.name);
+            const ready = rTags.filter((item) => !item.synced).length;
+            html.push(nodeHtml({ key: rKey, depth: 2, icon: ICON.page, name: row.name || '(no name)', open: rOpen, hasKids: true, linked: rTags.length > 0, pill: ready ? `<span class="ws-pill ws-pill--blue">${ready} Ready</span>` : '', actions: [{ act: 'notion', icon: ICON.open, title: 'Open in Notion' }] }));
+            if (!rOpen) return;
+            filesColumns(table).forEach((column) => {
+              const cKey = `${rKey}|${column}`;
+              const cOpen = state.open.has(cKey) || true;
+              const files = row.values[column] || [];
+              const cTags = tagsFor(db, brand.name, row.name, column);
+              html.push(nodeHtml({ key: cKey, depth: 3, icon: ICON.group, name: column, open: cOpen, hasKids: files.length > 0, count: files.length, linked: cTags.length > 0, actions: [
+                { act: 'copy-next', icon: ICON.copy, title: 'Copy: name the selected layer as a NEW file here (goes up on Sync Update)' },
+                { act: 'add', icon: ICON.plus, title: 'Add to source: the selected layers go into Notion now' }
+              ] }));
+              files.forEach((file, index) => {
+                const fKey = `${cKey}|${index + 1}`;
+                const fTags = tagsFor(db, brand.name, row.name, column, index + 1);
+                const fReady = fTags.filter((item) => !item.synced).length;
+                html.push(nodeHtml({ key: fKey, depth: 4, icon: isVideoName(file.name) ? ICON.video : ICON.image, name: file.name, open: false, hasKids: false, count: index + 1, linked: fTags.length > 0, pill: fReady ? '<span class="ws-pill ws-pill--blue">Ready</span>' : '', actions: [{ act: 'copy', icon: ICON.copy, title: 'Copy: name the selected layer with this file\'s id (replaces it on Sync Update)' }] }));
+              });
+              // new files named with an index past the end (Copy on the column) wait here until Sync
+              cTags.filter((item) => item.parsed.index > files.length).forEach((item) => {
+                html.push(nodeHtml({ key: `${cKey}|new|${item.id}`, depth: 4, icon: ICON.image, name: item.synced ? 'New file (synced)' : 'New file — goes up on Sync', hasKids: false, count: item.parsed.index, linked: true, pill: item.synced ? '' : '<span class="ws-pill ws-pill--blue">Ready</span>' }));
+              });
+            });
+          });
+        });
+      });
+      tree.innerHTML = html.join('');
+      renderFooter();
+    };
+    const renderFooter = () => {
+      const synced = state.tags.filter((item) => item.synced).length;
+      const ready = state.tags.filter((item) => !item.synced && item.parsed).length;
+      $('ws-status').innerHTML = state.status
+        ? esc(state.status)
+        : `${synced ? `<span class="ws-pill ws-pill--green">${synced} Synced</span>` : ''}${ready ? `<span class="ws-pill ws-pill--blue">${ready} Ready</span>` : ''}${!synced && !ready ? 'Select a layer, then Copy or + on a file in Notion' : ''}`;
+      $('ws-sync').disabled = state.busy || !ready;
+    };
+    const setStatus = (text) => { state.status = text || ''; renderFooter(); };
+    const flash = (key) => { state.flash = key; render(); setTimeout(() => { if (state.flash === key) { state.flash = ''; render(); } }, CONFIG.flashMs); };
+
+    // find(): a tree key -> { brand, table, row, column, index }
+    const find = (key) => {
+      const [db, brandId, tableId, rowId, column, index] = key.split('|');
+      const brand = state.brands[db].find((item) => item.id === brandId);
+      const table = (state.tables[brandId] || []).find((item) => item.id === tableId);
+      const row = table && table.rows.find((item) => item.id === rowId);
+      return { db, brand, table, row, column, index: Number(index) || 0 };
+    };
 
     // ---------------------------------------------------------------
-    // 6. Connect
+    // 7. Loading from Notion
     // ---------------------------------------------------------------
-    const $ = (id) => document.getElementById(id);
-    const connectStatus = (text, kind) => { $('ws-connect-status').textContent = text; $('ws-connect-status').className = `ws-status ${kind ? `is-${kind}` : ''}`; };
     const loadBrands = async (db) => {
       const data = await api('GET', `/brands?db=${db}`);
-      brandsByDb[db] = data.rows;
-      log(`${data.database.title}: ${data.rows.length} rows`);
-      [['ws-push-db', 'ws-push-brand', 'From the naming rule'], ['ws-pull-db', 'ws-pull-brand', '—']].forEach(([dbSelect, brandSelect, first]) => {
-        if ($(dbSelect).value !== db) return;
-        const keep = $(brandSelect).value;
-        $(brandSelect).innerHTML = `<option value="">${first}</option>` + data.rows.map((row) => `<option value="${row.id}">${row.name.replace(/</g, '&lt;') || '(no name)'}</option>`).join('');
-        $(brandSelect).value = data.rows.some((row) => row.id === keep) ? keep : '';
+      state.brands[db] = data.rows;
+      log(`${db}: ${data.rows.length} rows`);
+      render();
+    };
+    const loadTables = async (brand, force) => {
+      if (state.tables[brand.id] && !force) return;
+      const data = await api('GET', `/tables?row=${brand.id}`);
+      state.tables[brand.id] = data.tables;
+      log(`${brand.name}: ${data.tables.map((table) => `${table.title} (${table.rows.length})`).join(', ') || 'no inside table'}`);
+      render();
+    };
+    // autoOpen(): a brand with layers on this page opens by itself (once), with its connected rows
+    const opened = new Set();
+    const autoOpen = () => {
+      state.brands[settings.db].filter((brand) => !opened.has(brand.id) && tagsFor(settings.db, brand.name).length).forEach((brand) => {
+        opened.add(brand.id);
+        state.open.add(`${settings.db}|${brand.id}`);
+        loadTables(brand).then(() => {
+          (state.tables[brand.id] || []).forEach((table) => table.rows.forEach((row) => {
+            if (tagsFor(settings.db, brand.name, row.name).length) state.open.add(`${settings.db}|${brand.id}|${table.id}|${row.id}`);
+          }));
+          render();
+        }).catch(() => {});
       });
-      renderPush();
     };
     const connect = async () => {
       settings.server = $('ws-server').value.trim() || 'http://localhost:3100';
       settings.key = $('ws-key').value.trim();
-      settings.fileUrl = $('ws-file-url').value.trim();
       save();
-      connectStatus('testing…');
+      showView('loading');
       try {
         const health = await api('GET', '/health');
-        connectStatus(`connected (server ${health.version})`, 'ok');
-        log(`connected to ${settings.server}`, health, 'ok');
-        await loadBrands('work');
-        if (health.databases.book) await loadBrands('book');
+        log('connected', health);
+        if (!/^2\.(49|[5-9]\d)/.test(health.version)) throw new Error(`the server is ${health.version} — restart npm run plugin (needs 2.49+)`);
+        showView('binder');
+        render();
+        toCode('scan-tags');
+        await loadBrands(settings.db);
+        autoOpen();
       } catch (error) {
-        const hint = /fetch/i.test(error.message) ? ' — is npm run plugin running?' : '';
-        connectStatus(`not connected${hint}`, 'error');
-        log(`connect failed: ${error.message}${hint}`, undefined, 'error');
+        const hint = /fetch/i.test(error.message) ? 'Can not reach the server — is npm run plugin running?' : error.message;
+        $('ws-connect-error').textContent = hint;
+        log('connect failed', error.message);
+        showView('connect');
       }
     };
-    $('ws-connect').addEventListener('click', connect);
 
     // ---------------------------------------------------------------
-    // 7. Push
+    // 8. Actions: Copy (name only) / + (into Notion now) / Sync Update (all Ready)
     // ---------------------------------------------------------------
-    const rulesFor = (db) => settings.rules[db] || copy(defaultRules[db]);
-    const pickedBrand = () => brandsByDb[$('ws-push-db').value].find((row) => row.id === $('ws-push-brand').value) || null;
-    const renderPush = () => {
-      const db = $('ws-push-db').value;
-      const rules = rulesFor(db);
-      const brand = pickedBrand();
-      const items = selection.filter((item) => item.canExport);
-      $('ws-push-go').disabled = !items.length;
-      $('ws-push-list').innerHTML = items.length ? '' : '<div class="ws-item ws-item__meta">Nothing selected.</div>';
-      items.forEach((item) => {
-        const words = wordsFor(item, rules, brand);
-        const known = brandsByDb[db].some((row) => row.name.trim().toLowerCase() === words.brand.trim().toLowerCase());
-        const linked = item.link && item.link.db === db;
-        const div = document.createElement('div');
-        div.className = 'ws-item';
-        div.innerHTML = `<div class="ws-item__top"><span class="ws-item__name"></span>${linked ? '<span class="ws-pill ws-pill--linked">linked</span>' : ''}<span class="ws-pill">${item.ratio}</span></div><div class="ws-item__meta"></div>`;
-        div.querySelector('.ws-item__name').textContent = item.name;
-        div.querySelector('.ws-item__meta').textContent = linked
-          ? `→ ${item.link.brandName} / ${item.link.tableTitle} / ${item.link.rowName}`
-          : `→ ${words.brand}${known || !brandsByDb[db].length ? '' : ' (new row)'} / ${fill(rules.table, words) || 'first inside table'} / ${fill(rules.matchValue, words)}${item.hasVideo ? ' · video fill: a still is sent' : ''}`;
-        $('ws-push-list').appendChild(div);
-      });
+    let exportWaiter = null;
+    const exportNodes = (ids) => new Promise((resolve) => { exportWaiter = resolve; toCode('export-nodes', { ids, exp: { format: 'PNG', scale: 2, useOriginal: true } }); });
+    let scanWaiter = null;
+    const rescan = () => new Promise((resolve) => { scanWaiter = resolve; toCode('scan-tags'); });
+    const needSelection = () => {
+      const items = state.selection.filter((item) => item.canExport);
+      if (!items.length) { setStatus('Select a layer in Figma first'); setTimeout(() => setStatus(''), 2500); }
+      return items;
     };
-    ['ws-push-db', 'ws-push-brand'].forEach((id) => $(id).addEventListener('change', () => {
-      settings.pushDb = $('ws-push-db').value;
-      save();
-      if (id === 'ws-push-db' && settings.key && !brandsByDb[settings.pushDb].length) loadBrands(settings.pushDb).catch((error) => log(error.message, undefined, 'error'));
-      renderPush();
-    }));
-    $('ws-push-refresh').addEventListener('click', () => loadBrands($('ws-push-db').value).catch((error) => log(error.message, undefined, 'error')));
-    $('ws-push-variants').addEventListener('change', () => { settings.variants = $('ws-push-variants').checked; save(); });
 
-    // pushing: 1) code.js exports the pictures  2) one /push per layer  3) link the layer  4) sized copies
-    $('ws-push-go').addEventListener('click', () => {
-      const db = $('ws-push-db').value;
-      const rules = rulesFor(db);
-      const ids = selection.filter((item) => item.canExport).map((item) => item.id);
-      $('ws-push-go').disabled = true;
-      log(`exporting ${ids.length} layer(s)…`);
-      pendingExport = { db, rules, brand: pickedBrand() };
-      toCode('export-nodes', { ids, exp: { format: rules.format, scale: rules.scale, useOriginal: rules.useOriginal } });
-    });
-    const pushExported = async (items) => {
-      const job = pendingExport;
-      pendingExport = null;
-      const tables = {};
-      let done = 0;
-      for (const item of items) {
-        if (item.error) { log(`${item.name || item.id}: ${item.error}`, undefined, 'error'); continue; }
-        const words = wordsFor(item, job.rules, job.brand);
-        const linked = item.link && item.link.db === job.db ? item.link : null;
-        const values = {};
-        const onlyEmpty = [];
-        job.rules.cells.forEach((cell) => { if (cell.column) { values[cell.column] = fill(cell.value, words); if (cell.onlyEmpty) onlyEmpty.push(cell.column); } });
-        const brandValues = {};
-        job.rules.topCells.forEach((cell) => { if (cell.column) brandValues[cell.column] = fill(cell.value, words); });
-        const fileName = `${slug(fill(job.rules.fileName, words)) || slug(item.name) || 'figma'}.${item.ext}`;
-        const body = {
-          db: job.db,
-          brand: linked ? { id: linked.brandId } : job.brand ? { id: job.brand.id } : { name: words.brand },
-          brandValues,
-          table: linked ? { id: linked.tableId } : (fill(job.rules.table, words) ? { title: fill(job.rules.table, words) } : {}),
-          row: linked ? { id: linked.rowId } : { match: { column: job.rules.matchColumn, value: fill(job.rules.matchValue, words) } },
-          values, onlyEmpty,
-          files: job.rules.fileColumn ? { [job.rules.fileColumn]: [{ name: fileName, base64: toBase64(item.bytes) }] } : {}
-        };
-        log(`pushing "${item.name}" → ${words.brand}…`);
+    // Copy: the selected layer(s) get this id (several layers on a column -> next free numbers)
+    const copyTo = (key, next) => {
+      const items = needSelection();
+      if (!items.length) return;
+      const at = find(key);
+      const files = at.row.values[at.column] || [];
+      const pending = tagsFor(at.db, at.brand.name, at.row.name, at.column).filter((item) => item.parsed.index > files.length).length;
+      items.forEach((item, offset) => {
+        const index = next ? files.length + pending + offset + 1 : at.index;
+        const tag = makeTag(at.db, at.brand.name, at.row.name, at.column, index);
+        toCode('tag-node', { nodeId: item.id, tag });
+        log(`Copy -> ${tag}`, item.name);
+      });
+      flash(key);
+    };
+
+    // one upload: a layer -> its place in Notion (returns the server answer)
+    const syncOne = async (item, place) => {
+      const fileName = `${slug(place.brand)}-${slug(place.row)}-${place.index}.${item.ext}`;
+      return api('POST', '/sync', { db: place.db, brand: place.brand, row: place.row, column: place.column, index: place.index, file: { name: fileName, base64: toBase64(item.bytes) } });
+    };
+    // sized copies for the rows that changed (forced: a replaced file keeps the same count)
+    const makeVariants = async (rows) => {
+      for (const label of rows) {
+        setStatus(`Making sized copies: ${label.split(' / ').slice(-1)[0]}…`);
         try {
-          const result = await api('POST', '/push', body);
-          result.steps.concat(result.files).forEach((step) => log(`  ${step}`));
-          if (result.skipped.length) log(`  columns not in Notion (skipped): ${result.skipped.join(', ')}`, undefined, 'error');
-          toCode('link-node', { nodeId: item.id, link: { db: job.db, brandId: result.brand.id, brandName: result.brand.name, tableId: result.table.id, tableTitle: result.table.title, rowId: result.row.id, rowName: result.row.name, url: result.row.url } });
-          tables[result.table.title] = true;
-          done += 1;
-        } catch (error) {
-          log(`  ${item.name}: ${error.message}`, undefined, 'error');
-        }
+          const result = await api('POST', '/variants', { only: label, force: true });
+          log(`variants ${label}`, result.log.filter((line) => /Large Full|failed|Done/.test(line)).slice(-8));
+        } catch (error) { log(`variants ${label} failed`, error.message); }
       }
-      log(`pushed ${done} of ${items.length}`, undefined, done === items.length ? 'ok' : 'error');
-      toCode('notify', { message: `wRei Sync: pushed ${done} of ${items.length} to Notion`, error: done !== items.length });
-      if (settings.variants && done) {
-        for (const title of Object.keys(tables)) {
-          log(`making sized copies for ${title} (this can take a minute)…`);
-          try {
-            const result = await api('POST', '/variants', { only: `${title} /` });
-            result.log.filter((line) => /Large Full|failed|Done|layout/.test(line)).slice(-12).forEach((line) => log(`  ${line.replace(/^\[notion-variants\.js:\d+\]\s*/, '')}`));
-          } catch (error) { log(`  sized copies: ${error.message}`, undefined, 'error'); }
-        }
-      }
-      if (brandsByDb[job.db].length) loadBrands(job.db).catch(() => {});
-      renderPush();
     };
 
-    // ---------------------------------------------------------------
-    // 8. Pull
-    // ---------------------------------------------------------------
-    let pulled = null;   // { brand, tables }
-    const pullBrand = () => brandsByDb[$('ws-pull-db').value].find((row) => row.id === $('ws-pull-brand').value) || null;
-    const renderPull = () => {
-      const box = $('ws-pull-list');
-      box.innerHTML = '';
-      if (!pulled) { box.innerHTML = '<div class="ws-item ws-item__meta">Pick a brand / book and press Load.</div>'; return; }
-      if (!pulled.tables.length) { box.innerHTML = '<div class="ws-item ws-item__meta">No table inside this row yet — Push a frame to make one.</div>'; return; }
-      const rules = rulesFor($('ws-pull-db').value);
-      pulled.tables.forEach((table) => {
-        const head = document.createElement('div');
-        head.className = 'ws-item';
-        head.innerHTML = '<div class="ws-item__top"><span class="ws-item__name"></span><span class="ws-pill"></span></div>';
-        head.querySelector('.ws-item__name').textContent = table.title;
-        head.querySelector('.ws-pill').textContent = `${table.rows.length} rows`;
-        box.appendChild(head);
-        table.rows.forEach((row) => {
-          const files = row.values[rules.fileColumn] || [];
-          const linkedHere = linkedNodes.filter((node) => node.link && node.link.rowId === row.id);
-          const div = document.createElement('div');
-          div.className = 'ws-item';
-          div.innerHTML = `<div class="ws-item__top"><span class="ws-item__name"></span>${linkedHere.length ? '<span class="ws-pill ws-pill--linked">linked</span>' : ''}<span class="ws-pill"></span></div><div class="ws-item__meta"></div><div class="ws-item__actions"></div>`;
-          div.querySelector('.ws-item__name').textContent = row.name || '(no name)';
-          div.querySelectorAll('.ws-pill')[linkedHere.length ? 1 : 0].textContent = String(row.values.Status || row.values.Publish || '—');
-          div.querySelector('.ws-item__meta').textContent = [row.values['Aspect Ratio'], `${files.length} file(s)`, row.values.Summary].filter(Boolean).join(' · ');
-          const actions = div.querySelector('.ws-item__actions');
-          const button = (label, handler) => { const el = document.createElement('button'); el.className = 'ws-btn ws-btn--small'; el.textContent = label; el.addEventListener('click', handler); actions.appendChild(el); };
-          const link = { db: $('ws-pull-db').value, brandId: pulled.brand.id, brandName: pulled.brand.name, tableId: table.id, tableTitle: table.title, rowId: row.id, rowName: row.name, url: row.url };
-          linkedHere.forEach((node) => button(`Select "${node.name.slice(0, 18)}"`, () => toCode('select-node', { nodeId: node.id })));
-          button('Link selected layer', () => {
-            if (selection.length !== 1) { log('select exactly one layer to link', undefined, 'error'); return; }
-            toCode('link-node', { nodeId: selection[0].id, link });
-          });
-          const picture = files.find((file) => /\.(png|jpe?g|gif|webp)(\?|$)/i.test(file.name || file.url));
-          if (picture) button('Place picture', async () => {
-            try {
-              log(`downloading ${picture.name}…`);
-              const bytes = await api('GET', `/asset?url=${encodeURIComponent(picture.url)}`);
-              toCode('place-image', { bytes: Array.from(new Uint8Array(bytes)), name: fill(rules.pattern, { brand: pulled.brand.name, work: row.name }), link });
-            } catch (error) { log(`place: ${error.message}`, undefined, 'error'); }
-          });
-          if (!picture && files.length) button('(video — open in Notion)', () => window.open(row.url, '_blank'));
-          button('Open in Notion', () => window.open(row.url, '_blank'));
-          box.appendChild(div);
-        });
-      });
-    };
-    $('ws-pull-db').addEventListener('change', () => {
-      pulled = null;
-      renderPull();
-      if (settings.key) loadBrands($('ws-pull-db').value).catch((error) => log(error.message, undefined, 'error'));
-    });
-    $('ws-pull-load').addEventListener('click', async () => {
-      const brand = pullBrand();
-      if (!brand) { log('pick a brand / book first', undefined, 'error'); return; }
+    // +: the selected layers go into Notion now, at the end of the column
+    const addNow = async (key) => {
+      const items = needSelection();
+      if (!items.length || state.busy) return;
+      const at = find(key);
+      state.busy = true;
       try {
-        log(`loading ${brand.name}…`);
-        const data = await api('GET', `/tables?row=${brand.id}`);
-        pulled = { brand, tables: data.tables };
-        toCode('find-linked');
-        renderPull();
-        log(`${brand.name}: ${data.tables.map((table) => `${table.title} (${table.rows.length})`).join(', ') || 'no inside table'}`, undefined, 'ok');
-      } catch (error) { log(`load: ${error.message}`, undefined, 'error'); }
-    });
-    // every linked layer on this page gets its name from its Notion row (Layer pattern rule)
-    $('ws-pull-names').addEventListener('click', async () => {
-      if (!linkedNodes.length) { log('no linked layers on this page', undefined, 'error'); return; }
-      const byBrand = {};
-      linkedNodes.forEach((node) => { if (node.link) (byBrand[node.link.brandId] = byBrand[node.link.brandId] || []).push(node); });
-      for (const brandId of Object.keys(byBrand)) {
-        try {
-          const data = await api('GET', `/tables?row=${brandId}`);
-          const rows = {};
-          data.tables.forEach((table) => table.rows.forEach((row) => { rows[row.id] = row; }));
-          byBrand[brandId].forEach((node) => {
-            const row = rows[node.link.rowId];
-            if (!row) { log(`"${node.name}": its Notion row is gone`, undefined, 'error'); return; }
-            const rules = rulesFor(node.link.db);
-            const name = fill(rules.pattern, { brand: node.link.brandName, work: row.name, layer: node.name });
-            if (name && name !== node.name) toCode('rename-node', { nodeId: node.id, name });
-          });
-        } catch (error) { log(`names: ${error.message}`, undefined, 'error'); }
-      }
+        setStatus('Exporting…');
+        const exported = await exportNodes(items.map((item) => item.id));
+        let added = 0;
+        for (const item of exported) {
+          if (item.error) { log(item.error); continue; }
+          setStatus(`Adding ${item.name}…`);
+          const result = await syncOne(item, { db: at.db, brand: at.brand.name, row: at.row.name, column: at.column, index: 9999 });
+          toCode('mark-synced', { nodeId: item.id, tag: makeTag(at.db, result.brand, result.row, result.column, result.index) });
+          added += 1;
+        }
+        await makeVariants([`${at.table.title} / ${at.row.name}`]);
+        await loadTables(at.brand, true);
+        await rescan();
+        setStatus(`${added} added`);
+        setTimeout(() => setStatus(''), 4000);
+        flash(key);
+      } catch (error) {
+        setStatus(`Add failed: ${error.message}`);
+        log('add failed', error.message);
+      } finally { state.busy = false; renderFooter(); }
+    };
+
+    // Sync Update: every Ready layer on this page
+    $('ws-sync').addEventListener('click', async () => {
+      const ready = state.tags.filter((item) => !item.synced && item.parsed);
+      if (!ready.length || state.busy) return;
+      state.busy = true;
+      let done = 0;
+      const failed = [];
+      const rows = new Set();
+      try {
+        setStatus(`Exporting ${ready.length}…`);
+        const exported = await exportNodes(ready.map((item) => item.id));
+        // replaced files first, then new ones in their number order
+        const ordered = exported.map((item) => Object.assign(item, { parsed: parseTag(item.name) })).filter((item) => item.parsed).sort((a, b) => a.parsed.index - b.parsed.index);
+        for (const item of ordered) {
+          if (item.error) { failed.push(`${item.name}: ${item.error}`); continue; }
+          setStatus(`Syncing ${done + 1} of ${ordered.length}…`);
+          try {
+            const result = await syncOne(item, item.parsed);
+            const tag = makeTag(item.parsed.db, result.brand, result.row, result.column, result.index);
+            toCode('mark-synced', { nodeId: item.id, tag });
+            rows.add(`${result.table} / ${result.row}`);
+            done += 1;
+            log(`synced ${tag}${result.replaced ? ` (replaced ${result.replaced}, kept in Previous)` : ''}`);
+          } catch (error) { failed.push(`${item.name}: ${error.message}`); log('sync failed', `${item.name}: ${error.message}`); }
+        }
+        await makeVariants(Array.from(rows));
+        for (const brand of state.brands[settings.db]) if (state.tables[brand.id]) await loadTables(brand, true);
+        await rescan();
+        setStatus(failed.length ? `${done} synced · ${failed.length} failed (see console)` : `${done} synced`);
+        if (failed.length) log('failed', failed);
+        toCode('notify', { message: `wRei Sync: ${done} synced${failed.length ? `, ${failed.length} failed` : ''}`, error: failed.length > 0 });
+        setTimeout(() => setStatus(''), 5000);
+      } catch (error) {
+        setStatus(`Sync failed: ${error.message}`);
+      } finally { state.busy = false; renderFooter(); }
     });
 
     // ---------------------------------------------------------------
-    // 9. Rules (export settings + naming)
+    // 9. Clicks
     // ---------------------------------------------------------------
-    const cellRow = (cell) => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = '<td style="width:34%"><input type="text" data-k="column"></td><td><input type="text" data-k="value"></td><td style="width:46px;text-align:center"><input type="checkbox" data-k="onlyEmpty"></td><td style="width:24px"><button class="ws-btn ws-btn--small" title="remove">×</button></td>';
-      tr.querySelector('[data-k="column"]').value = cell.column || '';
-      tr.querySelector('[data-k="value"]').value = cell.value || '';
-      tr.querySelector('[data-k="onlyEmpty"]').checked = Boolean(cell.onlyEmpty);
-      tr.querySelector('button').addEventListener('click', () => tr.remove());
-      return tr;
-    };
-    const readCells = (tableId) => Array.from(document.querySelectorAll(`#${tableId} tbody tr`)).map((tr) => ({
-      column: tr.querySelector('[data-k="column"]').value.trim(),
-      value: tr.querySelector('[data-k="value"]').value,
-      onlyEmpty: tr.querySelector('[data-k="onlyEmpty"]').checked
-    })).filter((cell) => cell.column);
-    const showRules = () => {
-      const rules = rulesFor($('ws-rules-db').value);
-      $('ws-rule-brand-from').value = rules.brandFrom;
-      $('ws-rule-pattern').value = rules.pattern;
-      $('ws-rule-table').value = rules.table;
-      $('ws-rule-match-col').value = rules.matchColumn;
-      $('ws-rule-match-val').value = rules.matchValue;
-      $('ws-rule-file-col').value = rules.fileColumn;
-      $('ws-rule-file-name').value = rules.fileName;
-      $('ws-rule-format').value = rules.format;
-      $('ws-rule-scale').value = String(rules.scale);
-      $('ws-rule-original').checked = Boolean(rules.useOriginal);
-      ['ws-rule-cells', 'ws-rule-top-cells'].forEach((id) => { document.querySelector(`#${id} tbody`).innerHTML = ''; });
-      rules.cells.forEach((cell) => document.querySelector('#ws-rule-cells tbody').appendChild(cellRow(cell)));
-      rules.topCells.forEach((cell) => document.querySelector('#ws-rule-top-cells tbody').appendChild(cellRow(cell)));
-    };
-    $('ws-rules-db').addEventListener('change', showRules);
-    $('ws-rule-add-cell').addEventListener('click', () => document.querySelector('#ws-rule-cells tbody').appendChild(cellRow({ onlyEmpty: true })));
-    $('ws-rule-add-top').addEventListener('click', () => document.querySelector('#ws-rule-top-cells tbody').appendChild(cellRow({ onlyEmpty: true })));
-    $('ws-rules-save').addEventListener('click', () => {
-      const db = $('ws-rules-db').value;
-      settings.rules[db] = {
-        brandFrom: $('ws-rule-brand-from').value, pattern: $('ws-rule-pattern').value.trim() || '{work}', table: $('ws-rule-table').value.trim(),
-        matchColumn: $('ws-rule-match-col').value.trim() || 'Name', matchValue: $('ws-rule-match-val').value.trim() || '{work}',
-        cells: readCells('ws-rule-cells'), topCells: readCells('ws-rule-top-cells'),
-        fileColumn: $('ws-rule-file-col').value.trim(), fileName: $('ws-rule-file-name').value.trim() || '{brand}-{work}',
-        format: $('ws-rule-format').value, scale: Number($('ws-rule-scale').value), useOriginal: $('ws-rule-original').checked
-      };
-      save();
-      log(`rules saved (${db})`, settings.rules[db], 'ok');
-      renderPush();
+    tree.addEventListener('click', (event) => {
+      const act = event.target.closest('.ws-act');
+      if (act) {
+        event.stopPropagation();
+        const key = act.dataset.key;
+        if (act.dataset.act === 'copy') copyTo(key, false);
+        if (act.dataset.act === 'copy-next') copyTo(key, true);
+        if (act.dataset.act === 'add') addNow(key);
+        if (act.dataset.act === 'notion') { const at = find(key); if (at.row && at.row.url) window.open(at.row.url, '_blank'); }
+        return;
+      }
+      const node = event.target.closest('.ws-node');
+      if (!node) return;
+      const key = node.dataset.key;
+      if (state.open.has(key)) state.open.delete(key); else state.open.add(key);
+      const parts = key.split('|');
+      if (parts.length === 2 && state.open.has(key)) {
+        const brand = state.brands[parts[0]].find((item) => item.id === parts[1]);
+        if (brand) loadTables(brand).catch((error) => { setStatus(error.message); });
+      }
+      render();
     });
-    $('ws-rules-reset').addEventListener('click', () => { settings.rules[$('ws-rules-db').value] = copy(defaultRules[$('ws-rules-db').value]); showRules(); log('defaults shown — press Save rules to keep them'); });
+    document.querySelectorAll('.ws-collection').forEach((button) => button.addEventListener('click', () => {
+      settings.db = button.dataset.db;
+      save();
+      render();
+      if (!state.brands[settings.db].length) loadBrands(settings.db).catch((error) => setStatus(error.message));
+    }));
+    $('ws-collapse').addEventListener('click', () => { state.open.clear(); render(); });
+    $('ws-refresh').addEventListener('click', async () => {
+      state.tables = {};
+      await loadBrands(settings.db).catch((error) => setStatus(error.message));
+      state.brands[settings.db].filter((brand) => state.open.has(`${settings.db}|${brand.id}`)).forEach((brand) => loadTables(brand).catch(() => {}));
+      toCode('scan-tags');
+    });
+    $('ws-connect').addEventListener('click', connect);
+    $('ws-settings').addEventListener('click', () => showView('connect'));
+    $('ws-close').addEventListener('click', () => toCode('close'));
 
     // ---------------------------------------------------------------
     // 10. Messages from code.js
@@ -531,31 +538,26 @@ const WreiSyncUi = {
       const payload = message.payload || {};
       switch (message.type) {
         case 'settings':
-          if (payload) settings = Object.assign(settings, payload, { rules: Object.assign(copy(defaultRules), payload.rules || {}) });
+          settings = Object.assign(settings, payload || {});
+          if (!['work', 'book'].includes(settings.db)) settings.db = 'work';
           $('ws-server').value = settings.server;
           $('ws-key').value = settings.key;
-          $('ws-file-url').value = settings.fileUrl;
-          $('ws-push-db').value = settings.pushDb || 'work';
-          $('ws-push-variants').checked = settings.variants !== false;
-          showRules();
-          log('wRei Sync ready');
-          if (settings.key) connect(); else showTab('connect');
+          if (settings.key) connect(); else showView('connect');
           break;
-        case 'command':
-          if (payload.command === 'push') showTab('push');
-          if (payload.command === 'pull') showTab('pull');
+        case 'selection': state.selection = payload.items || []; break;
+        case 'tags':
+          state.tags = (payload.items || []).map((item) => Object.assign(item, { parsed: parseTag(item.tag) }));
+          if (scanWaiter) { const done = scanWaiter; scanWaiter = null; done(); }
+          autoOpen();
+          render();
           break;
-        case 'file': fileInfo = payload; break;
-        case 'selection': selection = payload.items || []; renderPush(); break;
-        case 'exported': pushExported(payload.items || []); break;
-        case 'linked': log(payload.link ? `linked → ${payload.link.tableTitle} / ${payload.link.rowName}` : 'unlinked', undefined, 'ok'); toCode('find-linked'); break;
-        case 'linked-nodes': linkedNodes = payload.items || []; if (pulled) renderPull(); break;
-        case 'placed': log(`placed "${payload.name}" (linked to its row)`, undefined, 'ok'); toCode('find-linked'); break;
-        case 'renamed': log(`renamed → ${payload.name}`, undefined, 'ok'); break;
-        case 'error': log(payload.message, undefined, 'error'); $('ws-push-go').disabled = !selection.length; break;
+        case 'exported': if (exportWaiter) { const done = exportWaiter; exportWaiter = null; done(payload.items || []); } break;
+        case 'error': setStatus(payload.message); log('code.js error', payload.message); break;
         default: break;
       }
     };
+    // a layer renamed / changed on the canvas: refresh Synced / Ready every few seconds while open
+    setInterval(() => { if (!state.busy && document.visibilityState === 'visible' && settings.key) toCode('scan-tags'); }, 4000);
     toCode('load-settings');
   }
 };
@@ -563,4 +565,4 @@ WreiSyncUi.run();
 </script>
 </body>
 </html>
-<!-- ///////////////////////// END figma-plugin/wrei-sync/ui.html (NEW FILE — version 2.46) ///////////////////////// -->
+<!-- ///////////////////////// END figma-plugin/wrei-sync/ui.html (MODIFIED — version 2.49) ///////////////////////// -->

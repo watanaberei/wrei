@@ -1,5 +1,9 @@
 ///////////////////////// START figma-plugin/wrei-sync/code.js (NEW FILE — version 2.46) /////////////////////////
 // NEW FILE (version 2.46): figma-plugin/wrei-sync/code.js
+// MODIFIED (version 2.49): Binder (Spaces-style) — layers named with their Notion id
+//           "#Work/<brand>/<card row>/<column>/<index>" are found on the page (scan-tags), each with a small
+//           picture fingerprint so the window can tell Synced (unchanged since the last sync) from Ready
+//           (new or changed). tag-node renames a layer to its id; mark-synced stores the fingerprint.
 // Purpose : The Figma side of "wRei Sync" (the canvas work). Figma runs this file in its sandbox: it can
 //           read and change layers but has no network. Everything that talks to Notion happens in
 //           ui.html -> the local server (scripts/plugin-server.js). Same split as the Spaces plugin.
@@ -16,6 +20,9 @@
 //   { type: 'find-linked' }                             { type: 'placed', payload: { nodeId, name } }
 //   { type: 'place-image', payload: { bytes, name, link, width, height } }
 //   { type: 'rename-node', payload: { nodeId, name } }  { type: 'renamed', payload: { nodeId, name } }
+//   { type: 'scan-tags' }                               { type: 'tags', payload: { items } }        (NEW 2.49)
+//   { type: 'tag-node', payload: { nodeId, tag } }      { type: 'tagged', payload: { nodeId, name } } (NEW 2.49)
+//   { type: 'mark-synced', payload: { nodeId, print } } { type: 'selection', ... } after each change
 //   { type: 'notify', payload: { message, error } }     { type: 'command', payload: { command } }
 //                                                       { type: 'error', payload: { message } }
 
@@ -35,7 +42,9 @@ const WreiSyncPlugin = {
     const CONFIG = {
       storageKey: 'wrei-sync-settings',     // figma.clientStorage (this computer only)
       linkKey: 'wrei',                      // pluginData on a layer: { db, brandId, tableId, rowId, rowName }
-      ui: { width: 400, height: 660, themeColors: true },
+      printKey: 'wrei-print',               // NEW (version 2.49): pluginData = picture fingerprint at the last sync
+      tagPattern: /^#(work|book)\//i,      // NEW (version 2.49): layer names that are Notion ids
+      ui: { width: 375, height: 560, themeColors: false },   // MODIFIED (version 2.49): Spaces size (750 x 1000 @2x design, taller)
       ratios: { '3x2': 3 / 2, '2x3': 2 / 3, '1x1': 1, '5x3': 5 / 3, '3x5': 3 / 5 }   // the site's card shapes
     };
 
@@ -117,6 +126,30 @@ const WreiSyncPlugin = {
       const bytes = await node.exportAsync({ format, constraint: { type: 'SCALE', value: Number(exp.scale) || 2 } });
       return { bytes, ext: format === 'JPG' ? 'jpg' : 'png', original: false };
     };
+
+    ///////////////////////// START fingerprint (NEW version 2.49) /////////////////////////
+    // printOf(): a small export (1/5 size) hashed (FNV-1a) — changes whenever the picture changes
+    const printOf = async (node) => {
+      const bytes = await node.exportAsync({ format: 'PNG', constraint: { type: 'SCALE', value: 0.2 } });
+      let hash = 2166136261;
+      for (let index = 0; index < bytes.length; index += 1) { hash ^= bytes[index]; hash = Math.imul(hash, 16777619) >>> 0; }
+      return `${bytes.length}-${hash.toString(16)}`;
+    };
+    // scanTags(): every layer on this page named "#Work/..." / "#Book/..." with Synced / Ready
+    const scanTags = async () => {
+      await figma.currentPage.loadAsync();
+      const nodes = figma.currentPage.findAll((node) => CONFIG.tagPattern.test(node.name) && typeof node.exportAsync === 'function');
+      const items = [];
+      for (const node of nodes) {
+        let print = '';
+        try { print = await printOf(node); } catch (error) { print = ''; }
+        const saved = node.getPluginData(CONFIG.printKey);
+        items.push({ id: node.id, name: node.name, tag: node.name.trim(), print, synced: Boolean(print) && saved === print });
+      }
+      log('5 messages', `tagged layers on "${figma.currentPage.name}"`, { all: items.length, synced: items.filter((item) => item.synced).length });
+      return items;
+    };
+    ///////////////////////// END fingerprint (NEW version 2.49) /////////////////////////
 
     // ---------------------------------------------------------------
     // 5. Messages from ui.html
@@ -212,6 +245,30 @@ const WreiSyncPlugin = {
             post('placed', { nodeId: frame.id, name: frame.name });
             break;
           }
+          ///////////////////////// START binder messages (NEW version 2.49) /////////////////////////
+          case 'scan-tags': post('tags', { items: await scanTags() }); break;
+          case 'tag-node': {
+            // Copy: the layer's name becomes its Notion id (it syncs on Sync Update)
+            const node = await figma.getNodeByIdAsync(payload.nodeId);
+            if (!node) throw new Error('layer not found');
+            const before = node.name;
+            node.name = String(payload.tag);
+            node.setPluginData(CONFIG.printKey, '');   // not synced yet = Ready
+            node.setRelaunchData({ push: `Notion: ${payload.tag}` });
+            log('5 messages', `"${before}" -> "${node.name}"`);
+            post('tagged', { nodeId: node.id, name: node.name });
+            post('tags', { items: await scanTags() });
+            sendSelection();
+            break;
+          }
+          case 'mark-synced': {
+            const node = await figma.getNodeByIdAsync(payload.nodeId);
+            if (!node) break;
+            if (payload.tag) node.name = String(payload.tag);   // Add / append: the real index from Notion
+            node.setPluginData(CONFIG.printKey, payload.print || await printOf(node));
+            break;
+          }
+          ///////////////////////// END binder messages (NEW version 2.49) /////////////////////////
           case 'notify': figma.notify(String(payload.message || ''), { error: Boolean(payload.error), timeout: 4000 }); break;
           case 'close': figma.closePlugin(); break;
           default: log('5 messages', `unknown message "${message.type}"`);

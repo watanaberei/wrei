@@ -1,4 +1,6 @@
 ///////////////////////// START scripts/rwsNotion.js (NEW FILE — version 2.2) /////////////////////////
+// MODIFIED (version 2.55): book pages order themselves top to bottom: Order, else the name's number, else the name, else when made
+// MODIFIED (version 2.54): a Book row with no pages is left off the Books page (it showed as an empty first book)
 // MODIFIED (version 2.42): data.media = the sized copies made by scripts/notion-variants.js
 // MODIFIED (version 2.39): card Order column -> project.order (Work page order; no Order = shuffled)
 // MODIFIED (version 2.38): Site ID optional — cards match by brand + work name; new card id = <brand>-<work name>
@@ -1023,7 +1025,22 @@ const RwsNotion = {
             .map((stepRow) => ({ row: stepRow, order: Number(field(stepRow, ['Order', 'Step'])) || 0,
               files: [['Media'], ['Video', 'Videos'], ['Image', 'Picture']].map((names) => asArray(field(stepRow, names))).find((list) => list.length) || [] }))
             .filter((item) => item.files.length)
-            .sort((a, b) => a.order - b.order);
+            ///////////////////////// START auto order (MODIFIED version 2.55) /////////////////////////
+            // Pages go top to bottom without an Order column:
+            //   1. Order (when a row has one)  2. the number the name starts with ("03 Spread 02" -> 3)
+            //   3. the name, numbers read as numbers ("Spread 2" before "Spread 10")  4. when the row was made
+            .map((item) => Object.assign(item, {
+              name: String(titleOf(item.row) || '').trim(),   // the title column, whatever it is called
+              made: Date.parse(item.row.created_time || '') || 0
+            }))
+            .sort((a, b) => {
+              if (a.order || b.order) { if (!a.order) return 1; if (!b.order) return -1; if (a.order !== b.order) return a.order - b.order; }
+              const lead = (text) => { const hit = /^\s*(\d+)/.exec(text); return hit ? Number(hit[1]) : Infinity; };
+              if (lead(a.name) !== lead(b.name)) return lead(a.name) - lead(b.name);
+              const byName = a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+              return byName || a.made - b.made;
+            });
+            ///////////////////////// END auto order (MODIFIED version 2.55) /////////////////////////
           const steps = [];
           for (const item of published) {
             const src = await saveFile(item.files[0].url, `book-${book.id}-step-${String(item.order).padStart(2, '0')}`);
@@ -1036,6 +1053,11 @@ const RwsNotion = {
           // MODIFIED (version 2.37): the cover picture = the first picture page (a video page is skipped)
           const firstPicture = (book.steps || []).find((step) => !(step && step.video));
           if (!book.thumbnail || !book.thumbnail.src) book.thumbnail = { src: firstPicture ? (firstPicture.src || firstPicture) : null };
+          ///////////////////////// START empty books (NEW version 2.54) /////////////////////////
+          // a Book row with no pages yet (e.g. a row made by mistake, "01 Front cover") is left off the
+          // Books page — it was shown first as an empty book and pushed the real ones down
+          if (!(book.steps || []).length) { bookReport.push(`${book.id}: left out — no pages with Media yet`); continue; }
+          ///////////////////////// END empty books (NEW version 2.54) /////////////////////////
           notionBooks.push(book);
           bookReport.push(`${book.id}${isNew ? ' (NEW)' : ''}: ${steps.length ? `${steps.length} page(s) from Notion` : 'no published pages with Media'}${book.prototype ? ' + prototype' : ''}`);
         }

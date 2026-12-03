@@ -1,5 +1,7 @@
 ///////////////////////// START figma-plugin/wrei-sync/code.js (NEW FILE — version 2.46) /////////////////////////
 // NEW FILE (version 2.46): figma-plugin/wrei-sync/code.js
+// MODIFIED (version 2.50): a layer that moves (video fill or animation) and is a top-level frame is exported
+//           as an MP4 (Figma's video export) instead of a still; a moving layer inside a frame says so
 // MODIFIED (version 2.49): Binder (Spaces-style) — layers named with their Notion id
 //           "#Work/<brand>/<card row>/<column>/<index>" are found on the page (scan-tags), each with a small
 //           picture fingerprint so the window can tell Synced (unchanged since the last sync) from Ready
@@ -115,7 +117,42 @@ const WreiSyncPlugin = {
     //    exp = { format: 'PNG' | 'JPG', scale: 1 | 2 }
     //    A layer whose fill is one picture sends that picture's own bytes (no re-render), like Spaces.
     // ---------------------------------------------------------------
+    ///////////////////////// START video export (NEW version 2.50) /////////////////////////
+    // movesOf(): does the layer (or anything inside it) play — a video fill or keyframes / animation styles?
+    const movesOf = (node) => {
+      const own = (item) => {
+        try {
+          const fills = 'fills' in item && Array.isArray(item.fills) ? item.fills : [];
+          if (fills.some((fill) => fill.type === 'VIDEO' && fill.visible !== false)) return true;
+          if (item.manualKeyframeTracks && Object.keys(item.manualKeyframeTracks).length) return true;
+          if (item.animationStyles && item.animationStyles.length) return true;
+        } catch (error) { return false; }   // motion APIs not available -> fills only
+        return false;
+      };
+      if (own(node)) return true;
+      return 'findOne' in node ? Boolean(node.findOne((child) => own(child))) : false;
+    };
+    // MP4 export needs a TOP-LEVEL frame (a frame placed directly on the page) — Figma's rule
+    const exportVideo = async (node, exp) => {
+      const isTop = node.parent && node.parent.type === 'PAGE' && (node.type === 'FRAME' || node.type === 'COMPONENT' || node.type === 'INSTANCE');
+      if (!isTop) return { note: 'moves, but only a top-level frame can be exported as video — a still was sent (put it in its own frame on the page)' };
+      const bytes = await node.exportAsync({ format: 'MP4', fps: Number(exp.fps) || 30, quality: 'HIGH' });
+      return { bytes, ext: 'mp4', original: false };
+    };
+    ///////////////////////// END video export (NEW version 2.50) /////////////////////////
     const exportNode = async (node, exp) => {
+      // NEW (version 2.50): moving layers -> MP4 (falls back to a still when Figma cannot encode it)
+      let videoNote = '';
+      if (exp.video !== false && movesOf(node)) {
+        try {
+          const video = await exportVideo(node, exp);
+          if (video.bytes) { log('4 export', `${node.name}: MP4 ${Math.round(video.bytes.length / 1024)} KB`); return video; }
+          videoNote = video.note;
+        } catch (error) {
+          videoNote = `video export failed (${error.message}) — a still was sent`;
+        }
+        log('4 export', `${node.name}: ${videoNote}`);
+      }
       const fills = 'fills' in node && Array.isArray(node.fills) ? node.fills.filter((fill) => fill.visible !== false) : [];
       if (exp.useOriginal && fills.length === 1 && fills[0].type === 'IMAGE' && fills[0].imageHash && (!('children' in node) || !node.children.length)) {
         const image = figma.getImageByHash(fills[0].imageHash);
@@ -124,7 +161,7 @@ const WreiSyncPlugin = {
       }
       const format = exp.format === 'JPG' ? 'JPG' : 'PNG';
       const bytes = await node.exportAsync({ format, constraint: { type: 'SCALE', value: Number(exp.scale) || 2 } });
-      return { bytes, ext: format === 'JPG' ? 'jpg' : 'png', original: false };
+      return { bytes, ext: format === 'JPG' ? 'jpg' : 'png', original: false, note: videoNote || undefined };   // MODIFIED (version 2.50): + note
     };
 
     ///////////////////////// START fingerprint (NEW version 2.49) /////////////////////////
@@ -180,7 +217,7 @@ const WreiSyncPlugin = {
               const info = describe(node);
               try {
                 const exported = await exportNode(node, payload.exp || {});
-                items.push(Object.assign(info, { bytes: exported.bytes, ext: exported.ext, original: exported.original }));
+                items.push(Object.assign(info, { bytes: exported.bytes, ext: exported.ext, original: exported.original, note: exported.note }));   // MODIFIED (version 2.50): + note
                 log('4 export', `${node.name}: ${Math.round(exported.bytes.length / 1024)} KB ${exported.ext}${exported.original ? ' (original picture)' : ''}`);
               } catch (error) {
                 items.push(Object.assign(info, { error: `export failed: ${error.message}` }));

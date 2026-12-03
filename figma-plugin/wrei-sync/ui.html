@@ -1,5 +1,7 @@
 <!-- ///////////////////////// START figma-plugin/wrei-sync/ui.html (MODIFIED — version 2.49) ///////////////////////// -->
 <!-- NEW FILE (version 2.46): figma-plugin/wrei-sync/ui.html
+     MODIFIED (version 2.50): moving layers (video fill / animation) go up as MP4 (code.js); a layer that
+       could only be sent as a still is counted in the footer ("1 sent as a still") and named in the console
      MODIFIED (version 2.49): rebuilt as a simple Binder, after the Spaces design (Figma "[W] Figma Spaces",
        Binder 40000269:34927, Connect 40000269:34687). The version 2.46 Push / Pull / Rules tabs are
        replaced (they are in git history: commit 7352a86).
@@ -406,7 +408,9 @@ const WreiSyncUi = {
     };
 
     // one upload: a layer -> its place in Notion (returns the server answer)
+    let stills = [];   // NEW (version 2.50): moving layers that went up as a still (not a top-level frame)
     const syncOne = async (item, place) => {
+      if (item.note) { stills.push(item.name); log(`${item.name}: ${item.note}`); }   // NEW (version 2.50)
       const fileName = `${slug(place.brand)}-${slug(place.row)}-${place.index}.${item.ext}`;
       return api('POST', '/sync', { db: place.db, brand: place.brand, row: place.row, column: place.column, index: place.index, file: { name: fileName, base64: toBase64(item.bytes) } });
     };
@@ -478,7 +482,8 @@ const WreiSyncUi = {
         await makeVariants(Array.from(rows));
         for (const brand of state.brands[settings.db]) if (state.tables[brand.id]) await loadTables(brand, true);
         await rescan();
-        setStatus(failed.length ? `${done} synced · ${failed.length} failed (see console)` : `${done} synced`);
+        setStatus(`${done} synced${failed.length ? ` · ${failed.length} failed` : ''}${stills.length ? ` · ${stills.length} sent as a still` : ''}${failed.length || stills.length ? ' (see console)' : ''}`);   // MODIFIED (version 2.50)
+        stills = [];
         if (failed.length) log('failed', failed);
         toCode('notify', { message: `wRei Sync: ${done} synced${failed.length ? `, ${failed.length} failed` : ''}`, error: failed.length > 0 });
         setTimeout(() => setStatus(''), 5000);

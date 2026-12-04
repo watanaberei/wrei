@@ -1,5 +1,6 @@
 ///////////////////////// START scripts/plugin-server.js (NEW FILE — version 2.46) /////////////////////////
 // NEW FILE (version 2.46): scripts/plugin-server.js
+// MODIFIED (version 2.53): a browser at / gets a short note, debugger probes (/json/version) are not logged, accepted plugin calls are logged
 // MODIFIED (version 2.52): /tables also lists the row's child pages; /sync takes the table name and makes
 //           the card row when it does not exist yet (the plugin's + / Copy on a table = a NEW row)
 // MODIFIED (version 2.49): + POST /sync (one picture into its exact place: brand / card row / column / index),
@@ -54,7 +55,7 @@ const RwsPluginServer = {
     const configFile = path.join(rootDir, 'notion.config.json');
     const fileConfig = fs.existsSync(configFile) ? JSON.parse(fs.readFileSync(configFile, 'utf8')) : {};
     const settings = Object.assign({
-      version: '2.52.0',
+      version: '2.53.0',
       host: '127.0.0.1',                                   // this Mac only
       port: Number(process.env.PLUGIN_PORT) || 3100,       // Spaces uses 3000, so 3100 here
       token: process.env.NOTION_TOKEN || fileConfig.token || '',
@@ -545,7 +546,26 @@ const RwsPluginServer = {
     const server = http.createServer(async (req, res) => {
       const parsed = new URL(req.url, `http://${settings.host}`);
       if (req.method === 'OPTIONS') { res.writeHead(204, corsHeaders()); res.end(); return; }
-      if (!keyMatches(req.headers['x-plugin-key'])) { log(`refused ${req.method} ${parsed.pathname} (wrong or missing pairing key)`); sendJson(res, 401, { error: 'Wrong pairing key — copy "pluginKey" from notion.config.json into the plugin' }); return; }
+      ///////////////////////// START visitors without the key (NEW version 2.53) /////////////////////////
+      // - a browser opening http://localhost:3100 gets a short plain note (no Notion data, no key)
+      // - developer-tool probes (/json/version, /json/list, /favicon.ico ... from Chrome / VS Code /
+      //   Figma looking for a debugger on this port) get a silent 404 instead of a "refused" line
+      // - everything else without the right key is still refused and logged
+      const hasKey = keyMatches(req.headers['x-plugin-key']);
+      if (!hasKey && req.method === 'GET' && parsed.pathname === '/') {
+        res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+        res.end(`wRei Sync server ${settings.version} is running.\nOpen the wRei Sync plugin in Figma (Plugins > Development > wRei Sync) and paste the pairing key from this terminal into its Connect tab.\n`);
+        log('Browser visit to / — this page is only for the Figma plugin (answered with a short note)');
+        return;
+      }
+      if (!hasKey && req.method === 'GET' && /^\/(json(\/.*)?|favicon\.ico|robots\.txt)$/.test(parsed.pathname)) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('not found');
+        return;
+      }
+      ///////////////////////// END visitors without the key (NEW version 2.53) /////////////////////////
+      if (!hasKey) { log(`refused ${req.method} ${parsed.pathname} (wrong or missing pairing key)`); sendJson(res, 401, { error: 'Wrong pairing key — copy "pluginKey" from notion.config.json into the plugin' }); return; }
+      log(`plugin ${req.method} ${parsed.pathname}${parsed.search ? ` ${parsed.search.slice(0, 80)}` : ''}`);   // NEW (version 2.53): shows the plugin is connected
       try {
         if (req.method === 'GET' && parsed.pathname === '/health') return sendJson(res, 200, { ok: true, version: settings.version, databases: { work: Boolean(settings.databases.work), book: Boolean(settings.databases.book) } });
         if (req.method === 'GET' && parsed.pathname === '/brands') return sendJson(res, 200, await handleBrands(parsed.searchParams));

@@ -116,14 +116,19 @@ const RwsGlobal = {
     ///////////////////////// START layout (MODIFIED v4) /////////////////////////
     layout: ({   // MODIFIED (v9): not frozen — apply() refreshes it from css/global.css
       navHeight: 60,      // bottom nav height (v3: 80px top nav)
-      navPosition: 'bottom', // NEW (v4): 'bottom' | 'top'
+      navPosition: 'top',    // NEW (v4): 'bottom' | 'top' — MODIFIED (version 2.59, Figma Nav04 628:74240): back at the TOP
       contentTop: 150,    // board starts this far from the top (Figma pt-[150px])
       modalTop: 0,        // project page now fills the screen (was 75)
       chipGap: 1,         // gap between chips (Figma gap-px)
       navGap: 5,          // padding around the nav row (Figma p-[5px])
       tabGap: 1,          // gap between page tabs (Figma gap-px)
       showBooked: true,   // status pill ("Available for work") — v7: top-right on desktop
-      statusFollowsBoard: true // NEW (v7): the pill pans with the cards
+      statusFollowsBoard: false, // NEW (v7): the pill pans with the cards — MODIFIED (version 2.59, Figma 143:301659): fixed bottom-right
+      ///////////////////////// START scroll bars (NEW version 2.59) /////////////////////////
+      // Figma Work 143:301659: 5px ink bars flush with the bottom edge (across) and the right edge
+      // (down), round ends; length = how much of the board is on screen (rwsCanvas.js paint())
+      scrollBars: true
+      ///////////////////////// END scroll bars (NEW version 2.59) /////////////////////////
     }),
     ///////////////////////// END layout (MODIFIED v4) /////////////////////////
 
@@ -170,8 +175,13 @@ const RwsGlobal = {
     ///////////////////////// START features (NEW version 2.18) /////////////////////////
     // Switch whole pages on / off without deleting their code
     features: Object.freeze({
-      brandsPage: false   // NEW (version 2.18): Brands tab + #/brands hidden (code kept: templates/rwsBrands.js,
+      brandsPage: false,  // NEW (version 2.18): Brands tab + #/brands hidden (code kept: templates/rwsBrands.js,
                           //   rwsShell.js brand cells, card.css "brand cell"). true = show it again.
+      ///////////////////////// START info page off (NEW version 2.59) /////////////////////////
+      // Figma Nav04 628:74240: the nav is Work / Clients / Books — the Info tab and #/info are
+      // switched off (code kept: templates/rwsInfo.js, rwsShell.js info stacks). true = show it again.
+      infoPage: false
+      ///////////////////////// END info page off (NEW version 2.59) /////////////////////////
     }),
     ///////////////////////// END features (NEW version 2.18) /////////////////////////
     ///////////////////////// START brand cell (NEW version 2.15) /////////////////////////

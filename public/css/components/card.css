@@ -807,4 +807,55 @@ video.rws-book__step { object-fit: contain; object-position: 50% 50%; }
 .rws-card--video-thumb .rws-card__video.wroader:not(.is-wloaded) { opacity: 0; }
 /* the hover video keeps its own fade (it is not a wRoader item) */
 /* ///////////////////////// END wRoader (NEW version 2.39) ///////////////////////// */
+/* ///////////////////////// START brand badge (NEW version 2.59, Figma 351:132449) ///////////////////////// */
+/* every card's brand pill = the "Clients" badge: light #f1f2f7, 10px corners, 40px, logo 15px +
+   12px name. Board sizes are divided by the board scale so they stay the same on every screen. */
+.rws-card .rws-card__brand,
+.rws-card.rws-card--title-always .rws-card__brand,
+.rws-card.rws-card--image-only:hover .rws-card__brand,
+.rws-card.rws-card--image-only.is-hovered .rws-card__brand,
+.rws-card:hover .rws-card__brand,
+.rws-card.is-hovered .rws-card__brand {
+  box-sizing: border-box;
+  height: var(--size-badge);
+  gap: var(--gap-badge);
+  padding: 0 var(--padding-badge-x);
+  border-radius: var(--radius-badge);
+  background: var(--color-badge);
+  color: var(--color-badge-ink);
+  font-size: var(--font-size-badge);
+  line-height: var(--line-height-badge);
+}
+.rws-card .rws-card__brand-icon,
+.rws-card:hover .rws-card__brand-icon,
+.rws-card.is-hovered .rws-card__brand-icon,
+.rws-card.rws-card--title-always .rws-card__brand-icon { width: var(--size-badge-logo); height: var(--size-badge-logo); filter: none; }
+.rws-board .rws-card .rws-card__brand,
+.rws-board .rws-card:hover .rws-card__brand,
+.rws-board .rws-card.is-hovered .rws-card__brand {
+  height: calc(var(--size-badge) / var(--rws-board-scale));
+  gap: calc(var(--gap-badge) / var(--rws-board-scale));
+  padding: 0 calc(var(--padding-badge-x) / var(--rws-board-scale));
+  border-radius: calc(var(--radius-badge) / var(--rws-board-scale));
+  font-size: calc(var(--font-size-badge) / var(--rws-board-scale));
+  line-height: calc(var(--line-height-badge) / var(--rws-board-scale));
+}
+.rws-board .rws-card .rws-card__brand-icon {
+  width: calc(var(--size-badge-logo) / var(--rws-board-scale));
+  height: calc(var(--size-badge-logo) / var(--rws-board-scale));
+}
+/* ///////////////////////// END brand badge (NEW version 2.59) ///////////////////////// */
+/* ///////////////////////// START mobile logo only (NEW version 2.59) ///////////////////////// */
+/* Phones (no hover): every card shows its brand badge at rest, LOGO ONLY — a round light badge
+   top-left (the name, subtitle and tags stay hidden). A brand with no logo keeps its name. */
+.rws-is-mobile .rws-card--image-only .rws-card__details { opacity: 1; pointer-events: auto; }
+.rws-is-mobile .rws-card .rws-card__subtitle { display: none; }
+.rws-is-mobile .rws-card .rws-card__brand-icon + .rws-card__brand-name { display: none; }
+.rws-is-mobile .rws-board .rws-card .rws-card__brand:has(.rws-card__brand-icon) {
+  width: calc(var(--size-badge) / var(--rws-board-scale));
+  padding: 0;
+  justify-content: center;
+  border-radius: var(--radius-round);
+}
+/* ///////////////////////// END mobile logo only (NEW version 2.59) ///////////////////////// */
 /* ///////////////////////// END public/css/components/card.css (MODIFIED) ///////////////////////// */

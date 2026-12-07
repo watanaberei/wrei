@@ -96,7 +96,8 @@ const RwsNav = {
     Object.entries(data.pages || {}).forEach(([pageId, page]) => {
       ///////////////////////// START hidden pages (NEW version 2.18) /////////////////////////
       // a page switched off in RwsGlobal.values.features (or "hidden": true in projects.json) gets no tab
-      if (page.hidden || (pageId === 'brands' && !RwsGlobal.values.features.brandsPage)) {
+      // MODIFIED (version 2.59): + Info (RwsGlobal.values.features.infoPage)
+      if (page.hidden || (pageId === 'brands' && !RwsGlobal.values.features.brandsPage) || (pageId === 'info' && !RwsGlobal.values.features.infoPage)) {
         RwsLog.log(FILE, `Tab hidden: "${pageId}"`);
         return;
       }
@@ -148,9 +149,10 @@ const RwsNav = {
     moreButton.setAttribute('aria-expanded', 'false');
     moreButton.setAttribute('aria-label', 'Show all tags');
     // MODIFIED (v8): chevron (Figma Frame 2147226044); the "+" only showed on v6 desktop
+    // MODIFIED (version 2.59, Figma Nav04 628:74294): a 13px "+" again (turns into "x" when open)
     moreButton.innerHTML =
-      '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true">' +
-      '<path d="M1 14.5L10 5.5L19 14.5" stroke="currentColor" stroke-width="1"/></svg>';
+      '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true">' +
+      '<path d="M7 0.5V13.5M0.5 7H13.5" stroke="currentColor" stroke-width="1"/></svg>';
     moreButton.addEventListener('click', () => {
       const expanded = !bar.classList.contains('is-expanded');
       bar.classList.toggle('is-expanded', expanded);

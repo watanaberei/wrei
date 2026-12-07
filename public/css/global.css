@@ -198,6 +198,10 @@
   --size-close-frame: 79px;          /* close button frame */
   --size-close-mobile: 70px;
   --size-icon-l: 30px;               /* icons inside round buttons */
+  --size-scrollbar: 5px;             /* NEW (version 2.59, Figma Work 143:301659): board scroll bars (bottom + right edge) */
+  --size-nav-more: 39px;             /* NEW (version 2.59, Figma Nav04 628:74345): mobile round "+" */
+  --size-nav-plus: 13px;             /* NEW (version 2.59): the "+" inside it */
+  --size-nav-dot: 9px;               /* NEW (version 2.59, Figma Nav04): dot before each tab name */
   --size-icon: 20px;                 /* logos, tool icons */
   --size-icon-s: 15px;
   --size-icon-xs: 10px;              /* arrow glyph, status dot */
@@ -587,4 +591,21 @@ button {
   cursor: pointer;
 }
 /* ///////////////////////// END load notice (NEW version 2.40) ///////////////////////// */
+/* ///////////////////////// START version 2.59 tokens (NEW version 2.59) ///////////////////////// */
+:root {
+  --color-scrollbar: var(--color-ink-e06);   /* Figma 143:301659: #151615 bars */
+  /* brand badge = Figma "Clients" component 351:132449 (same look as the nav pills):
+     #f1f2f7, 10px corners, 40px tall, 15px in, 15px logo, 2.5px gap, 12px #091110 name */
+  --color-badge: var(--color-bse-e04);
+  --color-badge-ink: #091110;
+  --radius-badge: 10px;
+  --size-badge: var(--size-chip);
+  --size-badge-logo: 15px;
+  --padding-badge-x: 15px;
+  --gap-badge: 2.5px;
+  --font-size-badge: 12px;
+  --line-height-badge: 15px;
+  --z-scrollbar: 18;                         /* over the cards, under the nav (20) */
+}
+/* ///////////////////////// END version 2.59 tokens (NEW version 2.59) ///////////////////////// */
 /* ///////////////////////// END public/css/global.css (MODIFIED) ///////////////////////// */

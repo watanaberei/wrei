@@ -449,8 +449,9 @@ const RwsCanvas = {
       const viewWidth = viewportEl.clientWidth;
       // MODIFIED (v4): the bottom nav also covers the board
       // MODIFIED (v6): mobile uses its own top offset + bottom chip row height
+      // MODIFIED (version 2.59): the chip row only covers the board when the nav is at the bottom
       const viewHeight = isMobile()
-        ? viewportEl.clientHeight - G.mobile.contentTop - G.mobile.navHeight
+        ? viewportEl.clientHeight - G.mobile.contentTop - (G.layout.navPosition === 'bottom' ? G.mobile.navHeight : 0)
         : viewportEl.clientHeight - G.layout.contentTop
           - (G.layout.navPosition === 'bottom' ? G.layout.navHeight : 0);
       const boardScale = getScale();          // NEW (v8): board drawn at this scale
@@ -468,10 +469,49 @@ const RwsCanvas = {
       pan.targetY = Math.max(bounds.minY, Math.min(bounds.maxY, pan.targetY));
     };
 
+    ///////////////////////// START scroll bars (NEW version 2.59) /////////////////////////
+    // Figma Work 143:301659: two 5px ink bars — across the bottom edge and down the right edge.
+    // Each bar's length is the share of the board that fits on screen; its place follows the pan.
+    // An axis the board does not overflow shows no bar. (G.layout.scrollBars false = no bars)
+    const scrollBars = {};
+    if (G.layout.scrollBars) {
+      ['x', 'y'].forEach((axis) => {
+        const bar = document.createElement('div');
+        bar.className = `rws-scrollbar rws-scrollbar--${axis}`;
+        bar.setAttribute('aria-hidden', 'true');
+        viewportEl.appendChild(bar);
+        scrollBars[axis] = bar;
+      });
+      RwsLog.log(FILE, 'Scroll bars added (bottom + right edge)');
+    }
+    let lastBarLog = '';
+    const paintScrollBars = () => {
+      if (!scrollBars.x) return;
+      const bounds = getBounds();
+      const viewW = viewportEl.clientWidth;
+      const viewH = viewportEl.clientHeight;
+      const minLength = G.layout.scrollBarMin || 40;
+      const place = (bar, range, view, current, axis) => {
+        if (range < 1 || view <= 0) { bar.hidden = true; return; }
+        bar.hidden = false;
+        const length = Math.max(minLength, view * (view / (view + range)));
+        const offset = Math.max(0, Math.min(1, -current / range)) * (view - length);
+        if (axis === 'x') { bar.style.width = `${length}px`; bar.style.transform = `translate3d(${offset}px, 0, 0)`; }
+        else { bar.style.height = `${length}px`; bar.style.transform = `translate3d(0, ${offset}px, 0)`; }
+      };
+      place(scrollBars.x, -bounds.minX, viewW, pan.currentX, 'x');
+      place(scrollBars.y, -bounds.minY, viewH, pan.currentY, 'y');
+      const state = `${scrollBars.x.hidden ? '-' : 'x'}${scrollBars.y.hidden ? '-' : 'y'}`;
+      if (state !== lastBarLog) { lastBarLog = state; RwsLog.log(FILE, 'Scroll bars', { across: !scrollBars.x.hidden, down: !scrollBars.y.hidden }); }
+    };
+    window.addEventListener('resize', () => requestAnimationFrame(paintScrollBars));
+    ///////////////////////// END scroll bars (NEW version 2.59) /////////////////////////
+
     const paint = () => {
       boardEl.style.transform = `translate3d(${pan.currentX}px, ${pan.currentY}px, 0) scale(${getScale()})`;   // MODIFIED (v8)
       // NEW (v7): the status pill rides along with the cards
       followEls.forEach((el) => { el.style.transform = `translate3d(${pan.currentX}px, ${pan.currentY}px, 0)`; });
+      paintScrollBars();   // NEW (version 2.59)
     };
 
     // Ease current -> target each animation frame, then stop when close enough

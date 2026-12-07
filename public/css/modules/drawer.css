@@ -413,4 +413,22 @@
 .rws-drawer__client-pill { box-sizing: border-box; height: var(--size-chip); }
 .rws-drawer__tags { gap: 0; }   /* Figma 492:70520: tags touch */
 /* ///////////////////////// END 40px (NEW version 2.58) ///////////////////////// */
+/* ///////////////////////// START brand badge (NEW version 2.59, Figma 351:132449) ///////////////////////// */
+/* the brand pill of a page (header bar / drawer) = the same light "Clients" badge as the cards */
+.rws-drawer .rws-drawer__client-pill,
+.rws-drawer.is-open .rws-drawer__client-pill,
+.rws-drawer--header .rws-drawer__client-pill {
+  height: var(--size-badge);
+  gap: var(--gap-badge);
+  padding: 0 var(--padding-badge-x);
+  border-radius: var(--radius-badge);
+  background: var(--color-badge);
+  color: var(--color-badge-ink);
+  font-size: var(--font-size-badge);
+  line-height: var(--line-height-badge);
+}
+.rws-drawer .rws-drawer__client-icon,
+.rws-drawer.is-open .rws-drawer__client-icon,
+.rws-drawer--header .rws-drawer__client-icon { width: var(--size-badge-logo); height: var(--size-badge-logo); filter: none; }
+/* ///////////////////////// END brand badge (NEW version 2.59) ///////////////////////// */
 /* ///////////////////////// END public/css/modules/drawer.css (MODIFIED) ///////////////////////// */

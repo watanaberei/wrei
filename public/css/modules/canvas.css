@@ -117,4 +117,20 @@
 }
 /* ///////////////////////// END bio = header style (NEW version 2.26) ///////////////////////// */
 /* ///////////////////////// END intro (NEW version 2) ///////////////////////// */
+/* ///////////////////////// START scroll bars (NEW version 2.59) ///////////////////////// */
+/* Figma Work 143:301659: 5px #151615 bars with round ends, flush with the bottom edge (across)
+   and the right edge (down). rwsCanvas.js sets each bar's length + place from the pan. */
+.rws-scrollbar {
+  position: absolute;
+  z-index: var(--z-scrollbar);
+  border-radius: var(--radius-round);
+  background: var(--color-scrollbar);
+  pointer-events: none;
+  will-change: transform;
+}
+.rws-scrollbar[hidden] { display: none; }
+.rws-scrollbar--x { left: 0; bottom: 0; height: var(--size-scrollbar); }
+.rws-scrollbar--y { top: 0; right: 0; width: var(--size-scrollbar); }
+body.rws-modal-open .rws-scrollbar { opacity: 0; }
+/* ///////////////////////// END scroll bars (NEW version 2.59) ///////////////////////// */
 /* ///////////////////////// END public/css/modules/canvas.css (MODIFIED) ///////////////////////// */

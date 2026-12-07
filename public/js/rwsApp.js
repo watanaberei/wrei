@@ -261,6 +261,14 @@ const RwsApp = {
         window.location.hash = G.routes.clients;
         return;
       }
+      ///////////////////////// START info page off (NEW version 2.59) /////////////////////////
+      // #/info while the Info page is switched off -> Work (#/work)
+      if (pageId === 'info' && !G.features.infoPage) {
+        RwsLog.log(FILE, 'Info page is switched off (G.features.infoPage) -> Work');
+        window.location.hash = G.routes.works;
+        return;
+      }
+      ///////////////////////// END info page off (NEW version 2.59) /////////////////////////
       ///////////////////////// END hidden pages (NEW version 2.18) /////////////////////////
       lastPageHash = G.routes[pageId];
       if (pageId === currentRoute) return;

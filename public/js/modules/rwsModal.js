@@ -766,7 +766,12 @@ const RwsModal = {
         peek.style.width = `${Math.round(card.width * scale)}px`;
         peek.style.height = `${Math.round(card.mediaHeight * scale)}px`;
         fill(peek, card, true);   // MODIFIED (version 2.30): the card's video plays (was the still)
-        RwsLog.log(FILE, `Hero peek -> ${which} "${card.id}"`, { w: peek.style.width, h: peek.style.height });
+        ///////////////////////// START peek side (NEW version 2.59) /////////////////////////
+        // Figma 628:85760: Previous peeks in the bottom-LEFT corner, Next in the bottom-RIGHT
+        peekTrack.classList.toggle('rws-hero__peek-track--previous', which === 'previous');
+        peekTrack.classList.toggle('rws-hero__peek-track--next', which !== 'previous');
+        ///////////////////////// END peek side (NEW version 2.59) /////////////////////////
+        RwsLog.log(FILE, `Hero peek -> ${which} "${card.id}" (${which === 'previous' ? 'bottom-left' : 'bottom-right'})`, { w: peek.style.width, h: peek.style.height });
       };
       const showCard = (index) => {
         heroIndex = (index + heroCards.length) % heroCards.length;

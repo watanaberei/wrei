@@ -286,4 +286,41 @@ html:not(.rws-is-mobile) .rws-nav-bottom__pages::after {
   background: var(--color-bse-e05);
 }
 /* ///////////////////////// END nav 03 (NEW version 2.58) ///////////////////////// */
+/* ///////////////////////// START nav 04 (NEW version 2.59, Figma Nav04 628:74240) ///////////////////////// */
+/* The nav is back at the TOP of the screen: Work / Clients / Books (Info is off — global.js
+   features.infoPage), a 20px gap with a hairline, then the page's tags. Tabs and tags are
+   #f4f5f8 (E03); tabs have 5px corners, tags are fully round. Phones: tabs + a 39px round "+"
+   on the right; the "+" opens the tag tray DOWNWARDS and pushes the page down. */
+.rws-nav-bottom { top: 0; bottom: auto; }
+.rws-nav-bottom__bar { align-items: flex-start; }
+.rws-nav-bottom__page { border-radius: var(--radius-small); background: var(--color-bse-e03); }
+.rws-nav-bottom__page:not(.is-active):not(.is-disabled):hover { background: var(--color-hover); }
+.rws-nav-bottom__tags .rws-chip:not(.is-active) { background: var(--color-bse-e03); }
+.rws-nav-bottom__tags .rws-chip { border-radius: var(--radius-round); }
+/* tabs: a 9px dot before the name, 3px apart (Figma Nav04 label: dot + text) — white on the active tab */
+.rws-nav-bottom__page .rws-tab__label { display: inline-flex; align-items: center; gap: var(--spacer-xs); }
+.rws-nav-bottom__page .rws-tab__label::before {
+  content: "";
+  flex-shrink: 0;
+  width: var(--size-nav-dot);
+  height: var(--size-nav-dot);
+  border-radius: var(--radius-circle);
+  background: currentColor;
+}
+/* the searched tag moves under the nav (the nav owns the top row now) */
+.rws-search-slot { top: calc(var(--size-chip) + var(--spacer01) * 3); }
+/* phones */
+.rws-is-mobile .rws-nav-bottom__bar { padding: var(--spacer01) var(--spacer03) var(--spacer01) var(--spacer01); }
+.rws-is-mobile .rws-nav-bottom__more {
+  width: var(--size-nav-more);
+  height: var(--size-nav-more);
+  background: var(--color-bse-e03);
+}
+.rws-is-mobile .rws-nav-bottom__more svg { width: var(--size-nav-plus); height: var(--size-nav-plus); }
+.rws-is-mobile .rws-nav-bottom__bar.is-expanded { position: relative; align-items: start; }
+.rws-is-mobile .rws-nav-bottom__bar.is-expanded .rws-nav-bottom__more svg { transform: rotate(45deg); }
+/* the open tray pushes the page DOWN (was up when the nav sat at the bottom) */
+.rws-is-mobile .rws-viewport,
+.rws-is-mobile .rws-booked { translate: 0 var(--rws-nav-push); }
+/* ///////////////////////// END nav 04 (NEW version 2.59) ///////////////////////// */
 /* ///////////////////////// END public/css/modules/nav.css (MODIFIED) ///////////////////////// */

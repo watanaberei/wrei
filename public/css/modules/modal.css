@@ -910,4 +910,44 @@ html:not(.rws-is-mobile) .rws-hero--carousel .rws-modal__caption-track { padding
 /* the card shows a pointer; "Preview Figma ↗" follows it (rwsCursorTip.js) */
 .rws-explore--preview:not(.is-open) .rws-explore__preview { cursor: pointer; }
 /* ///////////////////////// END version 2.58 ///////////////////////// */
+/* ///////////////////////// START details interactions (NEW version 2.59, Figma 628:85760) ///////////////////////// */
+/* Previous / Next: the 25% thumbnail sits 5px in — bottom-LEFT for Previous, bottom-RIGHT for Next
+   (rwsModal.js sets the side class as the pointer crosses the middle of the picture) */
+html:not(.rws-is-mobile) .rws-hero__peek-track { padding: var(--spacer01); }
+html:not(.rws-is-mobile) .rws-hero__peek-track .rws-hero__peek { bottom: var(--spacer01); }
+.rws-hero__peek-track.rws-hero__peek-track--previous { align-items: flex-start; }
+.rws-hero__peek-track.rws-hero__peek-track--next { align-items: flex-end; }
+/* the image subtext is anchored UNDER the brand badge (top-left): header 50px + 50px gap + 5px,
+   and stays there while the picture scrolls (sticky in its track), then leaves with it */
+:root { --rws-caption-top: calc(var(--size-chip) + var(--spacer01) * 2 + var(--spacer10) + var(--spacer01)); }
+html:not(.rws-is-mobile) .rws-modal__caption-track,
+html:not(.rws-is-mobile) .rws-hero--carousel .rws-modal__caption-track {
+  justify-content: flex-start;
+  padding: var(--rws-caption-top) var(--spacer01) var(--spacer01);
+}
+html:not(.rws-is-mobile) .rws-modal__caption-track .rws-modal__caption.rws-modal__caption--hero,
+html:not(.rws-is-mobile) .rws-hero--carousel .rws-modal__caption-track .rws-modal__caption.rws-modal__caption--hero {
+  top: var(--rws-caption-top);
+  bottom: auto;
+  left: auto;
+}
+/* header (Figma 628:85815): 5px in, 50px tall — brand badge on the LEFT, tags pushed to the RIGHT,
+   a 10px gap with a hairline, then the 40px round close 5px from the corner */
+html:not(.rws-is-mobile) .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__bar {
+  height: auto;
+  padding: var(--spacer01) calc(var(--size-close) + var(--spacer01) * 2) var(--spacer01) var(--spacer01);
+}
+html:not(.rws-is-mobile) .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__bar-main { justify-content: space-between; gap: 0; }
+html:not(.rws-is-mobile) .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__tags { margin-left: auto; }
+html:not(.rws-is-mobile) .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__bar-main::after {
+  content: "";
+  flex-shrink: 0;
+  align-self: center;
+  width: var(--stroke-hair);
+  height: calc(var(--size-chip) - var(--spacer02));
+  margin: 0 calc(var(--spacer01) - var(--stroke-hair) / 2);
+  background: var(--color-bse-e05);
+}
+html:not(.rws-is-mobile) .rws-modal__window--header .rws-modal__close { top: 0; right: 0; padding: var(--spacer01); }
+/* ///////////////////////// END details interactions (NEW version 2.59) ///////////////////////// */
 /* ///////////////////////// END public/css/modules/modal.css (MODIFIED) ///////////////////////// */

@@ -40,4 +40,11 @@ body.rws-modal-open .rws-booked { opacity: 0; pointer-events: none; }
   .rws-card__sheet,
   .rws-nav-bottom__tags { transition: none; }
 }
+/* ///////////////////////// START status bottom-right (NEW version 2.59) ///////////////////////// */
+/* Figma Work 143:301659 "nav-bottom": "Available for work" sits fixed at the bottom-RIGHT
+   (5px in) on every screen — it no longer pans with the board (global.js statusFollowsBoard). */
+.rws-booked,
+.rws-is-mobile .rws-booked { top: auto; left: auto; right: 0; bottom: 0; transform: none; }
+.rws-is-mobile .rws-booked { translate: none; }
+/* ///////////////////////// END status bottom-right (NEW version 2.59) ///////////////////////// */
 /* ///////////////////////// END public/css/templates/landing.css (MODIFIED) ///////////////////////// */

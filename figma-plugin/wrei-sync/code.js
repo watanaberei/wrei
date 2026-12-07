@@ -284,6 +284,21 @@ const WreiSyncPlugin = {
           }
           ///////////////////////// START binder messages (NEW version 2.49) /////////////////////////
           case 'scan-tags': post('tags', { items: await scanTags() }); break;
+          ///////////////////////// START scan covers (NEW version 2.60) /////////////////////////
+          // every page's top-level frame named "Cover" -> ui.html sends the list to the server, which
+          // keeps public/data/figma-covers.json up to date (the site's Preview opens at that frame)
+          case 'scan-covers': {
+            const items = [];
+            for (const page of figma.root.children) {
+              await page.loadAsync();
+              const coverNode = page.children.find((child) => String(child.name).trim().toLowerCase() === 'cover');
+              if (coverNode) items.push({ pageId: page.id, page: page.name, cover: coverNode.id, width: Math.round(coverNode.width), height: Math.round(coverNode.height) });
+            }
+            log('5 messages', 'covers found', { file: figma.root.name, pages: figma.root.children.length, covers: items.length });
+            post('covers', Object.assign(fileInfo(), { items }));
+            break;
+          }
+          ///////////////////////// END scan covers (NEW version 2.60) /////////////////////////
           case 'tag-node': {
             // Copy: the layer's name becomes its Notion id (it syncs on Sync Update)
             const node = await figma.getNodeByIdAsync(payload.nodeId);

@@ -534,6 +534,27 @@ const RwsModal = {
         button.innerHTML = '<span>See the full project</span><svg width="9" height="9" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1 5H9M5.5 1.5L9 5L5.5 8.5" stroke="currentColor" stroke-width="1.1"/></svg>';
         if (G.file.previewButton !== false) panel.appendChild(button);   // MODIFIED (version 2.38): no button in the Preview design
         if (G.file.previewMode) explore.classList.add('rws-explore--preview');   // NEW (version 2.38)
+        ///////////////////////// START cover frame (NEW version 2.60) /////////////////////////
+        // coverOf(): the frame named "Cover" on the page the Figma link points at, from
+        // data/figma-covers.json (loaded once per visit: RwsModal.covers). null = no Cover known
+        // (the link then opens its page as before). A link that already points at a frame is kept.
+        let cover = null;
+        const coverOf = (map) => {
+          const link = String(project.figma.url || project.prototype || '');
+          const key = (link.match(new RegExp(G.figmaThumb.keyPattern)) || [])[1] || '';
+          let nodeId = '';
+          try { nodeId = String(new URL(link).searchParams.get('node-id') || '').replace(/-/g, ':'); } catch (error) { nodeId = ''; }
+          const file = map && map.files ? map.files[key] : null;
+          if (!file || !file.pages) return null;
+          const page = nodeId ? file.pages[nodeId] : file.pages[Object.keys(file.pages)[0]];
+          return page && page.cover ? Object.assign({ key: key }, page) : null;
+        };
+        if (!RwsModal.covers) {
+          RwsModal.covers = fetch(G.file.coversUrl, { cache: 'no-cache' })
+            .then((response) => (response.ok ? response.json() : null))
+            .catch((error) => { RwsLog.log(FILE, 'Figma covers could not be read', error.message); return null; });
+        }
+        ///////////////////////// END cover frame (NEW version 2.60) /////////////////////////
         // viewerUrl(): any Figma link -> embed.figma.com/design/<file key>?<G.file.designParams>
         const viewerUrl = () => {
           const link = String(project.figma.url || project.prototype || '');
@@ -545,6 +566,8 @@ const RwsModal = {
             const nodeId = new URL(link).searchParams.get('node-id');
             if (nodeId) embed.searchParams.set('node-id', nodeId);
           } catch (error) { /* not a full url: no node */ }
+          // NEW (version 2.60): open AT the page's "Cover" frame
+          if (cover) embed.searchParams.set('node-id', String(cover.cover).replace(/:/g, '-'));
           return embed.toString();
         };
         const openInPlace = (event) => {
@@ -589,6 +612,31 @@ const RwsModal = {
         // (components/rwsCursorTip.js); gone once the file is open
         if (G.file.cursorTip) { preview.dataset.tip = G.file.cursorTip; preview.dataset.tipIcon = 'arrow'; }
         panel.addEventListener('keydown', (event) => { if (!explore.classList.contains('is-open') && (event.key === 'Enter' || event.key === ' ')) openInPlace(event); }, true);
+        ///////////////////////// START cover at default (NEW version 2.60) /////////////////////////
+        // With a "Cover" frame for this link, the Preview needs no press: the card takes the Cover's
+        // shape and the live Figma frame loads into it as the Preview comes near the screen, so its
+        // links (jump to a section of the file) work right away. No Cover -> the press card as before.
+        if (G.file.coverAtDefault) {
+          RwsModal.covers.then((map) => {
+            cover = coverOf(map);
+            if (!cover) { RwsLog.log(FILE, `Preview: no "${G.file.coverName}" frame known for "${project.id}" — press to open the page`); return; }
+            explore.classList.add('rws-explore--cover');
+            if (cover.width && cover.height) preview.style.setProperty('--rws-cover-ratio', `${cover.width} / ${cover.height}`);
+            RwsLog.log(FILE, `Preview opens at the "${G.file.coverName}" frame for "${project.id}"`, { file: cover.key, page: cover.page, frame: cover.cover, size: `${cover.width}x${cover.height}` });
+            const start = () => { if (explore.isConnected && !explore.classList.contains('is-open')) openInPlace(null); };
+            if (typeof IntersectionObserver === 'function') {
+              const watcher = new IntersectionObserver((entries) => {
+                if (!entries.some((entry) => entry.isIntersecting)) return;
+                watcher.disconnect();
+                start();
+              }, { rootMargin: G.file.coverLoadMargin || '300px' });
+              watcher.observe(explore);
+            } else {
+              start();
+            }
+          });
+        }
+        ///////////////////////// END cover at default (NEW version 2.60) /////////////////////////
         RwsLog.log(FILE, `Explore module (in-place viewer) for "${project.id}"`);
       }
       ///////////////////////// END explore in place (NEW version 2.26) /////////////////////////

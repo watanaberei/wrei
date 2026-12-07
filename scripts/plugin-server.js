@@ -1,5 +1,6 @@
 ///////////////////////// START scripts/plugin-server.js (NEW FILE — version 2.46) /////////////////////////
 // NEW FILE (version 2.46): scripts/plugin-server.js
+// MODIFIED (version 2.60): POST /covers keeps public/data/figma-covers.json ("Cover" frame per Figma page)
 // MODIFIED (version 2.53): a browser at / gets a short note, debugger probes (/json/version) are not logged, accepted plugin calls are logged
 // MODIFIED (version 2.52): /tables also lists the row's child pages; /sync takes the table name and makes
 //           the card row when it does not exist yet (the plugin's + / Copy on a table = a NEW row)
@@ -55,7 +56,7 @@ const RwsPluginServer = {
     const configFile = path.join(rootDir, 'notion.config.json');
     const fileConfig = fs.existsSync(configFile) ? JSON.parse(fs.readFileSync(configFile, 'utf8')) : {};
     const settings = Object.assign({
-      version: '2.53.0',
+      version: '2.60.0',
       host: '127.0.0.1',                                   // this Mac only
       port: Number(process.env.PLUGIN_PORT) || 3100,       // Spaces uses 3000, so 3100 here
       token: process.env.NOTION_TOKEN || fileConfig.token || '',
@@ -505,6 +506,34 @@ const RwsPluginServer = {
       child.on('close', (code) => { variantsRunning = false; resolve({ ok: code === 0, log: lines.slice(-60) }); });
     });
 
+    ///////////////////////// START covers (NEW version 2.60) /////////////////////////
+    // POST /covers { fileKey, fileName, items: [{ pageId, page, cover, width, height }] }
+    // -> public/data/figma-covers.json (files.<key>.pages.<page id>). Only ids, names and sizes are
+    // kept (checked against strict patterns); the file is rewritten only when something changed.
+    const coversFile = path.join(rootDir, 'public', 'data', 'figma-covers.json');
+    const handleCovers = (body) => {
+      const key = String(body.fileKey || '');
+      if (!/^[A-Za-z0-9]{10,64}$/.test(key)) throw new Error('covers: no valid file key');
+      const idOk = (id) => /^\d+:\d+$/.test(String(id || ''));
+      const clean = (text) => String(text || '').replace(/[^\w\s.&()'-]/g, '').slice(0, 80);
+      const current = fs.existsSync(coversFile) ? JSON.parse(fs.readFileSync(coversFile, 'utf8')) : { files: {} };
+      current.files = current.files || {};
+      const pages = {};
+      (Array.isArray(body.items) ? body.items : []).forEach((item) => {
+        if (!idOk(item.pageId) || !idOk(item.cover)) return;
+        pages[item.pageId] = { page: clean(item.page), cover: item.cover, width: Math.round(Number(item.width) || 0), height: Math.round(Number(item.height) || 0) };
+      });
+      const next = { name: clean(body.fileName), pages };
+      const changed = JSON.stringify(current.files[key] || null) !== JSON.stringify(next);
+      if (changed) {
+        current.files[key] = next;
+        fs.writeFileSync(coversFile, `${JSON.stringify(current, null, 2)}\n`);
+      }
+      log('/covers', { file: next.name, covers: Object.keys(pages).length, changed });
+      return { ok: true, file: next.name, covers: Object.keys(pages).length, changed, note: changed ? 'public/data/figma-covers.json updated — commit + push to put it live' : 'no change' };
+    };
+    ///////////////////////// END covers (NEW version 2.60) /////////////////////////
+
     // GET /asset?url= -> bytes of a Notion-hosted file (for Pull); anything else is refused
     const handleAsset = async (query, res) => {
       const url = query.get('url') || '';
@@ -574,6 +603,7 @@ const RwsPluginServer = {
         if (req.method === 'POST' && parsed.pathname === '/sync') return sendJson(res, 200, await handleSync(await readBody(req)));   // NEW (version 2.49)
         if (req.method === 'POST' && parsed.pathname === '/variants') return sendJson(res, 200, await handleVariants(await readBody(req)));
         if (req.method === 'GET' && parsed.pathname === '/asset') return await handleAsset(parsed.searchParams, res);
+        if (req.method === 'POST' && parsed.pathname === '/covers') return sendJson(res, 200, handleCovers(await readBody(req)));   // NEW (version 2.60)
         sendJson(res, 404, { error: `no ${req.method} ${parsed.pathname}` });
       } catch (error) {
         log(`${req.method} ${parsed.pathname} failed`, error.message.slice(0, 300));

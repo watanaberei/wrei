@@ -425,6 +425,7 @@ const WreiSyncUi = {
         showView('binder');
         render();
         toCode('scan-tags');
+        toCode('scan-covers');   // NEW (version 2.60): "Cover" frames -> server -> public/data/figma-covers.json
         await loadBrands(settings.db);
         autoOpen();
       } catch (error) {
@@ -672,6 +673,14 @@ const WreiSyncUi = {
           autoOpen();
           render();
           break;
+        ///////////////////////// START covers (NEW version 2.60) /////////////////////////
+        case 'covers':
+          if (!payload.fileKey) { log('covers skipped', 'no file key (enablePrivatePluginApi)'); break; }
+          api('POST', '/covers', payload)
+            .then((result) => log('covers saved', result))
+            .catch((error) => log('covers not saved', error.message));
+          break;
+        ///////////////////////// END covers (NEW version 2.60) /////////////////////////
         case 'exported': if (exportWaiter) { const done = exportWaiter; exportWaiter = null; done(payload.items || []); } break;
         case 'error': setStatus(payload.message); log('code.js error', payload.message); break;
         default: break;

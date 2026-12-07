@@ -489,6 +489,15 @@ const RwsGlobal = {
         'theme': 'dark'              // dark controls, as in the Community preview
       }),
       ///////////////////////// END design embed (NEW version 2.16) /////////////////////////
+      ///////////////////////// START cover frame (NEW version 2.60) /////////////////////////
+      // The Preview opens the Figma link's page AT its frame named "Cover" (data/figma-covers.json,
+      // written by the wRei Sync plugin) and shows it STRAIGHT AWAY: the live Figma frame fills the
+      // card (card shape = the Cover's shape) and its links jump to the other sections of the file.
+      coversUrl: 'data/figma-covers.json',
+      coverName: 'Cover',
+      coverAtDefault: true,     // false = the v2.38 press-to-open card
+      coverLoadMargin: '300px', // start loading the Figma frame this far before the Preview scrolls into view
+      ///////////////////////// END cover frame (NEW version 2.60) /////////////////////////
       blockContextMenu: true,  // no right-click on the preview page
       blockShortcuts: ['s', 'p', 'c', 'u'] // Cmd/Ctrl + these are blocked on the preview page
     }),

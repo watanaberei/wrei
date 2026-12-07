@@ -950,4 +950,14 @@ html:not(.rws-is-mobile) .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__
 }
 html:not(.rws-is-mobile) .rws-modal__window--header .rws-modal__close { top: 0; right: 0; padding: var(--spacer01); }
 /* ///////////////////////// END details interactions (NEW version 2.59) ///////////////////////// */
+/* ///////////////////////// START cover preview (NEW version 2.60) ///////////////////////// */
+/* The Preview shows the Figma page's "Cover" frame straight away (rwsModal.js): the card takes the
+   Cover's shape (1270 x 714 -> --rws-cover-ratio), the live frame fills it, the file pill stays on
+   top, and the card is no button any more (the frame's own links are the buttons). */
+.rws-explore--preview.rws-explore--v05.rws-explore--cover .rws-explore__preview { aspect-ratio: var(--rws-cover-ratio, 16 / 9); }
+.rws-explore--cover .rws-explore__frame { scale: var(--scale-explore-cover, var(--scale-explore-frame, 1.1)); }
+.rws-explore--preview.rws-explore--cover .rws-explore__panel,
+.rws-explore--preview.rws-explore--cover .rws-explore__preview { cursor: default; }
+.rws-explore--preview.rws-explore--cover.rws-explore--inline .rws-explore__panel:hover { box-shadow: none; }
+/* ///////////////////////// END cover preview (NEW version 2.60) ///////////////////////// */
 /* ///////////////////////// END public/css/modules/modal.css (MODIFIED) ///////////////////////// */

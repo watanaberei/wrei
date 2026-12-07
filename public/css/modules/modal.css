@@ -960,4 +960,26 @@ html:not(.rws-is-mobile) .rws-modal__window--header .rws-modal__close { top: 0; 
 .rws-explore--preview.rws-explore--cover .rws-explore__preview { cursor: default; }
 .rws-explore--preview.rws-explore--cover.rws-explore--inline .rws-explore__panel:hover { box-shadow: none; }
 /* ///////////////////////// END cover preview (NEW version 2.60) ///////////////////////// */
+/* ///////////////////////// START cover links (NEW version 2.61) ///////////////////////// */
+/* The Cover picture fills the card; each link on it is an invisible button in the same place
+   (a soft light wash on hover). Pressing one opens the live Figma file at that section, which
+   covers the picture; the file pill brings the picture back. */
+.rws-explore--cover-picture .rws-explore__default { display: none; }
+.rws-explore__cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.rws-explore__cover-links { position: absolute; inset: 0; }
+.rws-explore__cover-link {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--motion-preview) ease;
+}
+.rws-explore__cover-link:hover,
+.rws-explore__cover-link:focus-visible { background: var(--color-cover-link-hover); outline: none; }
+.rws-explore--cover-picture.is-open .rws-explore__cover-links { display: none; }
+.rws-explore--cover-picture .rws-explore__preview { cursor: pointer; }
+.rws-explore--cover-picture .rws-explore__pill { cursor: pointer; }
+/* ///////////////////////// END cover links (NEW version 2.61) ///////////////////////// */
 /* ///////////////////////// END public/css/modules/modal.css (MODIFIED) ///////////////////////// */

@@ -1,16 +1,109 @@
 {
-  "_note": "NEW FILE (version 2.60): the frame named \"Cover\" on each page of a Figma file. The Preview on a project page opens its Figma link's page AT this frame (rwsModal.js). Written by the wRei Sync plugin on Connect (scripts/plugin-server.js POST /covers) — or edit by hand: files.<file key>.pages.<page id> = { page, cover, width, height }.",
+  "_note": "NEW FILE (version 2.60): the frame named \"Cover\" on each page of a Figma file. The Preview on a project page opens its Figma link's page AT this frame (rwsModal.js). Written by the wRei Sync plugin on Connect (scripts/plugin-server.js POST /covers) \u2014 or edit by hand: files.<file key>.pages.<page id> = { page, cover, width, height, image?, links: [{ label, node | url, x, y, w, h }] } (link spots in 0-1 of the Cover; image = the Cover picture the plugin saves).",
   "files": {
     "rIHoJgRgMMQzLQkBwSkMeS": {
       "name": "wrei_files",
       "pages": {
-        "0:1": { "page": "avis", "cover": "4:45", "width": 1270, "height": 714 },
-        "13:132027": { "page": "ChromeOS", "cover": "48:95867", "width": 1270, "height": 714 },
-        "14:207364": { "page": "Fifa26", "cover": "48:158644", "width": 1270, "height": 714 },
-        "45:79190": { "page": "Ourrs", "cover": "48:158522", "width": 1270, "height": 714 },
-        "45:79191": { "page": "Tacobell", "cover": "48:158400", "width": 1270, "height": 714 },
-        "47:190744": { "page": "HomepageRefactor", "cover": "48:158278", "width": 1270, "height": 714 },
-        "47:218886": { "page": "Menu", "cover": "48:158156", "width": 1270, "height": 714 }
+        "0:1": {
+          "page": "avis",
+          "cover": "4:45",
+          "width": 1270,
+          "height": 714,
+          "links": [
+            {
+              "label": "Homepage",
+              "node": "50:162966",
+              "url": "",
+              "x": 0.7356,
+              "y": 0.3396,
+              "w": 0.152,
+              "h": 0.0406
+            },
+            {
+              "label": "Navigation",
+              "node": "50:162980",
+              "url": "",
+              "x": 0.7356,
+              "y": 0.3957,
+              "w": 0.1457,
+              "h": 0.0406
+            },
+            {
+              "label": "Discovery",
+              "node": "50:162989",
+              "url": "",
+              "x": 0.7356,
+              "y": 0.4517,
+              "w": 0.1354,
+              "h": 0.0406
+            },
+            {
+              "label": "VLP",
+              "node": "50:163010",
+              "url": "",
+              "x": 0.7356,
+              "y": 0.5077,
+              "w": 0.0567,
+              "h": 0.0406
+            }
+          ]
+        },
+        "50:162831": {
+          "page": "att",
+          "cover": "50:162832",
+          "width": 1270,
+          "height": 714,
+          "links": []
+        },
+        "50:162704": {
+          "page": "budget",
+          "cover": "50:162706",
+          "width": 1270,
+          "height": 714,
+          "links": []
+        },
+        "13:132027": {
+          "page": "ChromeOS",
+          "cover": "50:162579",
+          "width": 1270,
+          "height": 714,
+          "links": []
+        },
+        "14:207364": {
+          "page": "Fifa26",
+          "cover": "48:158644",
+          "width": 1270,
+          "height": 714,
+          "links": []
+        },
+        "45:79190": {
+          "page": "Ourrs",
+          "cover": "48:158522",
+          "width": 1270,
+          "height": 714,
+          "links": []
+        },
+        "45:79191": {
+          "page": "Tacobell",
+          "cover": "48:158400",
+          "width": 1270,
+          "height": 714,
+          "links": []
+        },
+        "47:190744": {
+          "page": "HomepageRefactor",
+          "cover": "48:158278",
+          "width": 1270,
+          "height": 714,
+          "links": []
+        },
+        "47:218886": {
+          "page": "Menu",
+          "cover": "48:158156",
+          "width": 1270,
+          "height": 714,
+          "links": []
+        }
       }
     }
   }

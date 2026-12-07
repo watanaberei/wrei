@@ -1,5 +1,6 @@
 ///////////////////////// START scripts/plugin-server.js (NEW FILE — version 2.46) /////////////////////////
 // NEW FILE (version 2.46): scripts/plugin-server.js
+// MODIFIED (version 2.61): /covers also saves the Cover picture + its link spots
 // MODIFIED (version 2.60): POST /covers keeps public/data/figma-covers.json ("Cover" frame per Figma page)
 // MODIFIED (version 2.53): a browser at / gets a short note, debugger probes (/json/version) are not logged, accepted plugin calls are logged
 // MODIFIED (version 2.52): /tables also lists the row's child pages; /sync takes the table name and makes
@@ -56,7 +57,7 @@ const RwsPluginServer = {
     const configFile = path.join(rootDir, 'notion.config.json');
     const fileConfig = fs.existsSync(configFile) ? JSON.parse(fs.readFileSync(configFile, 'utf8')) : {};
     const settings = Object.assign({
-      version: '2.60.0',
+      version: '2.61.0',
       host: '127.0.0.1',                                   // this Mac only
       port: Number(process.env.PLUGIN_PORT) || 3100,       // Spaces uses 3000, so 3100 here
       token: process.env.NOTION_TOKEN || fileConfig.token || '',
@@ -519,10 +520,31 @@ const RwsPluginServer = {
       const current = fs.existsSync(coversFile) ? JSON.parse(fs.readFileSync(coversFile, 'utf8')) : { files: {} };
       current.files = current.files || {};
       const pages = {};
+      ///////////////////////// START cover picture + links (NEW version 2.61) /////////////////////////
+      // item.image (base64 JPG) -> public/assets/figma-covers/<file key>-<cover id>.jpg (written only
+      // when the bytes changed); item.links -> [{ label, node | url, x, y, w, h }] (0-1 of the Cover)
+      const imageDir = path.join(rootDir, 'public', 'assets', 'figma-covers');
+      const fraction = (value) => Math.max(0, Math.min(1, Math.round(Number(value) * 10000) / 10000 || 0));
+      let images = 0;
       (Array.isArray(body.items) ? body.items : []).forEach((item) => {
         if (!idOk(item.pageId) || !idOk(item.cover)) return;
-        pages[item.pageId] = { page: clean(item.page), cover: item.cover, width: Math.round(Number(item.width) || 0), height: Math.round(Number(item.height) || 0) };
+        const entry = { page: clean(item.page), cover: item.cover, width: Math.round(Number(item.width) || 0), height: Math.round(Number(item.height) || 0) };
+        const bytes = typeof item.image === 'string' ? Buffer.from(item.image, 'base64') : null;
+        if (bytes && bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8) {
+          const name = `${key}-${item.cover.replace(':', '-')}.jpg`;
+          const file = path.join(imageDir, name);
+          fs.mkdirSync(imageDir, { recursive: true });
+          if (!fs.existsSync(file) || !fs.readFileSync(file).equals(bytes)) { fs.writeFileSync(file, bytes); images += 1; }
+          entry.image = `assets/figma-covers/${name}`;
+        }
+        entry.links = (Array.isArray(item.links) ? item.links : []).map((link) => {
+          const url = /^https:\/\/[^\s"'<>]+$/.test(String(link.url || '')) ? String(link.url).slice(0, 400) : '';
+          return { label: clean(link.label), node: idOk(link.node) ? link.node : '', url, x: fraction(link.x), y: fraction(link.y), w: fraction(link.w), h: fraction(link.h) };
+        }).filter((link) => (link.node || link.url) && link.w > 0 && link.h > 0).slice(0, 60);
+        pages[item.pageId] = entry;
       });
+      log('/covers pictures', { written: images });
+      ///////////////////////// END cover picture + links (NEW version 2.61) /////////////////////////
       const next = { name: clean(body.fileName), pages };
       const changed = JSON.stringify(current.files[key] || null) !== JSON.stringify(next);
       if (changed) {

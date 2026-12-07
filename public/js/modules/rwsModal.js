@@ -539,6 +539,7 @@ const RwsModal = {
         // data/figma-covers.json (loaded once per visit: RwsModal.covers). null = no Cover known
         // (the link then opens its page as before). A link that already points at a frame is kept.
         let cover = null;
+        let coverTarget = '';   // NEW (version 2.61): a Cover link pressed -> the embed opens AT that section
         const coverOf = (map) => {
           const link = String(project.figma.url || project.prototype || '');
           const key = (link.match(new RegExp(G.figmaThumb.keyPattern)) || [])[1] || '';
@@ -567,10 +568,12 @@ const RwsModal = {
             if (nodeId) embed.searchParams.set('node-id', nodeId);
           } catch (error) { /* not a full url: no node */ }
           // NEW (version 2.60): open AT the page's "Cover" frame
-          if (cover) embed.searchParams.set('node-id', String(cover.cover).replace(/:/g, '-'));
+          if (cover) embed.searchParams.set('node-id', String(coverTarget || cover.cover).replace(/:/g, '-'));   // MODIFIED (version 2.61): + coverTarget
           return embed.toString();
         };
         const openInPlace = (event) => {
+          // NEW (version 2.61): a press on a Cover link / the file pill is handled by its own listener
+          if (event && event.target && event.target.closest && event.target.closest('.rws-explore__cover-link, .rws-explore--cover-picture .rws-explore__pill')) return;
           if (event) { event.preventDefault(); event.stopPropagation(); }
           if (explore.classList.contains('is-open')) return;
           if (!project.figma.url && !project.prototype) {
@@ -622,7 +625,63 @@ const RwsModal = {
             if (!cover) { RwsLog.log(FILE, `Preview: no "${G.file.coverName}" frame known for "${project.id}" — press to open the page`); return; }
             explore.classList.add('rws-explore--cover');
             if (cover.width && cover.height) preview.style.setProperty('--rws-cover-ratio', `${cover.width} / ${cover.height}`);
-            RwsLog.log(FILE, `Preview opens at the "${G.file.coverName}" frame for "${project.id}"`, { file: cover.key, page: cover.page, frame: cover.cover, size: `${cover.width}x${cover.height}` });
+            RwsLog.log(FILE, `Preview opens at the "${G.file.coverName}" frame for "${project.id}"`, { file: cover.key, page: cover.page, frame: cover.cover, size: `${cover.width}x${cover.height}`, picture: Boolean(cover.image), links: (cover.links || []).length });
+            ///////////////////////// START cover links (NEW version 2.61) /////////////////////////
+            // With the Cover's picture (saved by the wRei Sync plugin) the card shows that picture and
+            // every link on it ("Homepage", "VLP" ...) is a button in the same place: pressing one
+            // opens the Figma file AT that section (coverTarget -> viewerUrl). Pressing anywhere else
+            // opens the file at the Cover. The file pill brings the Cover picture back.
+            if (cover.image) {
+              explore.classList.add('rws-explore--cover-picture');
+              const picture = makeImg(cover.image, 'rws-explore__cover-img', `${project.figma.name || project.brand} — ${G.file.coverName}`);
+              const spots = document.createElement('div');
+              spots.className = 'rws-explore__cover-links';
+              (cover.links || []).forEach((link) => {
+                const spot = document.createElement('button');
+                spot.type = 'button';
+                spot.className = 'rws-explore__cover-link';
+                spot.style.left = `${link.x * 100}%`;
+                spot.style.top = `${link.y * 100}%`;
+                spot.style.width = `${link.w * 100}%`;
+                spot.style.height = `${link.h * 100}%`;
+                spot.setAttribute('aria-label', `Open ${link.label} in Figma`);
+                spot.dataset.tip = link.label;
+                spot.dataset.tipIcon = 'arrow';
+                spot.addEventListener('click', (event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  if (link.url && !link.node) {
+                    RwsLog.log(FILE, `Cover link "${link.label}" -> new tab`, link.url);
+                    window.open(link.url, '_blank', 'noopener');
+                    return;
+                  }
+                  coverTarget = link.node;
+                  RwsLog.log(FILE, `Cover link "${link.label}" -> Figma opens at section ${link.node}`);
+                  openInPlace(null);
+                });
+                spots.appendChild(spot);
+              });
+              const pillEl = preview.querySelector('.rws-explore__pill');
+              preview.insertBefore(picture, pillEl);
+              preview.insertBefore(spots, pillEl);
+              // the file pill: back to the Cover picture when a section is open
+              if (pillEl) {
+                pillEl.addEventListener('click', (event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  if (!explore.classList.contains('is-open')) { coverTarget = ''; openInPlace(null); return; }
+                  const viewer = preview.querySelector('.rws-explore__viewer');
+                  if (viewer) viewer.remove();
+                  explore.classList.remove('is-open', 'is-loading', 'is-loaded');
+                  coverTarget = '';
+                  if (G.file.cursorTip) { preview.dataset.tip = G.file.cursorTip; preview.dataset.tipIcon = 'arrow'; }
+                  RwsLog.log(FILE, `Preview back at the "${G.file.coverName}" picture for "${project.id}"`);
+                });
+              }
+              RwsLog.log(FILE, `Preview shows the "${G.file.coverName}" picture with ${(cover.links || []).length} link(s)`, cover.image);
+              return;   // the picture IS the default — the live file loads on a press
+            }
+            ///////////////////////// END cover links (NEW version 2.61) /////////////////////////
             const start = () => { if (explore.isConnected && !explore.classList.contains('is-open')) openInPlace(null); };
             if (typeof IntersectionObserver === 'function') {
               const watcher = new IntersectionObserver((entries) => {

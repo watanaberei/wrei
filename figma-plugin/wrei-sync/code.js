@@ -292,9 +292,38 @@ const WreiSyncPlugin = {
             for (const page of figma.root.children) {
               await page.loadAsync();
               const coverNode = page.children.find((child) => String(child.name).trim().toLowerCase() === 'cover');
-              if (coverNode) items.push({ pageId: page.id, page: page.name, cover: coverNode.id, width: Math.round(coverNode.width), height: Math.round(coverNode.height) });
+              if (!coverNode) continue;
+              ///////////////////////// START cover picture + links (NEW version 2.61) /////////////////////////
+              // the Cover as a picture (JPG, 2x) for the site's Preview card, plus every text with a
+              // link to a layer ("Homepage" -> that section) as a spot on the picture (0-1 of the
+              // Cover's width / height). The spot covers the text's row (text + arrow) when the
+              // text sits in a small row; else the text itself.
+              const box = coverNode.absoluteBoundingBox || { x: 0, y: 0, width: coverNode.width, height: coverNode.height };
+              const links = [];
+              coverNode.findAllWithCriteria({ types: ['TEXT'] }).forEach((text) => {
+                let target = text.hyperlink;
+                if (target === figma.mixed) {
+                  const segments = text.getStyledTextSegments(['hyperlink']).filter((segment) => segment.hyperlink);
+                  target = segments.length ? segments[0].hyperlink : null;
+                }
+                if (!target || !text.visible || !text.absoluteBoundingBox) return;
+                const row = text.parent && text.parent !== coverNode && text.parent.absoluteBoundingBox && text.parent.absoluteBoundingBox.width < box.width * 0.6 ? text.parent : text;
+                const spot = row.absoluteBoundingBox;
+                links.push({
+                  label: text.characters.slice(0, 60),
+                  node: target.type === 'NODE' ? target.value : '',
+                  url: target.type === 'URL' ? target.value : '',
+                  x: (spot.x - box.x) / box.width,
+                  y: (spot.y - box.y) / box.height,
+                  w: spot.width / box.width,
+                  h: spot.height / box.height
+                });
+              });
+              const bytes = await coverNode.exportAsync({ format: 'JPG', constraint: { type: 'SCALE', value: 2 } });
+              items.push({ pageId: page.id, page: page.name, cover: coverNode.id, width: Math.round(coverNode.width), height: Math.round(coverNode.height), image: figma.base64Encode(bytes), links });
+              ///////////////////////// END cover picture + links (NEW version 2.61) /////////////////////////
             }
-            log('5 messages', 'covers found', { file: figma.root.name, pages: figma.root.children.length, covers: items.length });
+            log('5 messages', 'covers found', { file: figma.root.name, pages: figma.root.children.length, covers: items.length, links: items.reduce((sum, item) => sum + item.links.length, 0) });
             post('covers', Object.assign(fileInfo(), { items }));
             break;
           }

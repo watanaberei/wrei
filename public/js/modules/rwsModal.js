@@ -561,6 +561,18 @@ const RwsModal = {
           const link = String(project.figma.url || project.prototype || '');
           const key = (link.match(new RegExp(G.figmaThumb.keyPattern)) || [])[1] || '';
           if (!key) return embedUrl(link);
+          ///////////////////////// START proto cover (NEW version 2.62) /////////////////////////
+          // a Cover page marked "proto": the prototype view, starting at the Cover, so its click
+          // interactions (Navigate to a section frame) work inside the Preview
+          if (cover && cover.mode === 'proto') {
+            const proto = new URL(`${G.file.protoEmbed}${key}`);
+            Object.entries(G.file.protoParams).forEach(([name, value]) => proto.searchParams.set(name, value));
+            proto.searchParams.set('node-id', String(coverTarget || cover.cover).replace(/:/g, '-'));
+            proto.searchParams.set('starting-point-node-id', String(cover.cover).replace(/:/g, '-'));
+            RwsLog.log(FILE, `Preview uses the Figma prototype for "${project.id}" (starts at the ${G.file.coverName})`);
+            return proto.toString();
+          }
+          ///////////////////////// END proto cover (NEW version 2.62) /////////////////////////
           const embed = new URL(`${G.file.designEmbed}${key}`);
           Object.entries(G.file.designParams).forEach(([name, value]) => embed.searchParams.set(name, value));
           try {
@@ -631,7 +643,7 @@ const RwsModal = {
             // every link on it ("Homepage", "VLP" ...) is a button in the same place: pressing one
             // opens the Figma file AT that section (coverTarget -> viewerUrl). Pressing anywhere else
             // opens the file at the Cover. The file pill brings the Cover picture back.
-            if (cover.image) {
+            if (cover.image && cover.mode !== 'proto') {   // MODIFIED (version 2.62): a prototype Cover is live (its links work in Figma)
               explore.classList.add('rws-explore--cover-picture');
               const picture = makeImg(cover.image, 'rws-explore__cover-img', `${project.figma.name || project.brand} — ${G.file.coverName}`);
               const spots = document.createElement('div');

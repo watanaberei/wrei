@@ -1,12 +1,12 @@
 {
-  "_note": "NEW FILE (version 2.60): the frame named \"Cover\" on each page of a Figma file. The Preview on a project page opens its Figma link's page AT this frame (rwsModal.js). Written by the wRei Sync plugin on Connect (scripts/plugin-server.js POST /covers) \u2014 or edit by hand: files.<file key>.pages.<page id> = { page, cover, width, height, image?, links: [{ label, node | url, x, y, w, h }] } (link spots in 0-1 of the Cover; image = the Cover picture the plugin saves).",
+  "_note": "NEW FILE (version 2.60): the frame named \"Cover\" on each page of a Figma file. The Preview on a project page opens its Figma link's page AT this frame (rwsModal.js). Written by the wRei Sync plugin on Connect (scripts/plugin-server.js POST /covers) \u2014 or edit by hand: files.<file key>.pages.<page id> = { page, cover, width, height, image?, links: [{ label, node | url, x, y, w, h }] } mode \"proto\" = open the page as a Figma PROTOTYPE starting at the Cover, so its On click -> Navigate to interactions work inside the Preview; (link spots in 0-1 of the Cover; image = the Cover picture the plugin saves).",
   "files": {
     "rIHoJgRgMMQzLQkBwSkMeS": {
       "name": "wrei_files",
       "pages": {
         "0:1": {
           "page": "avis",
-          "cover": "4:45",
+          "cover": "50:176829",
           "width": 1270,
           "height": 714,
           "links": [
@@ -102,6 +102,21 @@
           "cover": "48:158156",
           "width": 1270,
           "height": 714,
+          "links": []
+        },
+        "50:176828": {
+          "page": "wrei",
+          "cover": "4:45",
+          "width": 1270,
+          "height": 714,
+          "links": []
+        },
+        "70:78080": {
+          "page": "avis02",
+          "cover": "70:78081",
+          "width": 1270,
+          "height": 714,
+          "mode": "proto",
           "links": []
         }
       }

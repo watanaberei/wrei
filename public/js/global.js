@@ -497,6 +497,16 @@ const RwsGlobal = {
       coverName: 'Cover',
       coverAtDefault: true,     // false = the v2.38 press-to-open card
       coverLoadMargin: '300px', // start loading the Figma frame this far before the Preview scrolls into view
+      // NEW (version 2.62): a page marked "mode": "proto" in data/figma-covers.json opens as a Figma
+      // PROTOTYPE starting at its Cover — the Cover's "On click -> Navigate to" links work right there
+      protoEmbed: 'https://embed.figma.com/proto/',
+      protoParams: Object.freeze({
+        'embed-host': 'reiwatanabe',
+        'hide-ui': '1',            // no Figma bars around the frame
+        'scaling': 'contain',      // the whole frame fits the card
+        'content-scaling': 'fixed',
+        'theme': 'dark'
+      }),
       ///////////////////////// END cover frame (NEW version 2.60) /////////////////////////
       blockContextMenu: true,  // no right-click on the preview page
       blockShortcuts: ['s', 'p', 'c', 'u'] // Cmd/Ctrl + these are blocked on the preview page

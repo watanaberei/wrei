@@ -206,6 +206,19 @@ const RwsServer = {
       }
       ///////////////////////// END notion routes (NEW version 2.2) /////////////////////////
 
+      ///////////////////////// START figma pages route (NEW version 2.66) /////////////////////////
+      // GET /api/figma-pages?key=<file key> -> the same function Vercel runs (api/figma-pages.js).
+      // Locally the token comes from FIGMA_TOKEN or the git-ignored .figma-token file.
+      if (urlPath === '/api/figma-pages') {
+        if (!process.env.FIGMA_TOKEN) {
+          try { process.env.FIGMA_TOKEN = fs.readFileSync(path.join(__dirname, '.figma-token'), 'utf8').trim(); } catch (error) { /* no token file: the page uses data/figma-covers.json */ }
+        }
+        log('[server.js:216] Figma pages asked', (req.url || '').split('?')[1] || '');
+        require('./api/figma-pages.js')(req, res);
+        return;
+      }
+      ///////////////////////// END figma pages route (NEW version 2.66) /////////////////////////
+
       // ---- API: GET /api/projects ----
       if (urlPath === '/api/projects') {
         fs.readFile(settings.projectsFile, 'utf8', (error, json) => {

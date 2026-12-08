@@ -494,6 +494,7 @@ const RwsGlobal = {
       // written by the wRei Sync plugin) and shows it STRAIGHT AWAY: the live Figma frame fills the
       // card (card shape = the Cover's shape) and its links jump to the other sections of the file.
       coversUrl: 'data/figma-covers.json',
+      pagesUrl: '/api/figma-pages',   // NEW (version 2.66): live page list of a project's Figma file (api/figma-pages.js); '' = off
       coverName: 'Cover',
       coverAtDefault: true,     // false = the v2.38 press-to-open card
       coverLoadMargin: '300px', // start loading the Figma frame this far before the Preview scrolls into view

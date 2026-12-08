@@ -567,6 +567,36 @@ const RwsModal = {
             .catch((error) => { RwsLog.log(FILE, 'Figma covers could not be read', error.message); return null; });
         }
         ///////////////////////// END cover frame (NEW version 2.60) /////////////////////////
+        ///////////////////////// START live pages (NEW version 2.66) /////////////////////////
+        // livePages(): asks the site's server for this project's Figma file as it is RIGHT NOW
+        // (api/figma-pages.js -> Figma). A one-file-per-project file gets its page list (Cover, UX,
+        // Visual, System ...) and the layer each page opens at, so every project has the page toggle
+        // with no plugin run. It replaces that file's entry from data/figma-covers.json for this visit;
+        // no answer (no token, Figma down, the shared multi-project file) -> figma-covers.json as before.
+        // One request per file per visit (RwsModal.livePages).
+        const livePages = (map) => {
+          const link = String(project.figma.url || project.prototype || '');
+          const key = (link.match(new RegExp(G.figmaThumb.keyPattern)) || [])[1] || '';
+          if (!key || !G.file.pagesUrl) return map;
+          RwsModal.livePages = RwsModal.livePages || {};
+          if (!RwsModal.livePages[key]) {
+            RwsModal.livePages[key] = fetch(`${G.file.pagesUrl}?key=${encodeURIComponent(key)}`)
+              .then((response) => (response.ok ? response.json() : null))
+              .catch((error) => { RwsLog.log(FILE, `Live Figma pages could not be read for ${key}`, error.message); return null; });
+          }
+          return RwsModal.livePages[key].then((live) => {
+            if (!live || !live.ok || live.multi || !Array.isArray(live.pageList) || !live.pageList.length) {
+              RwsLog.log(FILE, `Live Figma pages: none for "${project.id}" — using ${G.file.coversUrl}`, live ? { ok: live.ok, multi: live.multi } : null);
+              return map;
+            }
+            const files = Object.assign({}, map && map.files);
+            const saved = files[key] || {};
+            files[key] = Object.assign({}, saved, { name: live.name || saved.name, pageList: live.pageList, width: live.width || saved.width || 0, height: live.height || saved.height || 0 });
+            RwsLog.log(FILE, `Live Figma pages for "${project.id}" (checked ${live.checkedAt})`, live.pageList.map((item) => `${item.name} -> ${item.node || item.id}`));
+            return Object.assign({}, map, { files: files });
+          });
+        };
+        ///////////////////////// END live pages (NEW version 2.66) /////////////////////////
         // viewerUrl(): any Figma link -> embed.figma.com/design/<file key>?<G.file.designParams>
         const viewerUrl = () => {
           const link = String(project.figma.url || project.prototype || '');
@@ -701,7 +731,7 @@ const RwsModal = {
         // shape and the live Figma frame loads into it as the Preview comes near the screen, so its
         // links (jump to a section of the file) work right away. No Cover -> the press card as before.
         if (G.file.coverAtDefault) {
-          RwsModal.covers.then((map) => {
+          RwsModal.covers.then((map) => livePages(map)).then((map) => {   // MODIFIED (version 2.66): + livePages (the file as it is now in Figma)
             cover = coverOf(map);
             if (!cover) { RwsLog.log(FILE, `Preview: no "${G.file.coverName}" frame known for "${project.id}" — press to open the page`); return; }
             explore.classList.add('rws-explore--cover');

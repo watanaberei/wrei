@@ -1003,6 +1003,41 @@ html:not(.rws-is-mobile) .rws-modal__window--header .rws-modal__close { top: 0; 
 /* full screen: the whole screen, the frame fills it */
 .rws-explore__preview:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; background: var(--color-preview-loading); }
 /* ///////////////////////// END preview zoom (NEW version 2.63) ///////////////////////// */
+/* ///////////////////////// START page list (NEW version 2.64) ///////////////////////// */
+/* one Figma file per project: its pages listed top-left (dark list, 5px in, the open page light),
+   the file pill bottom-left */
+.rws-explore__pages {
+  position: absolute;
+  top: var(--spacer01);
+  left: var(--spacer01);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  min-width: calc(var(--size-chip) * 4);
+  padding: var(--spacer01);
+  border-radius: var(--spacer01);
+  background: var(--color-preview-loading);
+}
+.rws-explore__page {
+  display: flex;
+  align-items: center;
+  height: var(--size-chip);
+  padding: 0 var(--spacer03);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-bse-e03);
+  font-family: var(--label-font-family);
+  font-size: var(--font-size-preview-page);
+  text-align: left;
+  cursor: pointer;
+}
+.rws-explore__page:hover { background: var(--color-cover-link-hover); }
+.rws-explore__page.is-active { background: var(--color-bse-e03); color: var(--color-ink-e06); }
+.rws-explore--cover-pages .rws-explore__pill { top: auto; bottom: var(--spacer01); }
+.rws-explore--cover-pages .rws-explore__frame { scale: 1; }
+.rws-explore--preview.rws-explore--v05.rws-explore--cover-pages .rws-explore__preview { background: var(--color-preview-canvas); }
+/* ///////////////////////// END page list (NEW version 2.64) ///////////////////////// */
 /* ///////////////////////// END cover preview (NEW version 2.60) ///////////////////////// */
 /* ///////////////////////// START cover links (NEW version 2.61) ///////////////////////// */
 /* The Cover picture fills the card; each link on it is an invisible button in the same place

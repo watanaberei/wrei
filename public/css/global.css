@@ -597,6 +597,8 @@ button {
   /* brand badge = Figma "Clients" component 351:132449 (same look as the nav pills):
      #f1f2f7, 10px corners, 40px tall, 15px in, 15px logo, 2.5px gap, 12px #091110 name */
   --color-cover-link-hover: rgba(255, 255, 255, 0.12);   /* NEW (version 2.61): Preview Cover link hover wash */
+  --color-preview-canvas: #5c5d61;   /* NEW (version 2.64): Figma's dark canvas behind a project file Preview */
+  --font-size-preview-page: 14px;    /* NEW (version 2.64): Preview page list */
   --color-badge: var(--color-bse-e04);
   --color-badge-ink: #091110;
   --radius-badge: 10px;

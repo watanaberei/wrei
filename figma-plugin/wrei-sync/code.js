@@ -323,8 +323,26 @@ const WreiSyncPlugin = {
               items.push({ pageId: page.id, page: page.name, cover: coverNode.id, width: Math.round(coverNode.width), height: Math.round(coverNode.height), image: figma.base64Encode(bytes), links });
               ///////////////////////// END cover picture + links (NEW version 2.61) /////////////////////////
             }
-            log('5 messages', 'covers found', { file: figma.root.name, pages: figma.root.children.length, covers: items.length, links: items.reduce((sum, item) => sum + item.links.length, 0) });
-            post('covers', Object.assign(fileInfo(), { items }));
+            ///////////////////////// START project file pages (NEW version 2.64) /////////////////////////
+            // one Figma file per project (fewer than 2 pages with a "Cover" frame): every page in file
+            // order — divider pages ("—") left out — and the FIRST page is the Cover (its first frame)
+            let pageList = [];
+            let coverSize = null;
+            if (items.length < 2) {
+              const isDivider = (name) => /^[\s\u2014\u2013\-_.·•]*$/.test(String(name));
+              figma.root.children.filter((page) => !isDivider(page.name)).forEach((page, index) => {
+                if (index === 0) {
+                  const firstFrame = page.children.find((child) => child.type === 'FRAME') || null;
+                  if (firstFrame) coverSize = { width: Math.round(firstFrame.width), height: Math.round(firstFrame.height) };
+                  pageList.push({ id: page.id, name: 'Cover', node: firstFrame ? firstFrame.id : '' });
+                } else {
+                  pageList.push({ id: page.id, name: page.name, node: '' });
+                }
+              });
+            }
+            ///////////////////////// END project file pages (NEW version 2.64) /////////////////////////
+            log('5 messages', 'covers found', { file: figma.root.name, pages: figma.root.children.length, covers: items.length, links: items.reduce((sum, item) => sum + item.links.length, 0), pageList: pageList.map((item) => item.name) });
+            post('covers', Object.assign(fileInfo(), { items, pageList, coverSize }));   // MODIFIED (version 2.64): + pageList, coverSize
             break;
           }
           ///////////////////////// END scan covers (NEW version 2.60) /////////////////////////

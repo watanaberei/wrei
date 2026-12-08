@@ -1,5 +1,6 @@
 ///////////////////////// START scripts/plugin-server.js (NEW FILE — version 2.46) /////////////////////////
 // NEW FILE (version 2.46): scripts/plugin-server.js
+// MODIFIED (version 2.64): /covers also keeps a project file's page list (Preview page menu)
 // MODIFIED (version 2.61): /covers also saves the Cover picture + its link spots
 // MODIFIED (version 2.60): POST /covers keeps public/data/figma-covers.json ("Cover" frame per Figma page)
 // MODIFIED (version 2.53): a browser at / gets a short note, debugger probes (/json/version) are not logged, accepted plugin calls are logged
@@ -57,7 +58,7 @@ const RwsPluginServer = {
     const configFile = path.join(rootDir, 'notion.config.json');
     const fileConfig = fs.existsSync(configFile) ? JSON.parse(fs.readFileSync(configFile, 'utf8')) : {};
     const settings = Object.assign({
-      version: '2.61.0',
+      version: '2.64.0',
       host: '127.0.0.1',                                   // this Mac only
       port: Number(process.env.PLUGIN_PORT) || 3100,       // Spaces uses 3000, so 3100 here
       token: process.env.NOTION_TOKEN || fileConfig.token || '',
@@ -546,6 +547,17 @@ const RwsPluginServer = {
       log('/covers pictures', { written: images });
       ///////////////////////// END cover picture + links (NEW version 2.61) /////////////////////////
       const next = { name: clean(body.fileName), pages };
+      ///////////////////////// START project file pages (NEW version 2.64) /////////////////////////
+      // one file per project: its page list (Cover / UX / Visual / System ...) for the Preview menu
+      const pageList = (Array.isArray(body.pageList) ? body.pageList : [])
+        .filter((item) => idOk(item.id))
+        .map((item) => ({ id: item.id, name: clean(item.name), node: idOk(item.node) ? item.node : '' }))
+        .slice(0, 40);
+      if (pageList.length) {
+        next.pageList = pageList.map((item) => (item.node ? item : { id: item.id, name: item.name }));
+        if (body.coverSize) { next.width = Math.round(Number(body.coverSize.width) || 0); next.height = Math.round(Number(body.coverSize.height) || 0); }
+      }
+      ///////////////////////// END project file pages (NEW version 2.64) /////////////////////////
       const changed = JSON.stringify(current.files[key] || null) !== JSON.stringify(next);
       if (changed) {
         current.files[key] = next;

@@ -546,6 +546,14 @@ const RwsModal = {
           let nodeId = '';
           try { nodeId = String(new URL(link).searchParams.get('node-id') || '').replace(/-/g, ':'); } catch (error) { nodeId = ''; }
           const file = map && map.files ? map.files[key] : null;
+          ///////////////////////// START project file pages (NEW version 2.64) /////////////////////////
+          // one Figma file per project: its pages (Cover, UX, Visual, System ...) become the Preview's
+          // page list; it starts on the page the Notion link points at, else on the Cover
+          if (file && Array.isArray(file.pageList) && file.pageList.length) {
+            const start = file.pageList.find((item) => item.id === nodeId || item.node === nodeId) || file.pageList[0];
+            return { key: key, mode: 'pages', page: start.name, cover: start.node || start.id, pageList: file.pageList, fileName: file.name, width: file.width || 0, height: file.height || 0 };
+          }
+          ///////////////////////// END project file pages (NEW version 2.64) /////////////////////////
           if (!file || !file.pages) return null;
           const page = nodeId ? file.pages[nodeId] : file.pages[Object.keys(file.pages)[0]];
           return page && page.cover ? Object.assign({ key: key }, page) : null;
@@ -585,7 +593,7 @@ const RwsModal = {
         };
         const openInPlace = (event) => {
           // NEW (version 2.61): a press on a Cover link / the file pill is handled by its own listener
-          if (event && event.target && event.target.closest && event.target.closest('.rws-explore__cover-link, .rws-explore--cover-picture .rws-explore__pill, .rws-explore__zoom')) return;   // MODIFIED (version 2.63): + zoom bar
+          if (event && event.target && event.target.closest && event.target.closest('.rws-explore__cover-link, .rws-explore--cover-picture .rws-explore__pill, .rws-explore__zoom, .rws-explore__pages')) return;   // MODIFIED (version 2.64): + page list   // MODIFIED (version 2.63): + zoom bar
           if (explore.classList.contains('is-open')) return;   // MODIFIED (version 2.63): checked first, so presses inside the open Preview (zoom bar) still reach their buttons
           if (event) { event.preventDefault(); event.stopPropagation(); }
           if (!project.figma.url && !project.prototype) {
@@ -695,6 +703,42 @@ const RwsModal = {
             if (!cover) { RwsLog.log(FILE, `Preview: no "${G.file.coverName}" frame known for "${project.id}" — press to open the page`); return; }
             explore.classList.add('rws-explore--cover');
             explore.classList.toggle('rws-explore--cover-proto', cover.mode === 'proto');   // NEW (version 2.62b)
+            ///////////////////////// START page list (NEW version 2.64) /////////////////////////
+            // top-left list of the file's pages (Cover / UX / Visual / System): pressing one opens the
+            // Figma file on that page (coverTarget -> viewerUrl); the pressed page is marked. The file
+            // pill sits bottom-left.
+            if (cover.mode === 'pages') {
+              explore.classList.add('rws-explore--cover-pages');
+              const menu = document.createElement('nav');
+              menu.className = 'rws-explore__pages';
+              menu.setAttribute('aria-label', 'Figma pages');
+              const show = (item) => {
+                coverTarget = item.node || item.id;
+                menu.querySelectorAll('.rws-explore__page').forEach((el) => el.classList.toggle('is-active', el.dataset.page === item.id));
+                const frameEl = preview.querySelector('.rws-explore__frame');
+                if (frameEl && explore.classList.contains('is-open')) {
+                  explore.classList.add('is-loading');
+                  explore.classList.remove('is-loaded');
+                  frameEl.src = viewerUrl();
+                } else {
+                  openInPlace(null);
+                }
+                RwsLog.log(FILE, `Preview page "${item.name}" for "${project.id}"`, coverTarget);
+              };
+              cover.pageList.forEach((item) => {
+                const el = document.createElement('button');
+                el.type = 'button';
+                el.className = 'rws-explore__page';
+                el.dataset.page = item.id;
+                el.textContent = item.name;
+                el.classList.toggle('is-active', (item.node || item.id) === cover.cover);
+                el.addEventListener('click', (event) => { event.preventDefault(); event.stopPropagation(); show(item); });
+                menu.appendChild(el);
+              });
+              preview.appendChild(menu);
+              RwsLog.log(FILE, `Preview page list for "${project.id}"`, cover.pageList.map((item) => item.name));
+            }
+            ///////////////////////// END page list (NEW version 2.64) /////////////////////////
             if (cover.width && cover.height) preview.style.setProperty('--rws-cover-ratio', `${cover.width} / ${cover.height}`);
             RwsLog.log(FILE, `Preview opens at the "${G.file.coverName}" frame for "${project.id}"`, { file: cover.key, page: cover.page, frame: cover.cover, size: `${cover.width}x${cover.height}`, picture: Boolean(cover.image), links: (cover.links || []).length });
             ///////////////////////// START cover links (NEW version 2.61) /////////////////////////

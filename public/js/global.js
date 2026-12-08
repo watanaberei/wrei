@@ -503,6 +503,10 @@ const RwsGlobal = {
       protoParams: Object.freeze({
         'embed-host': 'reiwatanabe',
         'hide-ui': '1',            // no Figma bars around the frame
+        'footer': 'false',         // NEW (version 2.62b): no "wrei_files · Edited …" bar
+        'viewport-controls': 'false', // NEW (version 2.62b): no back / next / restart buttons
+        'hotspot-hints': 'false',  // NEW (version 2.62b): no blue flash when clicking outside a link
+        'device-frame': 'false',
         'scaling': 'contain',      // the whole frame fits the card
         'content-scaling': 'fixed',
         'theme': 'dark'

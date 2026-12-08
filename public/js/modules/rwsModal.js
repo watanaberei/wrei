@@ -636,6 +636,7 @@ const RwsModal = {
             cover = coverOf(map);
             if (!cover) { RwsLog.log(FILE, `Preview: no "${G.file.coverName}" frame known for "${project.id}" — press to open the page`); return; }
             explore.classList.add('rws-explore--cover');
+            explore.classList.toggle('rws-explore--cover-proto', cover.mode === 'proto');   // NEW (version 2.62b)
             if (cover.width && cover.height) preview.style.setProperty('--rws-cover-ratio', `${cover.width} / ${cover.height}`);
             RwsLog.log(FILE, `Preview opens at the "${G.file.coverName}" frame for "${project.id}"`, { file: cover.key, page: cover.page, frame: cover.cover, size: `${cover.width}x${cover.height}`, picture: Boolean(cover.image), links: (cover.links || []).length });
             ///////////////////////// START cover links (NEW version 2.61) /////////////////////////

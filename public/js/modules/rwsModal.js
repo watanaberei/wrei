@@ -585,9 +585,9 @@ const RwsModal = {
         };
         const openInPlace = (event) => {
           // NEW (version 2.61): a press on a Cover link / the file pill is handled by its own listener
-          if (event && event.target && event.target.closest && event.target.closest('.rws-explore__cover-link, .rws-explore--cover-picture .rws-explore__pill')) return;
+          if (event && event.target && event.target.closest && event.target.closest('.rws-explore__cover-link, .rws-explore--cover-picture .rws-explore__pill, .rws-explore__zoom')) return;   // MODIFIED (version 2.63): + zoom bar
+          if (explore.classList.contains('is-open')) return;   // MODIFIED (version 2.63): checked first, so presses inside the open Preview (zoom bar) still reach their buttons
           if (event) { event.preventDefault(); event.stopPropagation(); }
-          if (explore.classList.contains('is-open')) return;
           if (!project.figma.url && !project.prototype) {
             RwsLog.log(FILE, `Explore: no Figma link for "${project.id}" — add it in Notion (Figma column)`);
             return;
@@ -617,6 +617,64 @@ const RwsModal = {
             panel.appendChild(viewer);
           }
           ///////////////////////// END preview press (NEW version 2.38) /////////////////////////
+          ///////////////////////// START preview zoom (NEW version 2.63) /////////////////////////
+          // A prototype Cover shows each frame fitted to the card, which is too small to read.
+          // Zoom bar (bottom-right): - / + make the Figma frame bigger inside the card (Figma
+          // redraws it sharp at the new size; the card scrolls to pan, kept centred on each step),
+          // "fit" goes back, and the last button shows the Preview full screen.
+          if (cover && cover.mode === 'proto' && G.file.previewZoom) {
+            const steps = G.file.previewZoom.steps;
+            let step = 0;
+            const bar = document.createElement('div');
+            bar.className = 'rws-explore__zoom';
+            const icons = {
+              out: '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 7H13" stroke="currentColor" stroke-width="1.2"/></svg>',
+              in: '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1V13M1 7H13" stroke="currentColor" stroke-width="1.2"/></svg>',
+              fit: '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 5V1H5M9 1H13V5M13 9V13H9M5 13H1V9" stroke="currentColor" stroke-width="1.2"/></svg>',
+              full: '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M8.5 1H13V5.5M13 1L8 6M5.5 13H1V8.5M1 13L6 8" stroke="currentColor" stroke-width="1.2"/></svg>'
+            };
+            const label = document.createElement('span');
+            label.className = 'rws-explore__zoom-label';
+            const setZoom = (next) => {
+              const old = steps[step];
+              step = Math.max(0, Math.min(steps.length - 1, next));
+              const zoom = steps[step];
+              // keep the middle of what is on screen in the middle
+              const midX = (viewer.scrollLeft + viewer.clientWidth / 2) / old;
+              const midY = (viewer.scrollTop + viewer.clientHeight / 2) / old;
+              frame.style.width = `${zoom * 100}%`;
+              frame.style.height = `${zoom * 100}%`;
+              viewer.classList.toggle('is-zoomed', zoom > 1);
+              viewer.scrollLeft = midX * zoom - viewer.clientWidth / 2;
+              viewer.scrollTop = midY * zoom - viewer.clientHeight / 2;
+              label.textContent = `${Math.round(zoom * 100)}%`;
+              RwsLog.log(FILE, `Preview zoom ${Math.round(zoom * 100)}% for "${project.id}"`);
+            };
+            const button = (name, title, onPress) => {
+              const el = document.createElement('button');
+              el.type = 'button';
+              el.className = `rws-explore__zoom-button rws-explore__zoom-button--${name}`;
+              el.title = title;
+              el.setAttribute('aria-label', title);
+              el.innerHTML = icons[name];
+              el.addEventListener('click', (event) => { event.preventDefault(); event.stopPropagation(); onPress(); });
+              return el;
+            };
+            bar.appendChild(button('out', 'Zoom out', () => setZoom(step - 1)));
+            bar.appendChild(label);
+            bar.appendChild(button('in', 'Zoom in', () => setZoom(step + 1)));
+            bar.appendChild(button('fit', 'Fit', () => setZoom(0)));
+            bar.appendChild(button('full', 'Full screen', () => {
+              const target = preview;
+              if (document.fullscreenElement) { document.exitFullscreen(); return; }
+              if (target.requestFullscreen) target.requestFullscreen().catch((error) => RwsLog.log(FILE, 'Full screen refused', error.message));
+              else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+              RwsLog.log(FILE, `Preview full screen for "${project.id}"`);
+            }));
+            label.textContent = '100%';
+            preview.appendChild(bar);
+          }
+          ///////////////////////// END preview zoom (NEW version 2.63) /////////////////////////
           explore.classList.add('is-open');
           delete preview.dataset.tip;   // NEW (version 2.58): no cursor label over the open file
           RwsLog.log(FILE, `Explore pressed -> Figma file opens in place for "${project.id}"`, frame.src);

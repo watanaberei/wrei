@@ -963,6 +963,46 @@ html:not(.rws-is-mobile) .rws-modal__window--header .rws-modal__close { top: 0; 
    and the card is the prototype's own dark background */
 .rws-explore--cover-proto .rws-explore__frame { scale: 1; }
 .rws-explore--preview.rws-explore--v05.rws-explore--cover-proto .rws-explore__preview { background: var(--color-preview-loading); }
+/* ///////////////////////// START preview zoom (NEW version 2.63) ///////////////////////// */
+/* zoom bar, bottom-right of the Preview: - 100% + | fit | full screen (dark, 40px, 5px in) */
+.rws-explore__zoom {
+  position: absolute;
+  right: var(--spacer01);
+  bottom: var(--spacer01);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  height: var(--size-chip);
+  padding: 0 var(--spacer01);
+  border-radius: var(--spacer01);
+  background: var(--color-ink-e06);
+  color: var(--color-bse-e03);
+  font-family: var(--label-font-family);
+  font-size: var(--font-size-badge);
+}
+.rws-explore__zoom-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--size-chip) - var(--spacer01) * 2);
+  height: calc(var(--size-chip) - var(--spacer01) * 2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.rws-explore__zoom-button:hover { background: var(--color-cover-link-hover); }
+.rws-explore__zoom-button svg { width: var(--size-nav-plus); height: var(--size-nav-plus); }
+.rws-explore__zoom-button--fit { margin-left: var(--spacer01); }
+.rws-explore__zoom-label { min-width: 4ch; text-align: center; }
+/* zoomed: the card scrolls (pan with the scroll bars / trackpad on them) */
+.rws-explore__viewer.is-zoomed { overflow: auto; }
+.rws-explore__viewer.is-zoomed .rws-explore__frame { scale: 1; }
+/* full screen: the whole screen, the frame fills it */
+.rws-explore__preview:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; background: var(--color-preview-loading); }
+/* ///////////////////////// END preview zoom (NEW version 2.63) ///////////////////////// */
 /* ///////////////////////// END cover preview (NEW version 2.60) ///////////////////////// */
 /* ///////////////////////// START cover links (NEW version 2.61) ///////////////////////// */
 /* The Cover picture fills the card; each link on it is an invisible button in the same place

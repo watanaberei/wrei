@@ -500,6 +500,8 @@ const RwsGlobal = {
       // NEW (version 2.62): a page marked "mode": "proto" in data/figma-covers.json opens as a Figma
       // PROTOTYPE starting at its Cover — the Cover's "On click -> Navigate to" links work right there
       protoEmbed: 'https://embed.figma.com/proto/',
+      // NEW (version 2.63): zoom bar on a prototype Preview (rwsModal.js) — the zoom steps, 1 = fitted
+      previewZoom: Object.freeze({ steps: Object.freeze([1, 1.5, 2, 3, 4]) }),
       protoParams: Object.freeze({
         'embed-host': 'reiwatanabe',
         'hide-ui': '1',            // no Figma bars around the frame

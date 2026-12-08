@@ -305,9 +305,36 @@ const RwsDrawer = {
 
       tagsEl.innerHTML = '';
       Array.from(new Set(project.tags || [])).forEach((tag) => tagsEl.appendChild(RwsChip.create({ label: tag, search: true })));   // MODIFIED (v7)
+      ///////////////////////// START "+N" tag (NEW version 2.65, Figma 651:87381) /////////////////////////
+      // phones show the first tag and a "+N" chip for the rest (modal.css hides the others there)
+      const tagCount = new Set(project.tags || []).size;
+      if (tagCount > 1) {
+        const more = document.createElement('span');
+        more.className = 'rws-chip rws-drawer__tags-more';
+        more.textContent = `+${tagCount - 1}`;
+        more.setAttribute('aria-hidden', 'true');
+        tagsEl.appendChild(more);
+      }
+      ///////////////////////// END "+N" tag (NEW version 2.65) /////////////////////////
 
       // Intro
       headlineEl.textContent = project.headline || project.subtitle || project.brand;
+      ///////////////////////// START phone headline fit (NEW version 2.65) /////////////////////////
+      // phones: the 75px title shrinks (2px at a time, not below 40px) until its longest word fits
+      // the width, so words are never cut in two ("Personalizing")
+      headlineEl.style.removeProperty('font-size');
+      if (document.documentElement.classList.contains('rws-is-mobile')) {
+        requestAnimationFrame(() => {
+          let size = parseFloat(getComputedStyle(headlineEl).fontSize) || 75;
+          const start = size;
+          while (headlineEl.scrollWidth > headlineEl.clientWidth + 1 && size > 40) {
+            size -= 2;
+            headlineEl.style.fontSize = `${size}px`;
+          }
+          if (size !== start) RwsLog.log(FILE, `Phone title made smaller to fit: ${start}px -> ${size}px`, project.id);
+        });
+      }
+      ///////////////////////// END phone headline fit (NEW version 2.65) /////////////////////////
       descriptionEl.textContent = project.description || '';
       descriptionEl.hidden = !project.description;
       industriesEl.innerHTML = '';
@@ -355,6 +382,7 @@ const RwsDrawer = {
         thumb.type = 'button';
         thumb.className = 'rws-drawer__related-item';
         thumb.style.setProperty('--rws-related-ratio', `${item.width || 1} / ${item.mediaHeight || 1}`);
+        thumb.classList.toggle('rws-drawer__related-item--tall', (item.mediaHeight || 1) > (item.width || 1));   // NEW (version 2.65): phones size tall thumbnails taller
         thumb.setAttribute('aria-label', `${item.brand}${item.subtitle ? ` — ${item.subtitle}` : ''}`);
         const src = item.thumbnail && item.thumbnail.src;
         const videoSrc = item.video && item.video.src;

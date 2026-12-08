@@ -410,7 +410,10 @@ const RwsModal = {
 
     let exploreEl = null;   // NEW (version 2.14): moved into the Details panel after the drawer fills it
     // MODIFIED (version 2.56): only with a Figma link (Notion "Figma" column) or a prototype
-    if (project.figma && (project.figma.url || project.prototype)) {
+    // MODIFIED (version 2.65): never on phones (no Preview section there, nothing loads)
+    const isPhone = document.documentElement.classList.contains('rws-is-mobile');
+    if (isPhone && project.figma && (project.figma.url || project.prototype)) RwsLog.log(FILE, `Preview skipped on a phone for "${project.id}"`);
+    if (!isPhone && project.figma && (project.figma.url || project.prototype)) {
       const explore = document.createElement('section');
       explore.className = 'rws-explore rws-explore--v05';   // MODIFIED (version 2.14, Figma 322:52731)
       const panel = document.createElement('div');
@@ -846,7 +849,8 @@ const RwsModal = {
     // Figma 448:343030 "Related": a sideways carousel of other brands — logo cell, pill under it,
     // hovering shows that brand's work stacked over the logo (same cell as the Brands page).
     // Pressing a cell opens that brand's first work (settings.onRelated).
-    if (detailsPanel && (settings.relatedBrands || []).length) {
+    // MODIFIED (version 2.65, Figma 655:102852): no Clients section on phones
+    if (detailsPanel && (settings.relatedBrands || []).length && !document.documentElement.classList.contains('rws-is-mobile')) {
       const relatedEl = document.createElement('section');
       relatedEl.className = 'rws-related';
       const relatedTitle = document.createElement('h3');

@@ -599,6 +599,23 @@ button {
   --color-cover-link-hover: rgba(255, 255, 255, 0.12);   /* NEW (version 2.61): Preview Cover link hover wash */
   --color-preview-canvas: #5c5d61;   /* NEW (version 2.64): Figma's dark canvas behind a project file Preview */
   --font-size-preview-page: 14px;    /* NEW (version 2.64): Preview page list */
+  /* NEW (version 2.65, Figma 655:104345): profile badge + About panel */
+  --color-status-bg: #040404;
+  --color-status-name: #f1f1f3;
+  --color-status-state: #999999;
+  --color-status-role: #636363;
+  --color-status-ring: #35ba20;       /* RWS-UTL-G03 */
+  --color-about-ink: #fdfdff;
+  --radius-status: 25px;
+  --size-status-avatar: 39px;
+  --size-about-width: 714px;
+  --size-about-top: 113px;            /* panel top edge (under the nav) */
+  --font-size-about: 43px;
+  --line-height-about: 40px;
+  --line-height-about-worked: 54px;
+  --letter-spacing-about: -0.015em;
+  --z-about: 40;
+  --size-close-mobile-figma: 39px;    /* NEW (version 2.65, Figma 651:87385): phone header controls */
   --color-badge: var(--color-bse-e04);
   --color-badge-ink: #091110;
   --radius-badge: 10px;

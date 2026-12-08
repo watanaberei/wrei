@@ -1061,4 +1061,82 @@ html:not(.rws-is-mobile) .rws-modal__window--header .rws-modal__close { top: 0; 
 .rws-explore--cover-picture .rws-explore__preview { cursor: pointer; }
 .rws-explore--cover-picture .rws-explore__pill { cursor: pointer; }
 /* ///////////////////////// END cover links (NEW version 2.61) ///////////////////////// */
+/* ///////////////////////// START header without white (NEW version 2.65) ///////////////////////// */
+/* the details header never gets a white background (desktop + phones), scrolled or not */
+.rws-modal .rws-drawer.rws-drawer--header,
+.rws-modal .rws-drawer.rws-drawer--header.is-scrolled,
+.rws-modal .rws-drawer.rws-drawer--header .rws-drawer__bar { background: transparent; }
+.rws-modal .rws-drawer.rws-drawer--header.is-scrolled .rws-drawer__tags .rws-chip { background: var(--color-bse-e03); color: var(--color-ink-e06); }
+/* ///////////////////////// END header without white (NEW version 2.65) ///////////////////////// */
+/* ///////////////////////// START phone details (NEW version 2.65, Figma 655:102852) ///////////////////////// */
+/* Header: one row, 5px in — dark brand pill (5px corners, logo + name) on the left; on the right
+   the first tag, a "+N" chip and the dark 39px close. No subtitle. The image subtext sits under the
+   brand pill. Tall hero (2:3). Title 75/70, text 12/15, dark industry chips, a sideways row of
+   this brand's other work, Details + Credits with 50/45 titles and 20px rhythm. No Clients, no Preview. */
+.rws-is-mobile .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__bar {
+  height: auto;
+  padding: var(--spacer01) calc(var(--size-close-mobile-figma) + var(--spacer01) * 2) var(--spacer01) var(--spacer01);
+}
+.rws-is-mobile .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__bar-main { flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--spacer01); }
+.rws-is-mobile .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__title { display: none; }
+.rws-is-mobile .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__client-pill {
+  height: var(--size-close-mobile-figma);
+  gap: 0;
+  padding: 0 var(--spacer02) 0 var(--spacer02);
+  border-radius: var(--radius-small);
+  background: var(--color-ink-e06);
+  color: var(--color-bse-e04);
+  font-size: var(--font-size-badge);
+}
+.rws-is-mobile .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__client-icon { width: 20px; height: 20px; margin-right: var(--spacer01); filter: var(--filter-white); }
+.rws-is-mobile .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__tags { flex-wrap: nowrap; width: auto; justify-content: flex-end; gap: var(--stroke-hair); }
+.rws-is-mobile .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__tags .rws-chip { height: var(--size-close-mobile-figma); background: var(--color-bse-e03); color: var(--color-ink-e06); font-size: var(--font-size-badge); }
+.rws-is-mobile .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__tags .rws-chip:not(:first-child):not(.rws-drawer__tags-more) { display: none; }
+.rws-drawer__tags-more { display: none; }
+.rws-is-mobile .rws-drawer__tags-more { display: inline-flex; align-items: center; padding: 0 var(--spacer03); border-radius: var(--radius-round); }
+.rws-is-mobile .rws-modal__close { top: var(--spacer01); right: var(--spacer01); padding: 0; }
+.rws-is-mobile .rws-modal__close-button,
+.rws-is-mobile .rws-modal__window--proto .rws-modal__close-button { width: var(--size-close-mobile-figma); height: var(--size-close-mobile-figma); }
+.rws-is-mobile .rws-modal__window--header .rws-modal__scroll { padding-top: 0; }
+/* hero: tall 2:3, the subtext under the brand pill (header 49px + 45px) */
+.rws-is-mobile .rws-modal__full--first { aspect-ratio: 2 / 3; height: auto; }
+.rws-is-mobile .rws-modal__full--first .rws-modal__img,
+.rws-is-mobile .rws-modal__full--first video { width: 100%; height: 100%; object-fit: cover; }
+.rws-is-mobile .rws-modal__full--first .rws-modal__caption-track { justify-content: flex-start; padding: calc(var(--size-close-mobile-figma) + var(--spacer01) * 2 + var(--spacer05) + var(--spacer01)) var(--spacer01) var(--spacer01); }
+.rws-is-mobile .rws-modal__full--first .rws-modal__caption.rws-modal__caption--hero { position: sticky; top: calc(var(--size-close-mobile-figma) + var(--spacer01) * 2 + var(--spacer05) + var(--spacer01)); bottom: auto; left: auto; font-size: var(--font-size-badge); }
+/* intro: 20px in, title 75/70 (-1.5%), description 12/15, dark industry chips */
+.rws-is-mobile .rws-modal__panel { padding: var(--spacer04) 0 var(--spacer10); }
+.rws-is-mobile .rws-modal__panel .rws-drawer__body { padding: 0; }
+.rws-is-mobile .rws-modal__panel .rws-drawer__intro { padding: var(--spacer04); gap: 0; }
+.rws-is-mobile .rws-modal__panel .rws-drawer__headline {
+  width: 100%;
+  margin: 0;
+  padding: var(--spacer04) 0;
+  font-size: min(75px, 18.6vw);
+  line-height: 0.934;
+  letter-spacing: -0.015em;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.rws-is-mobile .rws-modal__panel .rws-drawer__description { padding: var(--spacer04) 0; font-size: var(--font-size-badge); line-height: var(--line-height-badge); }
+.rws-is-mobile .rws-modal__panel .rws-drawer__industries { padding: var(--spacer04) 0; gap: 3px; }
+/* this brand's other work: one sideways row, 5px apart, 12.5px in, 10px corners */
+.rws-is-mobile .rws-drawer__related { margin: 0; }
+.rws-is-mobile .rws-drawer__related-track { height: auto; align-items: flex-start; gap: var(--spacer01); padding: 12.5px; }
+.rws-is-mobile .rws-drawer__related-item { height: 186px; border-radius: 10px; }
+.rws-is-mobile .rws-drawer__related-item.rws-drawer__related-item--tall { height: 302px; }
+/* Details + Credits: 50/45 titles, rows 20px apart, label (bold) over value, 7px between */
+.rws-is-mobile .rws-modal__panel .rws-drawer__section { padding: var(--spacer04) 0; }
+.rws-is-mobile .rws-modal__panel .rws-drawer__section-title { padding: var(--spacer04); font-size: 50px; line-height: 45px; letter-spacing: -0.03em; }
+.rws-is-mobile .rws-modal__panel .rws-drawer__props,
+.rws-is-mobile .rws-modal__panel .rws-drawer__credits-list { padding: 0 var(--spacer04); }
+.rws-is-mobile .rws-modal__panel .rws-drawer__prop,
+.rws-is-mobile .rws-modal__panel .rws-drawer__credit-group { display: flex; flex-direction: column; gap: 7px; padding: var(--spacer04) 0; }
+.rws-is-mobile .rws-modal__panel .rws-drawer__prop dt,
+.rws-is-mobile .rws-modal__panel .rws-drawer__prop dd,
+.rws-is-mobile .rws-modal__panel .rws-drawer__credit-title,
+.rws-is-mobile .rws-modal__panel .rws-drawer__credit-row { font-size: var(--font-size-badge); line-height: var(--line-height-badge); }
+.rws-is-mobile .rws-modal__panel .rws-drawer__credit-rows { gap: 3px; }
+.rws-is-mobile .rws-modal__panel .rws-drawer__credit-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacer01); }
+/* ///////////////////////// END phone details (NEW version 2.65) ///////////////////////// */
 /* ///////////////////////// END public/css/modules/modal.css (MODIFIED) ///////////////////////// */

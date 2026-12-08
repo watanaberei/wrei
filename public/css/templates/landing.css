@@ -47,4 +47,108 @@ body.rws-modal-open .rws-booked { opacity: 0; pointer-events: none; }
 .rws-is-mobile .rws-booked { top: auto; left: auto; right: 0; bottom: 0; transform: none; }
 .rws-is-mobile .rws-booked { translate: none; }
 /* ///////////////////////// END status bottom-right (NEW version 2.59) ///////////////////////// */
+/* ///////////////////////// START profile badge + About (NEW version 2.65, Figma 655:104345) ///////////////////////// */
+/* the badge sits bottom-LEFT, 5px in: black 25px-round pill, avatar with a green ring,
+   "Rei Watanabe" bold + "is Available" grey, role below in darker grey */
+.rws-booked,
+.rws-is-mobile .rws-booked { left: 0; right: auto; bottom: 0; top: auto; }
+.rws-booked.is-expanded { z-index: var(--z-about); }
+.rws-status.rws-status--profile {
+  box-sizing: border-box;
+  height: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacer01);
+  padding: var(--spacer01) var(--spacer03) var(--spacer01) var(--spacer01);
+  border: 0;
+  border-radius: var(--radius-status);
+  background: var(--color-status-bg);
+  font-family: var(--label-font-family);
+  font-size: var(--font-size-badge);
+  line-height: var(--line-height-badge);
+  text-align: left;
+  cursor: pointer;
+}
+button.rws-status--profile:focus-visible { outline: 2px solid var(--color-status-ring); outline-offset: 2px; }
+.rws-status__avatar {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: var(--size-status-avatar);
+  height: var(--size-status-avatar);
+  padding: 3px;
+  border: 1.5px solid var(--color-status-ring);
+  border-radius: var(--radius-circle);
+}
+.rws-status__avatar img { display: block; width: 100%; height: 100%; border-radius: var(--radius-circle); object-fit: cover; }
+.rws-status__text { display: flex; flex-direction: column; }
+.rws-status__line { display: flex; gap: 3px; padding: 3px 3px 0; white-space: nowrap; }
+.rws-status__name { font-weight: var(--paragraphB-font-weight); color: var(--color-status-name); }
+.rws-status__state { color: var(--color-status-state); }
+.rws-status__role { padding: 0 3px 3px; color: var(--color-status-role); white-space: nowrap; }
+.rws-booked.is-expanded > .rws-status--profile { visibility: hidden; }
+/* About panel: black, 25px corners, from 10px above the bottom up to under the nav */
+.rws-about {
+  position: fixed;
+  left: var(--spacer02);
+  bottom: var(--spacer02);
+  z-index: var(--z-about);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacer05);
+  width: min(var(--size-about-width), calc(100vw - var(--spacer02) * 2));
+  max-height: calc(100svh - var(--size-about-top) - var(--spacer02));
+  padding: var(--spacer01);
+  border-radius: var(--radius-status);
+  background: var(--color-status-bg);
+  color: var(--color-about-ink);
+  overflow-y: auto;
+  transform-origin: 0 100%;
+  animation: rws-about-in var(--motion-duration) var(--motion-easing);
+}
+.rws-about[hidden] { display: none; }
+@keyframes rws-about-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+.rws-about__head { display: flex; align-items: flex-start; justify-content: space-between; }
+.rws-about__head .rws-status--profile { cursor: default; }
+.rws-about__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-status-avatar);
+  height: var(--size-status-avatar);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-circle);
+  background: var(--color-bse-e03);
+  color: var(--color-ink-e06);
+  cursor: pointer;
+}
+.rws-about__close svg { width: 20px; height: 20px; }
+.rws-about__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacer01);
+  padding: 0 var(--spacer04) var(--spacer04);
+  font-family: var(--paragraph-font-family);
+  font-size: var(--font-size-about);
+  line-height: var(--line-height-about);
+  letter-spacing: var(--letter-spacing-about);
+}
+.rws-about__intro,
+.rws-about__title,
+.rws-about__line { margin: 0; }
+.rws-about__worked { padding-top: var(--spacer02); }
+.rws-about__line { line-height: var(--line-height-about-worked); letter-spacing: 0; }
+.rws-about__logo {
+  display: inline-block;
+  height: 1.1em;
+  width: auto;
+  max-width: 3em;
+  margin: 0 0.06em;
+  vertical-align: -0.2em;
+  filter: var(--filter-white);
+}
+/* phones: smaller About type so the lines fit */
+.rws-is-mobile .rws-about__body { --font-size-about: 28px; --line-height-about: 27px; --line-height-about-worked: 36px; padding: 0 var(--spacer03) var(--spacer03); }
+/* ///////////////////////// END profile badge + About (NEW version 2.65) ///////////////////////// */
 /* ///////////////////////// END public/css/templates/landing.css (MODIFIED) ///////////////////////// */

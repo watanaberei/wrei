@@ -57,6 +57,117 @@ const RwsNav = {
     if (config.bookedEl) {
       config.bookedEl.hidden = !G.layout.showBooked;
       const status = data.status;
+      ///////////////////////// START profile badge (NEW version 2.65, Figma 655:104345) /////////////////////////
+      // Bottom-left: avatar (green ring) + "Rei Watanabe is Available" + role. Pressing it opens the
+      // About panel (black, 25px corners) with the about text and "I have worked with:" lines, where
+      // {Brand} is that brand's logo and {Brand|Text} is the logo followed by the text. The panel's
+      // round light X, Escape or a press outside closes it. (data.status.name missing -> old pill.)
+      if (G.layout.showBooked && status && status.name) {
+        const logos = {};
+        ((data.filters && data.filters.clients) || []).forEach((client) => { if (client.icon) logos[String(client.label).toLowerCase()] = client.icon; });
+        const makeBadge = (tag) => {
+          const badge = document.createElement(tag);
+          badge.className = 'rws-status rws-status--profile';
+          const avatar = document.createElement('span');
+          avatar.className = 'rws-status__avatar';
+          if (status.avatar) {
+            const img = document.createElement('img');
+            img.src = status.avatar;
+            img.alt = '';
+            img.decoding = 'async';
+            avatar.appendChild(img);
+          }
+          const text = document.createElement('span');
+          text.className = 'rws-status__text';
+          const line = document.createElement('span');
+          line.className = 'rws-status__line';
+          const name = document.createElement('b');
+          name.className = 'rws-status__name';
+          name.textContent = status.name;
+          const state = document.createElement('span');
+          state.className = 'rws-status__state';
+          state.textContent = status.state || '';
+          line.appendChild(name);
+          line.appendChild(state);
+          const role = document.createElement('span');
+          role.className = 'rws-status__role';
+          role.textContent = status.role || '';
+          text.appendChild(line);
+          text.appendChild(role);
+          badge.appendChild(avatar);
+          badge.appendChild(text);
+          return badge;
+        };
+        // one "worked" line -> text with inline logos
+        const workedLine = (source) => {
+          const p = document.createElement('p');
+          p.className = 'rws-about__line';
+          String(source).split(/(\{[^}]+\})/).forEach((part) => {
+            const match = part.match(/^\{([^|}]+)(?:\|([^}]*))?\}$/);
+            if (!match) { if (part) p.appendChild(document.createTextNode(part)); return; }
+            const icon = logos[match[1].trim().toLowerCase()];
+            if (icon) {
+              const img = document.createElement('img');
+              img.className = 'rws-about__logo';
+              img.src = icon;
+              img.alt = match[2] ? '' : match[1].trim();
+              img.decoding = 'async';
+              // a logo file that fails: logo-only items fall back to the brand name, others just lose the logo
+              img.addEventListener('error', () => {
+                RwsLog.log(FILE, 'About logo missing', icon);
+                if (match[2]) img.remove(); else img.replaceWith(document.createTextNode(match[1].trim()));
+              });
+              p.appendChild(img);
+            }
+            if (match[2]) p.appendChild(document.createTextNode(match[2]));
+            else if (!icon) p.appendChild(document.createTextNode(match[1].trim()));
+          });
+          return p;
+        };
+        const pill = makeBadge('button');
+        pill.type = 'button';
+        pill.setAttribute('aria-expanded', 'false');
+        pill.setAttribute('aria-label', `${status.name} ${status.state || ''} — about`);
+        const panel = document.createElement('section');
+        panel.className = 'rws-about';
+        panel.hidden = true;
+        panel.setAttribute('aria-label', `About ${status.name}`);
+        const head = document.createElement('div');
+        head.className = 'rws-about__head';
+        head.appendChild(makeBadge('div'));
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'rws-about__close';
+        close.setAttribute('aria-label', 'Close');
+        close.innerHTML = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 3L17 17M17 3L3 17" stroke="currentColor" stroke-width="1.2"/></svg>';
+        head.appendChild(close);
+        const body = document.createElement('div');
+        body.className = 'rws-about__body';
+        if (status.about) { const about = document.createElement('p'); about.className = 'rws-about__intro'; about.textContent = status.about; body.appendChild(about); }
+        const worked = document.createElement('div');
+        worked.className = 'rws-about__worked';
+        if (status.workedTitle) { const title = document.createElement('p'); title.className = 'rws-about__title'; title.textContent = status.workedTitle; worked.appendChild(title); }
+        (status.worked || []).forEach((source) => worked.appendChild(workedLine(source)));
+        body.appendChild(worked);
+        panel.appendChild(head);
+        panel.appendChild(body);
+        const setOpen = (open) => {
+          panel.hidden = !open;
+          config.bookedEl.classList.toggle('is-expanded', open);
+          pill.setAttribute('aria-expanded', String(open));
+          if (open) close.focus({ preventScroll: true });
+          RwsLog.log(FILE, open ? 'About panel opened' : 'About panel closed');
+        };
+        pill.addEventListener('click', (event) => { event.stopPropagation(); setOpen(true); });
+        close.addEventListener('click', (event) => { event.stopPropagation(); setOpen(false); pill.focus({ preventScroll: true }); });
+        panel.addEventListener('click', (event) => event.stopPropagation());
+        document.addEventListener('click', () => { if (!panel.hidden) setOpen(false); });
+        document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !panel.hidden) setOpen(false); });
+        config.bookedEl.appendChild(pill);
+        config.bookedEl.appendChild(panel);
+        RwsLog.log(FILE, `Profile badge rendered: "${status.name} ${status.state || ''}"`, { worked: (status.worked || []).length });
+      } else
+      ///////////////////////// END profile badge (NEW version 2.65) /////////////////////////
       if (G.layout.showBooked && status) {
         const pill = document.createElement('div');
         pill.className = 'rws-status';

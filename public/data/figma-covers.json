@@ -1,5 +1,5 @@
 {
-  "_note": "NEW FILE (version 2.60): the frame named \"Cover\" on each page of a Figma file. The Preview on a project page opens its Figma link's page AT this frame (rwsModal.js). Written by the wRei Sync plugin on Connect (scripts/plugin-server.js POST /covers) \u2014 or edit by hand: files.<file key>.pages.<page id> = { page, cover, width, height, image?, links: [{ label, node | url, x, y, w, h }] } mode \"proto\" = open the page as a Figma PROTOTYPE starting at the Cover, so its On click -> Navigate to interactions work inside the Preview; (link spots in 0-1 of the Cover; image = the Cover picture the plugin saves). | NEW (version 2.64): a project FILE (one Figma file per project) lists its pages in files.<key>.pageList = [{ id, name, node? }] in file order: the first page is the Cover (shown as \"Cover\", node = its cover frame); divider pages (\"\u2014\") are left out. The Preview then shows that list top-left and opens the page pressed.",
+  "_note": "NEW FILE (version 2.60): the frame named \"Cover\" on each page of a Figma file. The Preview on a project page opens its Figma link's page AT this frame (rwsModal.js). Written by the wRei Sync plugin on Connect (scripts/plugin-server.js POST /covers) \u2014 or edit by hand: files.<file key>.pages.<page id> = { page, cover, width, height, image?, links: [{ label, node | url, x, y, w, h }] } mode \"proto\" = open the page as a Figma PROTOTYPE starting at the Cover, so its On click -> Navigate to interactions work inside the Preview; (link spots in 0-1 of the Cover; image = the Cover picture the plugin saves). | NEW (version 2.64): a project FILE (one Figma file per project) lists its pages in files.<key>.pageList = [{ id, name, node? }] in file order: the first page is the Cover (shown as \"Cover\", node = its cover frame); divider pages (\"\u2014\") are left out. The Preview then shows that list top-left and opens the page pressed. | NEW (version 2.65): every non-Cover page has a locked, invisible rectangle \"wrei-fit\" behind all its sections (made by the wRei Sync plugin); its id is the page's node, so the Preview opens the page zoomed to fit everything.",
   "files": {
     "rIHoJgRgMMQzLQkBwSkMeS": {
       "name": "wrei_files",
@@ -133,15 +133,18 @@
         },
         {
           "id": "22:44006",
-          "name": "UX"
+          "name": "UX",
+          "node": "67:2066"
         },
         {
           "id": "0:1",
-          "name": "Visual"
+          "name": "Visual",
+          "node": "67:2067"
         },
         {
           "id": "12:172754",
-          "name": "System"
+          "name": "System",
+          "node": "67:2068"
         }
       ]
     }

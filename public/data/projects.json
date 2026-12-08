@@ -2466,7 +2466,21 @@
   ],
   "status": {
     "label": "Available",
-    "note": "for work"
+    "note": "for work",
+    "_note": "MODIFIED (version 2.65, Figma 655:104345): profile badge bottom-left — avatar (green ring) + name + state + role; pressing it opens the About panel (about + workedTitle + worked). In worked lines {Brand} = that brand's logo, {Brand|Text} = logo + text (logos from filters.clients).",
+    "name": "Rei Watanabe",
+    "state": "is Available",
+    "role": "Visual Design",
+    "avatar": "assets/icons/wrei-avatar.jpg",
+    "about": "I am passionate about designs that solve complex issues. My obsessions are centered around creating user centric, intuitive, and holistic products that are unified across its brand / experience / and interface.",
+    "workedTitle": "I have worked with:",
+    "worked": [
+      "Global giants like {Nike}, {Google}, {AT&T|AT&T}, Samsung, FIFA, {Four Seasons|Four Seasons}.",
+      "Companies that shape AI like {Salesforce}, {Meta}, Qualcomm, {ServiceNow|ServiceNow}.",
+      "With beloved brands like UFC/ {Tacobell}, Avis, {San Diego Zoo|SD Zoo}, {UCI}, {Budget|Budget}.",
+      "With innovators at startups like FF, Canoo, Ourrs, noblr, Wemaste.",
+      "And with the great talents at {Basic}, {Instrument|Instrument}, {MRM|MRM} Siberia.io, {Bttr|Bttr}, {Left Field Labs|LFL}."
+    ]
   },
   "clientSections": [
     {

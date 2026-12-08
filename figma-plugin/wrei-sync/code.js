@@ -336,7 +336,31 @@ const WreiSyncPlugin = {
                   if (firstFrame) coverSize = { width: Math.round(firstFrame.width), height: Math.round(firstFrame.height) };
                   pageList.push({ id: page.id, name: 'Cover', node: firstFrame ? firstFrame.id : '' });
                 } else {
-                  pageList.push({ id: page.id, name: page.name, node: '' });
+                  ///////////////////////// START fit box (NEW version 2.65) /////////////////////////
+                  // an invisible, locked rectangle "wrei-fit" at the back of the page, as big as all
+                  // its sections together — the site opens the page AT it, so the Preview shows every
+                  // section (zoomed to fit) instead of an empty part of the canvas
+                  let fit = page.children.find((child) => child.name === 'wrei-fit');
+                  const parts = page.children.filter((child) => child !== fit && child.visible && child.absoluteBoundingBox);
+                  if (parts.length) {
+                    let left = Infinity; let top = Infinity; let right = -Infinity; let bottom = -Infinity;
+                    parts.forEach((part) => {
+                      const box = part.absoluteBoundingBox;
+                      left = Math.min(left, box.x); top = Math.min(top, box.y);
+                      right = Math.max(right, box.x + box.width); bottom = Math.max(bottom, box.y + box.height);
+                    });
+                    if (!fit) { fit = figma.createRectangle(); fit.name = 'wrei-fit'; page.insertChild(0, fit); }
+                    fit.locked = false;
+                    fit.fills = [];
+                    fit.strokes = [];
+                    fit.x = left;
+                    fit.y = top;
+                    fit.resize(Math.max(1, right - left), Math.max(1, bottom - top));
+                    fit.locked = true;
+                    log('5 messages', 'fit box', { page: page.name, w: Math.round(right - left), h: Math.round(bottom - top) });
+                  }
+                  pageList.push({ id: page.id, name: page.name, node: fit ? fit.id : '' });
+                  ///////////////////////// END fit box (NEW version 2.65) /////////////////////////
                 }
               });
             }

@@ -134,8 +134,8 @@
 body.rws-modal-open .rws-scrollbar { opacity: 0; }
 /* ///////////////////////// END scroll bars (NEW version 2.59) ///////////////////////// */
 /* ///////////////////////// START scroll indicators (NEW version 2.67, Figma 668:345491) ///////////////////////// */
-/* 39px #151615 rounds with a light chevron, 5px in from the screen edge: right / left halfway
-   down, down centred in the bottom row, up centred just under the nav row */
+/* MODIFIED (version 2.68, Figma 668:355818): 25px (was 39px) #151615 rounds with a light chevron, always
+   5px from the screen edge: right / left halfway down, down / up centred on the bottom / top edge */
 .rws-scroll-indicator {
   position: absolute;
   z-index: var(--z-scroll-indicator);
@@ -159,9 +159,9 @@ body.rws-modal-open .rws-scrollbar { opacity: 0; }
 .rws-scroll-indicator--right { right: var(--spacer01); top: calc(50% - var(--size-scroll-indicator) / 2); }
 .rws-scroll-indicator--left { left: var(--spacer01); top: calc(50% - var(--size-scroll-indicator) / 2); }
 .rws-scroll-indicator--left svg { transform: rotate(180deg); }
-.rws-scroll-indicator--down { bottom: var(--spacer01); left: calc(50% - var(--size-scroll-indicator) / 2); }
+.rws-scroll-indicator--down { bottom: var(--spacer01); left: calc(50% - var(--size-scroll-indicator) / 2); }   /* MODIFIED (version 2.68): 5px from the edge */
 .rws-scroll-indicator--down svg { transform: rotate(90deg); }
-.rws-scroll-indicator--up { top: calc(var(--spacer01) * 2 + var(--size-footer-pill)); left: calc(50% - var(--size-scroll-indicator) / 2); }   /* just under the nav row (Figma y 49), clear of the tags */
+.rws-scroll-indicator--up { top: var(--spacer01); left: calc(50% - var(--size-scroll-indicator) / 2); z-index: calc(var(--z-nav) + 1); }   /* MODIFIED (version 2.68, Figma 668:355818): 5px from the top edge, over the nav row */
 .rws-scroll-indicator--up svg { transform: rotate(-90deg); }
 .rws-is-mobile .rws-scroll-indicator,
 body.rws-modal-open .rws-scroll-indicator { display: none; }

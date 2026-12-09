@@ -130,12 +130,19 @@ const RwsGlobal = {
       scrollBars: false,   // MODIFIED (version 2.67, Figma 668:345491): off — the scroll indicators replace them (true = bars back)
       ///////////////////////// END scroll bars (NEW version 2.59) /////////////////////////
       ///////////////////////// START scroll indicators (NEW version 2.67, Figma 668:345491) /////////////////////////
-      // 39px black round arrows on the edge the board can still move towards: right / left at the
-      // middle of the side, down / up at the middle of the bottom / top row. Pressing one moves the
+      // 25px black round arrows (MODIFIED version 2.68: was 39px), always 5px from the screen edge, on the
+      // edge the board can still move towards: right / left at the middle of the side, down / up at the
+      // middle of the bottom / top edge. Pressing one moves the
       // board by `scrollIndicatorStep` of the screen that way. Phones: off (they swipe).
       scrollIndicators: true,
-      scrollIndicatorStep: 0.8
+      scrollIndicatorStep: 0.8,
       ///////////////////////// END scroll indicators (NEW version 2.67) /////////////////////////
+      ///////////////////////// START about panel (NEW version 2.68, Figma 143:301660) /////////////////////////
+      // For now the About panel (opened by the "WRei Visual Archive" pill) shows only the title +
+      // intro. true = show the profile badge + X on top (aboutHead) / the "I have worked with" lines (aboutWorked)
+      aboutHead: false,
+      aboutWorked: false
+      ///////////////////////// END about panel (NEW version 2.68) /////////////////////////
     }),
     ///////////////////////// END layout (MODIFIED v4) /////////////////////////
 

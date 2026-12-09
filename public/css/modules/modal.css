@@ -341,7 +341,7 @@
 .rws-is-mobile .rws-modal__close-button { width: var(--size-close-mobile); height: var(--size-close-mobile); background: var(--color-scrim-light); color: var(--color-black); }
 .rws-is-mobile .rws-modal__body { gap: var(--spacer03); padding: var(--spacer03) 0; }
 .rws-is-mobile .rws-modal__full--first { margin-top: calc(var(--spacer03) * -1); }
-.rws-is-mobile .rws-modal__pair-item { min-width: 0; min-height: 0; border-radius: var(--radius-tab); }
+.rws-is-mobile .rws-modal__pair-item { min-width: 0; min-height: 0; border-radius: var(--radius-tile); }   /* MODIFIED (version 2.68): --radius-tile (--radius-tab is round now) */
 .rws-is-mobile .rws-modal__rounded { padding: 0 var(--spacer04); }
 .rws-is-mobile .rws-modal__rounded-frame { border-radius: var(--radius-rounded-m); }
 .rws-is-mobile .rws-explore { padding: var(--spacer05); }

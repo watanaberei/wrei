@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/modules/rwsNav.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.68, Figma 668:345491 / 143:301660): the archive pill opens the About panel (title + intro); Available is a status pill; every pill fully round
 // MODIFIED (version 2.67, Figma 668:345491): bottom row = "WRei Visual Archive, 2026" pill (left) + e-mail pill (copies) + green "Available" pill (right, opens the About panel); About logos are trimmed so every brand has the same spacing
 // MODIFIED (version 2.58): tags per page from G.nav.pageChips (Figma Nav03 295:36673); the "Agency" tab reads "Clients" (data/projects.json)
 // MODIFIED (v8, Figma Nav02 455:83217 / Search 840:185024):
@@ -177,14 +178,14 @@ const RwsNav = {
         const footer = document.createElement('div');
         footer.className = 'rws-footer';
         const archive = status.archive || {};
-        const archiveEl = document.createElement('a');
+        // MODIFIED (version 2.68): a button that opens / closes the About panel (was a link to archive.url)
+        const archiveEl = document.createElement('button');
+        archiveEl.type = 'button';
         archiveEl.className = 'rws-footer__pill rws-footer__archive';
-        archiveEl.href = archive.url || '#/work';
-        if (/^https?:/i.test(archive.url || '')) { archiveEl.target = '_blank'; archiveEl.rel = 'noopener'; }
+        archiveEl.setAttribute('aria-expanded', 'false');
         archiveEl.innerHTML = `<b class="rws-footer__archive-name"></b><span class="rws-footer__archive-text"></span><span class="rws-footer__icon">${iconArrow}</span>`;
         archiveEl.querySelector('.rws-footer__archive-name').textContent = archive.name || 'WRei';
         archiveEl.querySelector('.rws-footer__archive-text').textContent = archive.text || 'Visual Archive, 2026';
-        archiveEl.addEventListener('click', () => RwsLog.log(FILE, 'Footer: archive pressed', archiveEl.href));
         footer.appendChild(archiveEl);
         const right = document.createElement('div');
         right.className = 'rws-footer__right';
@@ -209,13 +210,11 @@ const RwsNav = {
           });
           right.appendChild(email);
         }
-        const pill = document.createElement('button');
-        pill.type = 'button';
+        // MODIFIED (version 2.68): "Available" is a status pill only (no press) — the archive pill opens About
+        const pill = document.createElement('span');
         pill.className = 'rws-footer__pill rws-footer__available';
         pill.innerHTML = '<span class="rws-footer__dot" aria-hidden="true"></span><b class="rws-footer__available-text"></b>';
         pill.querySelector('.rws-footer__available-text').textContent = status.availableLabel || 'Available';
-        pill.setAttribute('aria-expanded', 'false');
-        pill.setAttribute('aria-label', `${status.name} ${status.state || ''} — about`);
         right.appendChild(pill);
         footer.appendChild(right);
         config.bookedEl.classList.add('rws-booked--footer');
@@ -235,26 +234,40 @@ const RwsNav = {
         head.appendChild(close);
         const body = document.createElement('div');
         body.className = 'rws-about__body';
+        // NEW (version 2.68): "Multidisciplinary Visual Designer" above the intro (status.aboutTitle)
+        if (status.aboutTitle) { const heading = document.createElement('p'); heading.className = 'rws-about__heading'; heading.textContent = status.aboutTitle; body.appendChild(heading); }
         if (status.about) { const about = document.createElement('p'); about.className = 'rws-about__intro'; about.textContent = status.about; body.appendChild(about); }
         const worked = document.createElement('div');
         worked.className = 'rws-about__worked';
         if (status.workedTitle) { const title = document.createElement('p'); title.className = 'rws-about__title'; title.textContent = status.workedTitle; worked.appendChild(title); }
         (status.worked || []).forEach((source) => worked.appendChild(workedLine(source)));
-        body.appendChild(worked);
-        panel.appendChild(head);
+        if (G.layout.aboutWorked !== false) body.appendChild(worked);   // MODIFIED (version 2.68): off for now (global.js layout.aboutWorked)
+        if (G.layout.aboutHead !== false) panel.appendChild(head);      // MODIFIED (version 2.68): off for now (global.js layout.aboutHead)
         panel.appendChild(body);
+        ///////////////////////// START about open / close (MODIFIED version 2.68) /////////////////////////
+        // The archive pill opens the panel (bottom-left, right above it) and closes it again; a press
+        // anywhere outside, any scroll (wheel / swipe) or Escape closes it too.
         const setOpen = (open) => {
+          if (panel.hidden === !open) return;
           panel.hidden = !open;
           config.bookedEl.classList.toggle('is-expanded', open);
-          pill.setAttribute('aria-expanded', String(open));
-          if (open) close.focus({ preventScroll: true });
+          archiveEl.setAttribute('aria-expanded', String(open));
           RwsLog.log(FILE, open ? 'About panel opened' : 'About panel closed');
         };
-        pill.addEventListener('click', (event) => { event.stopPropagation(); setOpen(true); });
-        close.addEventListener('click', (event) => { event.stopPropagation(); setOpen(false); pill.focus({ preventScroll: true }); });
+        archiveEl.addEventListener('click', (event) => { event.stopPropagation(); setOpen(panel.hidden); });
+        close.addEventListener('click', (event) => { event.stopPropagation(); setOpen(false); archiveEl.focus({ preventScroll: true }); });
         panel.addEventListener('click', (event) => event.stopPropagation());
         document.addEventListener('click', () => { if (!panel.hidden) setOpen(false); });
         document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !panel.hidden) setOpen(false); });
+        // scrolling closes it — but not a scroll INSIDE the panel (its text can scroll on small screens)
+        const closeOnScroll = (event) => {
+          if (panel.hidden || panel.contains(event.target)) return;
+          RwsLog.log(FILE, `About panel closed by ${event.type}`);
+          setOpen(false);
+        };
+        window.addEventListener('wheel', closeOnScroll, { passive: true, capture: true });
+        window.addEventListener('touchmove', closeOnScroll, { passive: true, capture: true });
+        ///////////////////////// END about open / close (MODIFIED version 2.68) /////////////////////////
         config.bookedEl.appendChild(footer);   // MODIFIED (version 2.67): the footer row (holds "pill") — was the badge itself
         config.bookedEl.appendChild(panel);
         RwsLog.log(FILE, `Profile badge rendered: "${status.name} ${status.state || ''}"`, { worked: (status.worked || []).length });

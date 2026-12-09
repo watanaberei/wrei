@@ -636,10 +636,17 @@ button {
   --size-available-dot: 9px;
   --radius-available-dot: 2.5px;
   --size-footer-icon: 10px;
-  --size-scroll-indicator: 39px;
+  --size-scroll-indicator: 25px;              /* MODIFIED (version 2.68, Figma 668:355818): 25 (was 39) */
   --color-scroll-indicator: var(--color-ink-e06);
   --color-scroll-indicator-ink: var(--color-bse-e00);
   --z-scroll-indicator: 19;                  /* over the cards + bars, under the nav (20) */
+  /* NEW (version 2.68, Figma 143:301660): EVERY pill is fully round from now on — nav tabs, tags,
+     brand badges, footer pills, details pills (was 10px / 5px corners) */
+  --radius-pill: var(--radius-round);
+  --radius-tab: var(--radius-pill);          /* MODIFIED (version 2.68): round (was 10px) */
+  --radius-badge: var(--radius-pill);        /* MODIFIED (version 2.68): round (was 10px) */
+  --radius-footer-pill: var(--radius-pill);  /* MODIFIED (version 2.68): round (was 33px) */
+  --radius-tile: 10px;                       /* NEW (version 2.68): picture tiles that used --radius-tab keep 10px */
 }
 /* ///////////////////////// END version 2.59 tokens (NEW version 2.59) ///////////////////////// */
 /* ///////////////////////// END public/css/global.css (MODIFIED) ///////////////////////// */

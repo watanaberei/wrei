@@ -208,4 +208,35 @@ button.rws-status--profile:focus-visible { outline: 2px solid var(--color-status
 .rws-about__logo.is-trimmed.rws-about__logo--tall { height: 0.8em; vertical-align: -0.04em; }
 .rws-about__logo.rws-about__logo--with-text { margin-right: 0.22em; }
 /* ///////////////////////// END footer pills (NEW version 2.67) ///////////////////////// */
+/* ///////////////////////// START about from the archive pill (NEW version 2.68) ///////////////////////// */
+/* The "WRei Visual Archive" pill opens the panel bottom-LEFT, 5px above itself; for now it holds
+   only "Multidisciplinary Visual Designer" + the intro (global.js layout.aboutHead / aboutWorked) */
+.rws-booked--footer .rws-about {
+  left: var(--spacer01);
+  right: auto;
+  bottom: calc(var(--spacer01) * 2 + var(--size-footer-pill));
+  max-height: calc(100svh - var(--size-about-top) - var(--size-footer-pill));
+  padding: var(--spacer04) var(--spacer04) var(--spacer10, 50px);
+  transform-origin: 0 100%;
+}
+.rws-booked--footer .rws-about .rws-about__body { gap: var(--line-height-about); padding: 0; }
+.rws-about__heading { margin: 0; }
+.rws-booked--footer.is-expanded .rws-footer__available { visibility: visible; }
+.rws-footer__available { cursor: default; }
+/* ///////////////////////// END about from the archive pill (NEW version 2.68) ///////////////////////// */
+/* ///////////////////////// START round pills (NEW version 2.68, Figma 143:301660) ///////////////////////// */
+/* every pill is fully round from now on (tokens: global.css --radius-pill). These pills had their
+   own 5px corners, so they are set here: nav page tabs, details tags / people / industry chips,
+   phone details brand pill, Preview file pill + page list */
+.rws-nav-bottom__page,
+.rws-drawer__chip,
+.rws-drawer__person,
+.rws-is-mobile .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__client-pill,
+.rws-explore--v05 .rws-explore__pill,
+.rws-explore__page,
+.rws-card__brand--outlined { border-radius: var(--radius-pill); }
+/* the picture caption ("Design System"): round on one line; a long caption that wraps keeps soft
+   corners instead of turning into a stadium */
+.rws-modal__caption { border-radius: calc(var(--size-footer-pill) / 2); }
+/* ///////////////////////// END round pills (NEW version 2.68) ///////////////////////// */
 /* ///////////////////////// END public/css/templates/landing.css (MODIFIED) ///////////////////////// */

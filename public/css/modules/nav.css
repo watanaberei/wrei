@@ -323,4 +323,72 @@ html:not(.rws-is-mobile) .rws-nav-bottom__pages::after {
 .rws-is-mobile .rws-viewport,
 .rws-is-mobile .rws-booked { translate: 0 var(--rws-nav-push); }
 /* ///////////////////////// END nav 04 (NEW version 2.59) ///////////////////////// */
+/* ///////////////////////// START nav 05 (NEW version 2.69, Figma Nav 678:101241 / scroll 678:119829) ///////////////////////// */
+/* The only nav UI is this top row: left [wrei archive ↗] [Work | Clients | Books] (the three tabs
+   share one light round box: the active tab is a black pill with a white dot, the others grey
+   text, no dot), right the page's tags — the first 3 (global.js nav.collapsedChips) + a 39px
+   round "+"; "+" shows them all and turns into a black "−" that folds them again. All 39px. */
+html:not(.rws-is-mobile) .rws-nav-bottom__bar { justify-content: space-between !important; align-items: flex-start; gap: var(--spacer02); }   /* rows 5px from the top (Figma) */
+.rws-nav-bottom__left { display: flex; align-items: center; gap: var(--spacer-hair); flex-shrink: 0; pointer-events: auto; }
+html:not(.rws-is-mobile) .rws-nav-bottom__pages::after { display: none; }   /* no hairline after the tabs */
+/* "wrei archive ↗" */
+.rws-nav-archive.rws-footer__pill {
+  height: var(--size-nav-more);
+  padding: 0 var(--spacer04);
+  gap: 2px;
+  background: var(--color-bse-e03);
+  color: var(--color-ink-e06);
+  font-weight: 500;
+}
+.rws-nav-archive .rws-footer__archive-text { color: var(--color-nav-tab-muted); }
+.rws-nav-archive .rws-footer__icon { width: var(--size-nav-icon); height: var(--size-nav-icon); color: var(--color-nav-tab-muted); }
+.rws-nav-archive:hover { background: var(--color-hover); }
+.rws-nav-archive[aria-expanded="true"] { background: var(--color-ink-e06); color: var(--color-bse-e03); }
+/* the three tabs in one light round box */
+.rws-nav-bottom__pages { gap: var(--spacer-hair); border-radius: var(--radius-pill); background: var(--color-bse-e03); }
+.rws-nav-bottom__page,
+.rws-nav-bottom__page:not(.is-active):not(.is-disabled):hover { height: var(--size-nav-more); border-radius: var(--radius-pill); background: transparent; }
+.rws-nav-bottom__page:not(.is-active) .rws-tab__label { color: var(--color-nav-tab-muted); }
+.rws-nav-bottom__page:not(.is-active):not(.is-disabled):hover .rws-tab__label { color: var(--color-ink-e06); }
+.rws-nav-bottom__page:not(.is-active) .rws-tab__label::before { display: none; }   /* dot only on the active tab */
+.rws-nav-bottom__page:not(.is-active) .rws-tab__label { padding: 0 calc((var(--size-nav-dot) + var(--spacer-xs)) / 2); }   /* same width as with the dot */
+.rws-nav-bottom__page.is-active { background: var(--color-ink-e06); }
+/* tags: 39px, fold after the first 3 on desktop */
+html:not(.rws-is-mobile) .rws-nav-bottom__tags { margin-left: auto; justify-content: flex-end; }
+html:not(.rws-is-mobile) .rws-nav-bottom__tags .rws-chip { height: var(--size-nav-more); }
+html:not(.rws-is-mobile) .rws-nav-bottom__bar:not(.is-expanded) .rws-chip--extra:not(.is-active) { display: none; }
+html:not(.rws-is-mobile) .rws-nav-bottom__more {
+  display: flex;
+  width: var(--size-nav-more);
+  height: var(--size-nav-more);
+  margin-left: calc(var(--spacer-hair) - var(--spacer02));   /* 1px after the tags */
+  background: var(--color-bse-e03);
+}
+html:not(.rws-is-mobile) .rws-nav-bottom__more svg { width: var(--size-nav-icon); height: var(--size-nav-icon); }
+/* open on desktop: stays in the row (the old bottom tray grew upwards), black "−" */
+html:not(.rws-is-mobile) .rws-nav-bottom__bar.is-expanded { position: static; height: 100%; min-height: 0; align-items: flex-start; }
+html:not(.rws-is-mobile) .rws-nav-bottom__bar.is-expanded .rws-nav-bottom__tags { flex-wrap: nowrap; overflow-x: auto; border-radius: var(--radius-pill); }
+html:not(.rws-is-mobile) .rws-nav-bottom__bar.is-expanded .rws-nav-bottom__group { flex-wrap: nowrap; }
+html:not(.rws-is-mobile) .rws-nav-bottom__bar.is-expanded .rws-nav-bottom__more { background: var(--color-ink-e06); color: var(--color-bse-e03); }
+html:not(.rws-is-mobile) .rws-nav-bottom__bar.is-expanded .rws-nav-bottom__more svg { transform: none; }
+html:not(.rws-is-mobile) .rws-nav-bottom__bar.is-expanded .rws-nav-bottom__more-v { display: none; }
+/* phones: archive shows "wrei ↗" only, before the tabs; the tray stays as it was */
+.rws-is-mobile .rws-nav-bottom__left { grid-column: 1; grid-row: 1; }
+.rws-is-mobile .rws-nav-archive .rws-footer__archive-text { display: none; }
+.rws-is-mobile .rws-nav-archive.rws-footer__pill { padding: 0 var(--spacer03); }
+/* About opens from the archive pill: top-left, 5px under the nav row */
+.rws-booked.rws-booked--top,
+.rws-is-mobile .rws-booked.rws-booked--top { position: absolute; top: 0; right: 0; bottom: 0; left: 0; padding: 0; transform: none; translate: none; pointer-events: none; }
+.rws-booked--top .rws-about {
+  top: calc(var(--spacer01) * 2 + var(--size-nav-more) + var(--spacer01));
+  bottom: auto;
+  left: var(--spacer01);
+  right: auto;
+  max-height: calc(100svh - var(--size-nav-more) * 2);
+  padding: var(--spacer04) var(--spacer04) var(--spacer10);
+  transform-origin: 0 0;
+  pointer-events: auto;
+}
+.rws-booked--top .rws-about .rws-about__body { gap: var(--line-height-about); padding: 0; }
+/* ///////////////////////// END nav 05 (NEW version 2.69) ///////////////////////// */
 /* ///////////////////////// END public/css/modules/nav.css (MODIFIED) ///////////////////////// */

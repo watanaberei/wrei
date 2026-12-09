@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/modules/rwsNav.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.69, Figma 678:119829 / 678:101241): nav only at the top — "wrei archive" pill left of the tabs (tabs in one light box), tags fold to 3 + "+" / "−"; no bottom row
 // MODIFIED (version 2.68, Figma 668:345491 / 143:301660): the archive pill opens the About panel (title + intro); Available is a status pill; every pill fully round
 // MODIFIED (version 2.67, Figma 668:345491): bottom row = "WRei Visual Archive, 2026" pill (left) + e-mail pill (copies) + green "Available" pill (right, opens the About panel); About logos are trimmed so every brand has the same spacing
 // MODIFIED (version 2.58): tags per page from G.nav.pageChips (Figma Nav03 295:36673); the "Agency" tab reads "Clients" (data/projects.json)
@@ -52,6 +53,7 @@ const RwsNav = {
     const onClear = config.onClear || (() => {});
     const onClearSearch = config.onClearSearch || (() => {});   // NEW (v7)
     let searchTerm = null;                                       // NEW (v7)
+    let navArchiveEl = null;                                     // NEW (version 2.69): the "wrei archive" pill, moved into the top nav below
     RwsLog.log(FILE, 'Initialising nav', { pages: Object.keys(data.pages || {}) });
 
     ///////////////////////// START status pill (MODIFIED v4) /////////////////////////
@@ -184,6 +186,9 @@ const RwsNav = {
         archiveEl.className = 'rws-footer__pill rws-footer__archive';
         archiveEl.setAttribute('aria-expanded', 'false');
         archiveEl.innerHTML = `<b class="rws-footer__archive-name"></b><span class="rws-footer__archive-text"></span><span class="rws-footer__icon">${iconArrow}</span>`;
+        // NEW (version 2.69, Figma Nav 678:101241): with no bottom row (layout.footerRow false) the pill
+        // goes to the top nav, left of the tabs (light, "wrei" + grey "archive" + arrow)
+        if (G.layout.footerRow === false) { archiveEl.classList.add('rws-nav-archive'); navArchiveEl = archiveEl; }
         archiveEl.querySelector('.rws-footer__archive-name').textContent = archive.name || 'WRei';
         archiveEl.querySelector('.rws-footer__archive-text').textContent = archive.text || 'Visual Archive, 2026';
         footer.appendChild(archiveEl);
@@ -217,7 +222,7 @@ const RwsNav = {
         pill.querySelector('.rws-footer__available-text').textContent = status.availableLabel || 'Available';
         right.appendChild(pill);
         footer.appendChild(right);
-        config.bookedEl.classList.add('rws-booked--footer');
+        config.bookedEl.classList.add(G.layout.footerRow === false ? 'rws-booked--top' : 'rws-booked--footer');   // MODIFIED (version 2.69): + top mode
         ///////////////////////// END footer pills (NEW version 2.67, Figma 668:345491) /////////////////////////
         const panel = document.createElement('section');
         panel.className = 'rws-about';
@@ -268,7 +273,7 @@ const RwsNav = {
         window.addEventListener('wheel', closeOnScroll, { passive: true, capture: true });
         window.addEventListener('touchmove', closeOnScroll, { passive: true, capture: true });
         ///////////////////////// END about open / close (MODIFIED version 2.68) /////////////////////////
-        config.bookedEl.appendChild(footer);   // MODIFIED (version 2.67): the footer row (holds "pill") — was the badge itself
+        if (G.layout.footerRow !== false) config.bookedEl.appendChild(footer);   // MODIFIED (version 2.67): the footer row (holds "pill") — was the badge itself; MODIFIED (version 2.69): only when layout.footerRow
         config.bookedEl.appendChild(panel);
         RwsLog.log(FILE, `Profile badge rendered: "${status.name} ${status.state || ''}"`, { worked: (status.worked || []).length });
       } else
@@ -348,7 +353,15 @@ const RwsNav = {
       tabsById[pageId] = tabButton;
       pagesRow.appendChild(tabButton);
     });
-    bar.appendChild(pagesRow);
+    ///////////////////////// START archive in nav (NEW version 2.69, Figma Nav 678:101241) /////////////////////////
+    // [wrei archive ↗] [ Work | Clients | Books ] — the tabs share one light round box
+    const leftRow = document.createElement('div');
+    leftRow.className = 'rws-nav-bottom__left';
+    if (navArchiveEl) leftRow.appendChild(navArchiveEl);
+    leftRow.appendChild(pagesRow);
+    bar.appendChild(leftRow);
+    RwsLog.log(FILE, navArchiveEl ? 'Archive pill placed in the top nav' : 'Archive pill not in the nav (bottom row on / no status)');
+    ///////////////////////// END archive in nav (NEW version 2.69) /////////////////////////
 
     // REMOVED (v4): the divider between tabs and chips is gone from the Figma nav
     ///////////////////////// END page tabs (NEW) /////////////////////////
@@ -368,7 +381,7 @@ const RwsNav = {
     // MODIFIED (version 2.59, Figma Nav04 628:74294): a 13px "+" again (turns into "x" when open)
     moreButton.innerHTML =
       '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true">' +
-      '<path d="M7 0.5V13.5M0.5 7H13.5" stroke="currentColor" stroke-width="1"/></svg>';
+      '<path class="rws-nav-bottom__more-v" d="M7 0.5V13.5" stroke="currentColor" stroke-width="1"/><path d="M0.5 7H13.5" stroke="currentColor" stroke-width="1"/></svg>';   // MODIFIED (version 2.69): 2 paths — desktop drops the upright one when open ("−", Figma 678:102168)
     moreButton.addEventListener('click', () => {
       const expanded = !bar.classList.contains('is-expanded');
       bar.classList.toggle('is-expanded', expanded);
@@ -460,6 +473,7 @@ const RwsNav = {
         RwsLog.log(FILE, `Tags for "${currentPage}" from G.nav.pageChips`, items.map((item) => item.label));
       }
       ///////////////////////// END page chips (NEW version 2.58) /////////////////////////
+      let chipIndex = 0;   // NEW (version 2.69): position of each tag across the groups
       pageGroups.forEach((pageGroup) => {
         const group = document.createElement('div');
         group.className = 'rws-nav-bottom__group';
@@ -469,6 +483,7 @@ const RwsNav = {
 
         pageGroup.items.forEach((item) => {
           const key = `${item.group}:${item.label}`;
+          chipIndex += 1;   // NEW (version 2.69)
           const chip = RwsChip.create({
             key: key,
             label: item.label,
@@ -480,6 +495,9 @@ const RwsNav = {
             RwsLog.log(FILE, `Chip pressed "${key}"`);
             onToggle(key);
           });
+          // NEW (version 2.69, Figma Nav 678:101241): desktop folds every tag after the first
+          // G.nav.collapsedChips behind the "+" (nav.css; an active tag stays visible)
+          if (G.nav.collapsedChips && chipIndex > G.nav.collapsedChips) chip.classList.add('rws-chip--extra');
           chipsByKey[key] = chip;
           group.appendChild(chip);
         });

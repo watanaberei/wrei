@@ -166,4 +166,20 @@ body.rws-modal-open .rws-scrollbar { opacity: 0; }
 .rws-is-mobile .rws-scroll-indicator,
 body.rws-modal-open .rws-scroll-indicator { display: none; }
 /* ///////////////////////// END scroll indicators (NEW version 2.67) ///////////////////////// */
+/* ///////////////////////// START board + indicators (NEW version 2.69, Figma scroll 678:119829) ///////////////////////// */
+/* "Work 32": a 104px white box 5px from the board edge, 25px top / bottom and 20px left / right
+   inside (cards start 25px under it — the band is --size-heading). Desktop only; phones keep theirs */
+html:not(.rws-is-mobile) .rws-board__heading { left: calc(var(--board-padding) / var(--rws-board-scale)); }
+html:not(.rws-is-mobile) .rws-board__heading:not(.rws-board__heading--intro) {
+  height: calc(var(--size-heading-box) / var(--rws-board-scale));
+  padding: var(--padding-heading);
+}
+/* indicators reversed: 23px light rounds with a dark chevron, 13px from the side / bottom
+   edges and 10px from the top */
+.rws-scroll-indicator--right { right: var(--inset-scroll-indicator); }
+.rws-scroll-indicator--left { left: var(--inset-scroll-indicator); }
+.rws-scroll-indicator--down { bottom: var(--inset-scroll-indicator); }
+.rws-scroll-indicator--up { top: var(--inset-scroll-indicator-top); }
+.rws-scroll-indicator svg { transform-origin: 50% 50%; }
+/* ///////////////////////// END board + indicators (NEW version 2.69) ///////////////////////// */
 /* ///////////////////////// END public/css/modules/canvas.css (MODIFIED) ///////////////////////// */

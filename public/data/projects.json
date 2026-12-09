@@ -2467,7 +2467,7 @@
   "status": {
     "label": "Available",
     "note": "for work",
-    "_note": "MODIFIED (version 2.65, Figma 655:104345): profile badge bottom-left — avatar (green ring) + name + state + role; pressing it opens the About panel (about + workedTitle + worked). In worked lines {Brand} = that brand's logo, {Brand|Text} = logo + text (logos from filters.clients). | MODIFIED (version 2.67, Figma 668:345491): bottom row — archive pill (archive.url; empty = back to Work), email pill (pressing copies it), green availableLabel pill opens the About panel. | MODIFIED (version 2.68): the archive pill opens the About panel (aboutTitle + about); Available is a status pill only.",
+    "_note": "MODIFIED (version 2.65, Figma 655:104345): profile badge bottom-left — avatar (green ring) + name + state + role; pressing it opens the About panel (about + workedTitle + worked). In worked lines {Brand} = that brand's logo, {Brand|Text} = logo + text (logos from filters.clients). | MODIFIED (version 2.67, Figma 668:345491): bottom row — archive pill (archive.url; empty = back to Work), email pill (pressing copies it), green availableLabel pill opens the About panel. | MODIFIED (version 2.68): the archive pill opens the About panel (aboutTitle + about); Available is a status pill only. | MODIFIED (version 2.69, Figma Nav 678:101241): archive reads 'wrei archive' and sits in the top nav (global.js layout.footerRow false hides the bottom row).",
     "name": "Rei Watanabe",
     "state": "is Available",
     "role": "Visual Design",
@@ -2475,8 +2475,8 @@
     "email": "to.reiwatanabe@gmail.com",
     "emailCopied": "Copied",
     "archive": {
-      "name": "WRei",
-      "text": "Visual Archive, 2026",
+      "name": "wrei",
+      "text": "archive",
       "url": ""
     },
     "avatar": "assets/icons/wrei-avatar.jpg",

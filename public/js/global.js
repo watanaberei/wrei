@@ -96,7 +96,7 @@ const RwsGlobal = {
     // 25px gap horizontally and vertically; each row is as tall as its tallest card.
     board: ({   // MODIFIED (v9): not frozen — apply() refreshes it from css/global.css
       ///////////////////////// START board width (MODIFIED version 2) /////////////////////////
-      width: 3140,        // MODIFIED (version 2.15, Figma Work 157:346387): 25 + 3090 container + 25 — cards wrap
+      width: 3100,        // MODIFIED (version 2.69, Figma 678:119834): 5 + 3090 container + 5 (was 3140) — MODIFIED (version 2.15, Figma Work 157:346387): 25 + 3090 container + 25 — cards wrap
                           //   exactly like the Figma rows (was 4575 in 2.6; v2: 6105, v4-v9: 6329)
       ///////////////////////// END board width (MODIFIED version 2) /////////////////////////
       padding: 25,        // outer padding around the grid
@@ -141,8 +141,13 @@ const RwsGlobal = {
       // For now the About panel (opened by the "WRei Visual Archive" pill) shows only the title +
       // intro. true = show the profile badge + X on top (aboutHead) / the "I have worked with" lines (aboutWorked)
       aboutHead: false,
-      aboutWorked: false
+      aboutWorked: false,
       ///////////////////////// END about panel (NEW version 2.68) /////////////////////////
+      ///////////////////////// START top nav only (NEW version 2.69, Figma 678:119829) /////////////////////////
+      // Only the top row has nav UI: the "wrei archive" pill sits left of the tabs (opens About
+      // under the nav); no bottom row (archive / e-mail / Available). true = bottom row back
+      footerRow: false
+      ///////////////////////// END top nav only (NEW version 2.69) /////////////////////////
     }),
     ///////////////////////// END layout (MODIFIED v4) /////////////////////////
 
@@ -454,14 +459,16 @@ const RwsGlobal = {
     nav: Object.freeze({
       fadeOnScroll: false,         // v2-v4: chips faded out while the board moved
       hideUnavailableChips: false, // v2-v4: chips with no matching project left the bar
+      collapsedChips: 3,           // NEW (version 2.69, Figma Nav 678:101241): desktop shows the first 3 tags + "+"; "+" shows all, "−" folds them again (an active tag always shows)
       dimUnavailableChips: true,   // chips with no matching project stay, at lower opacity
       ///////////////////////// START page chips (NEW version 2.58, Figma Nav03 295:36673) /////////////////////////
       // The tags each page shows, in this order (labels, any letter case). A label the data does not
       // have yet still shows (dimmed). null / missing = every tag from the data (Info years are built).
       pageChips: Object.freeze({
-        works: Object.freeze(['Ecommerce', '3D', 'UX', 'Product Design', 'Systems', 'Pitch', 'Marketing', 'Motion', 'Visual', 'AI']),
-        clients: Object.freeze(['Health', 'Auto', 'Services', 'Beauty', 'Tech', 'Social', 'Telecom', 'Finance']),
-        books: Object.freeze(['Case Study', 'Process', 'Pitch', 'Beauty', 'Tech', 'Social', 'Telecom', 'Finance']),
+        // MODIFIED (version 2.69, Figma Nav 678:101241): new order — the first `collapsedChips` show, "+" shows the rest
+        works: Object.freeze(['Visual', 'Product Design', 'Systems', 'Ecommerce', '3D', 'UX', 'Pitch', 'Marketing', 'Motion', 'AI']),
+        clients: Object.freeze(['Agency', 'Startup', 'Tech', 'Health', 'Auto', 'Services', 'Beauty', 'Social', 'Telecom', 'Finance']),
+        books: Object.freeze(['Case Study', 'Process', 'Pitch', 'Business', 'Idea']),
         info: null
       })
       ///////////////////////// END page chips (NEW version 2.58) /////////////////////////
@@ -657,9 +664,9 @@ const RwsGlobal = {
       ['layout', 'navGap', '--spacer01', 'n'],
       ['layout', 'chipGap', '--spacer-hair', 'n'],
       ['layout', 'tabGap', '--spacer-hair', 'n'],
-      ['board', 'padding', '--spacer05', 'n'],
-      ['board', 'gapX', '--spacer05', 'n'],
-      ['board', 'gapY', '--spacer05', 'n'],
+      ['board', 'padding', '--board-padding', 'n'],          // MODIFIED (version 2.69, Figma 678:119829): 5px (was --spacer05 25)
+      ['board', 'gapX', '--board-gap-x', 'n'],               // MODIFIED (version 2.69): 5px (was --spacer05)
+      ['board', 'gapY', '--board-gap-y', 'n'],               // MODIFIED (version 2.69): 50px (was --spacer05)
       ['board', 'headingHeight', '--size-heading', 'n'],
       ['board', 'sectionGap', '--spacer12', 'n'],
       ['mobile', 'gutter', '--mobile-gutter', 'n'],           // MODIFIED (version 2.25): 15px (was --spacer05 25px)

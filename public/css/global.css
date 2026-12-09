@@ -637,7 +637,7 @@ button {
   --radius-available-dot: 2.5px;
   --size-footer-icon: 10px;
   --size-scroll-indicator: 25px;              /* MODIFIED (version 2.68, Figma 668:355818): 25 (was 39) */
-  --color-scroll-indicator: var(--color-ink-e06);
+  --color-scroll-indicator: var(--color-bcg-e01);
   --color-scroll-indicator-ink: var(--color-bse-e00);
   --z-scroll-indicator: 19;                  /* over the cards + bars, under the nav (20) */
   /* NEW (version 2.68, Figma 143:301660): EVERY pill is fully round from now on — nav tabs, tags,
@@ -647,6 +647,22 @@ button {
   --radius-badge: var(--radius-pill);        /* MODIFIED (version 2.68): round (was 10px) */
   --radius-footer-pill: var(--radius-pill);  /* MODIFIED (version 2.68): round (was 33px) */
   --radius-tile: 10px;                       /* NEW (version 2.68): picture tiles that used --radius-tab keep 10px */
+  /* NEW (version 2.69, Figma scroll 678:119829 / Nav 678:101241): tighter board, 15px cards,
+     light scroll indicators, nav only at the top */
+  --radius-card: 15px;                       /* MODIFIED (version 2.69): 15 (was 20) — cards */
+  --board-padding: 5px;                      /* cards 5px from the board edge (was --spacer05 25) */
+  --board-gap-x: 5px;                        /* between cards in a row (was 25) */
+  --board-gap-y: 50px;                       /* between rows (was 25) */
+  --content-top: 225px;                      /* MODIFIED (version 2.69): "Work 32" starts 225px down (was 150) */
+  --size-heading: 124px;                     /* MODIFIED (version 2.69): heading band 104 + 25 to the cards - 5 board padding (was 125) */
+  --size-heading-box: 104px;                 /* the white "Work 32" box: 25 + 54 + 25 */
+  --padding-heading: var(--spacer05) var(--spacer04);   /* 25px top / bottom, 20px left / right */
+  --size-scroll-indicator: 23px;             /* MODIFIED (version 2.69): 23 (was 25) */
+  --color-scroll-indicator-ink: var(--color-ink-e06);   /* MODIFIED (version 2.69): reversed — dark chevron on a light round */
+  --inset-scroll-indicator: 13px;            /* left / right / bottom edge */
+  --inset-scroll-indicator-top: 10px;        /* top edge */
+  --color-nav-tab-muted: #68647d;            /* Light/RWS-GRY-P02 — inactive tabs, "archive" */
+  --size-nav-icon: 9px;                      /* archive arrow, tab dot, + / − */
 }
 /* ///////////////////////// END version 2.59 tokens (NEW version 2.59) ///////////////////////// */
 /* ///////////////////////// END public/css/global.css (MODIFIED) ///////////////////////// */

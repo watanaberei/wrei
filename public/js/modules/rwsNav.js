@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/modules/rwsNav.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.67, Figma 668:345491): bottom row = "WRei Visual Archive, 2026" pill (left) + e-mail pill (copies) + green "Available" pill (right, opens the About panel); About logos are trimmed so every brand has the same spacing
 // MODIFIED (version 2.58): tags per page from G.nav.pageChips (Figma Nav03 295:36673); the "Agency" tab reads "Clients" (data/projects.json)
 // MODIFIED (v8, Figma Nav02 455:83217 / Search 840:185024):
 //   - The searched tag is no longer in the chip row: it sits on its own at the top-left of
@@ -109,6 +110,7 @@ const RwsNav = {
             if (icon) {
               const img = document.createElement('img');
               img.className = 'rws-about__logo';
+              if (match[2]) img.classList.add('rws-about__logo--with-text');   // NEW (version 2.67): same gap before its text on every brand
               img.src = icon;
               img.alt = match[2] ? '' : match[1].trim();
               img.decoding = 'async';
@@ -117,6 +119,46 @@ const RwsNav = {
                 RwsLog.log(FILE, 'About logo missing', icon);
                 if (match[2]) img.remove(); else img.replaceWith(document.createTextNode(match[1].trim()));
               });
+              ///////////////////////// START logo trim (NEW version 2.67) /////////////////////////
+              // The brand logo files are 15x15 squares with the mark drawn somewhere inside, so every
+              // logo had its own empty margin ("Nike ," / "G ,"). Once loaded, the empty edges are cut
+              // off (canvas): every mark then sits at the same height with the same gap around it.
+              // A logo the browser will not let us read (another site without CORS) stays as it is.
+              img.addEventListener('load', function trim() {
+                img.removeEventListener('load', trim);
+                try {
+                  const size = 240;   // drawn big so the cut logo stays sharp
+                  const ratio = (img.naturalWidth || 1) / (img.naturalHeight || 1);
+                  const canvas = document.createElement('canvas');
+                  canvas.width = Math.round(size * Math.max(1, ratio));
+                  canvas.height = Math.round(size / Math.min(1, ratio));
+                  const ctx = canvas.getContext('2d');
+                  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+                  let left = canvas.width; let top = canvas.height; let right = -1; let bottom = -1;
+                  for (let y = 0; y < canvas.height; y += 1) {
+                    for (let x = 0; x < canvas.width; x += 1) {
+                      if (pixels[(y * canvas.width + x) * 4 + 3] > 8) {
+                        if (x < left) left = x;
+                        if (x > right) right = x;
+                        if (y < top) top = y;
+                        if (y > bottom) bottom = y;
+                      }
+                    }
+                  }
+                  if (right < 0) return;   // nothing drawn: keep the file
+                  const cut = document.createElement('canvas');
+                  cut.width = right - left + 1;
+                  cut.height = bottom - top + 1;
+                  cut.getContext('2d').drawImage(canvas, left, top, cut.width, cut.height, 0, 0, cut.width, cut.height);
+                  img.src = cut.toDataURL('image/png');
+                  img.classList.add('is-trimmed', cut.width / cut.height > 1.6 ? 'rws-about__logo--wide' : 'rws-about__logo--tall');
+                  RwsLog.log(FILE, `About logo trimmed: ${match[1].trim()}`, `${cut.width}x${cut.height}`);
+                } catch (error) {
+                  RwsLog.log(FILE, `About logo kept as is (not readable): ${match[1].trim()}`, error.message);
+                }
+              });
+              ///////////////////////// END logo trim (NEW version 2.67) /////////////////////////
               p.appendChild(img);
             }
             if (match[2]) p.appendChild(document.createTextNode(match[2]));
@@ -124,10 +166,60 @@ const RwsNav = {
           });
           return p;
         };
-        const pill = makeBadge('button');
+        ///////////////////////// START footer pills (NEW version 2.67, Figma 668:345491) /////////////////////////
+        // The bottom row: left "WRei Visual Archive, 2026 ↗" (black pill, link: status.archive.url),
+        // right the e-mail (light pill — pressing it copies the address) and the green "Available"
+        // pill, which opens the About panel. (The profile badge stays at the top of the panel.)
+        // MODIFIED (version 2.67): the trigger is the green "Available" pill (was the profile badge,
+        //   makeBadge('button')) — the variable keeps its name "pill".
+        const iconArrow = '<svg viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M2.5 7.5L7.5 2.5M3.5 2.5H7.5V6.5" stroke="currentColor" stroke-width="1.1"/></svg>';
+        const iconCopy = '<svg viewBox="0 0 10 10" fill="none" aria-hidden="true"><rect x="1" y="3" width="6" height="6" rx="0.5" stroke="currentColor" stroke-width="1"/><path d="M3 3V1H9V7H7" stroke="currentColor" stroke-width="1"/></svg>';
+        const footer = document.createElement('div');
+        footer.className = 'rws-footer';
+        const archive = status.archive || {};
+        const archiveEl = document.createElement('a');
+        archiveEl.className = 'rws-footer__pill rws-footer__archive';
+        archiveEl.href = archive.url || '#/work';
+        if (/^https?:/i.test(archive.url || '')) { archiveEl.target = '_blank'; archiveEl.rel = 'noopener'; }
+        archiveEl.innerHTML = `<b class="rws-footer__archive-name"></b><span class="rws-footer__archive-text"></span><span class="rws-footer__icon">${iconArrow}</span>`;
+        archiveEl.querySelector('.rws-footer__archive-name').textContent = archive.name || 'WRei';
+        archiveEl.querySelector('.rws-footer__archive-text').textContent = archive.text || 'Visual Archive, 2026';
+        archiveEl.addEventListener('click', () => RwsLog.log(FILE, 'Footer: archive pressed', archiveEl.href));
+        footer.appendChild(archiveEl);
+        const right = document.createElement('div');
+        right.className = 'rws-footer__right';
+        if (status.email) {
+          const email = document.createElement('button');
+          email.type = 'button';
+          email.className = 'rws-footer__pill rws-footer__email';
+          email.setAttribute('aria-label', `Copy ${status.email}`);
+          email.innerHTML = `<span class="rws-footer__email-text"></span><span class="rws-footer__icon">${iconCopy}</span>`;
+          const emailText = email.querySelector('.rws-footer__email-text');
+          emailText.textContent = status.email;
+          email.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const done = (ok) => {
+              emailText.textContent = ok ? (status.emailCopied || 'Copied') : status.email;
+              RwsLog.log(FILE, ok ? 'Footer: e-mail copied' : 'Footer: copy refused -> mail app', status.email);
+              if (!ok) window.location.href = `mailto:${status.email}`;
+              setTimeout(() => { emailText.textContent = status.email; }, 1600);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(status.email).then(() => done(true), () => done(false));
+            else done(false);
+          });
+          right.appendChild(email);
+        }
+        const pill = document.createElement('button');
         pill.type = 'button';
+        pill.className = 'rws-footer__pill rws-footer__available';
+        pill.innerHTML = '<span class="rws-footer__dot" aria-hidden="true"></span><b class="rws-footer__available-text"></b>';
+        pill.querySelector('.rws-footer__available-text').textContent = status.availableLabel || 'Available';
         pill.setAttribute('aria-expanded', 'false');
         pill.setAttribute('aria-label', `${status.name} ${status.state || ''} — about`);
+        right.appendChild(pill);
+        footer.appendChild(right);
+        config.bookedEl.classList.add('rws-booked--footer');
+        ///////////////////////// END footer pills (NEW version 2.67, Figma 668:345491) /////////////////////////
         const panel = document.createElement('section');
         panel.className = 'rws-about';
         panel.hidden = true;
@@ -163,7 +255,7 @@ const RwsNav = {
         panel.addEventListener('click', (event) => event.stopPropagation());
         document.addEventListener('click', () => { if (!panel.hidden) setOpen(false); });
         document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !panel.hidden) setOpen(false); });
-        config.bookedEl.appendChild(pill);
+        config.bookedEl.appendChild(footer);   // MODIFIED (version 2.67): the footer row (holds "pill") — was the badge itself
         config.bookedEl.appendChild(panel);
         RwsLog.log(FILE, `Profile badge rendered: "${status.name} ${status.state || ''}"`, { worked: (status.worked || []).length });
       } else

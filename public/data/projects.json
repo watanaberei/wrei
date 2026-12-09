@@ -2467,10 +2467,18 @@
   "status": {
     "label": "Available",
     "note": "for work",
-    "_note": "MODIFIED (version 2.65, Figma 655:104345): profile badge bottom-left — avatar (green ring) + name + state + role; pressing it opens the About panel (about + workedTitle + worked). In worked lines {Brand} = that brand's logo, {Brand|Text} = logo + text (logos from filters.clients).",
+    "_note": "MODIFIED (version 2.65, Figma 655:104345): profile badge bottom-left — avatar (green ring) + name + state + role; pressing it opens the About panel (about + workedTitle + worked). In worked lines {Brand} = that brand's logo, {Brand|Text} = logo + text (logos from filters.clients). | MODIFIED (version 2.67, Figma 668:345491): bottom row — archive pill (archive.url; empty = back to Work), email pill (pressing copies it), green availableLabel pill opens the About panel.",
     "name": "Rei Watanabe",
     "state": "is Available",
     "role": "Visual Design",
+    "availableLabel": "Available",
+    "email": "to.reiwatanabe@gmail.com",
+    "emailCopied": "Copied",
+    "archive": {
+      "name": "WRei",
+      "text": "Visual Archive, 2026",
+      "url": ""
+    },
     "avatar": "assets/icons/wrei-avatar.jpg",
     "about": "I am passionate about designs that solve complex issues. My obsessions are centered around creating user centric, intuitive, and holistic products that are unified across its brand / experience / and interface.",
     "workedTitle": "I have worked with:",

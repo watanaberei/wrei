@@ -133,4 +133,37 @@
 .rws-scrollbar--y { top: 0; right: 0; width: var(--size-scrollbar); }
 body.rws-modal-open .rws-scrollbar { opacity: 0; }
 /* ///////////////////////// END scroll bars (NEW version 2.59) ///////////////////////// */
+/* ///////////////////////// START scroll indicators (NEW version 2.67, Figma 668:345491) ///////////////////////// */
+/* 39px #151615 rounds with a light chevron, 5px in from the screen edge: right / left halfway
+   down, down centred in the bottom row, up centred just under the nav row */
+.rws-scroll-indicator {
+  position: absolute;
+  z-index: var(--z-scroll-indicator);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-scroll-indicator);
+  height: var(--size-scroll-indicator);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-circle);
+  background: var(--color-scroll-indicator);
+  color: var(--color-scroll-indicator-ink);
+  cursor: pointer;
+  transition: opacity var(--motion-duration) var(--motion-easing), transform var(--motion-duration) var(--motion-easing);
+}
+.rws-scroll-indicator svg { width: 100%; height: 100%; }
+.rws-scroll-indicator:hover { transform: scale(var(--scale-press, 1.05)); }
+.rws-scroll-indicator:focus-visible { outline: 2px solid var(--color-scroll-indicator); outline-offset: 2px; }
+.rws-scroll-indicator[hidden] { display: none; }
+.rws-scroll-indicator--right { right: var(--spacer01); top: calc(50% - var(--size-scroll-indicator) / 2); }
+.rws-scroll-indicator--left { left: var(--spacer01); top: calc(50% - var(--size-scroll-indicator) / 2); }
+.rws-scroll-indicator--left svg { transform: rotate(180deg); }
+.rws-scroll-indicator--down { bottom: var(--spacer01); left: calc(50% - var(--size-scroll-indicator) / 2); }
+.rws-scroll-indicator--down svg { transform: rotate(90deg); }
+.rws-scroll-indicator--up { top: calc(var(--spacer01) * 2 + var(--size-footer-pill)); left: calc(50% - var(--size-scroll-indicator) / 2); }   /* just under the nav row (Figma y 49), clear of the tags */
+.rws-scroll-indicator--up svg { transform: rotate(-90deg); }
+.rws-is-mobile .rws-scroll-indicator,
+body.rws-modal-open .rws-scroll-indicator { display: none; }
+/* ///////////////////////// END scroll indicators (NEW version 2.67) ///////////////////////// */
 /* ///////////////////////// END public/css/modules/canvas.css (MODIFIED) ///////////////////////// */

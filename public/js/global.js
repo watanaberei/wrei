@@ -127,8 +127,15 @@ const RwsGlobal = {
       ///////////////////////// START scroll bars (NEW version 2.59) /////////////////////////
       // Figma Work 143:301659: 5px ink bars flush with the bottom edge (across) and the right edge
       // (down), round ends; length = how much of the board is on screen (rwsCanvas.js paint())
-      scrollBars: true
+      scrollBars: false,   // MODIFIED (version 2.67, Figma 668:345491): off — the scroll indicators replace them (true = bars back)
       ///////////////////////// END scroll bars (NEW version 2.59) /////////////////////////
+      ///////////////////////// START scroll indicators (NEW version 2.67, Figma 668:345491) /////////////////////////
+      // 39px black round arrows on the edge the board can still move towards: right / left at the
+      // middle of the side, down / up at the middle of the bottom / top row. Pressing one moves the
+      // board by `scrollIndicatorStep` of the screen that way. Phones: off (they swipe).
+      scrollIndicators: true,
+      scrollIndicatorStep: 0.8
+      ///////////////////////// END scroll indicators (NEW version 2.67) /////////////////////////
     }),
     ///////////////////////// END layout (MODIFIED v4) /////////////////////////
 

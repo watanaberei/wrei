@@ -626,6 +626,20 @@ button {
   --font-size-badge: 12px;
   --line-height-badge: 15px;
   --z-scrollbar: 18;                         /* over the cards, under the nav (20) */
+  /* NEW (version 2.67, Figma 668:345491): bottom row pills + scroll indicators */
+  --size-footer-pill: 39px;
+  --radius-footer-pill: 33px;
+  --padding-footer-pill-x: 25px;             /* 15px pill + 10px label inset (Figma) */
+  --color-footer-archive-ink: var(--color-bse-e03);
+  --color-footer-archive-text: var(--color-utl-v03);   /* #bdbbc9 */
+  --color-available: var(--color-status-ring);         /* #35ba20 RWS-UTL-G03 */
+  --size-available-dot: 9px;
+  --radius-available-dot: 2.5px;
+  --size-footer-icon: 10px;
+  --size-scroll-indicator: 39px;
+  --color-scroll-indicator: var(--color-ink-e06);
+  --color-scroll-indicator-ink: var(--color-bse-e00);
+  --z-scroll-indicator: 19;                  /* over the cards + bars, under the nav (20) */
 }
 /* ///////////////////////// END version 2.59 tokens (NEW version 2.59) ///////////////////////// */
 /* ///////////////////////// END public/css/global.css (MODIFIED) ///////////////////////// */

@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/modules/rwsCanvas.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.67, Figma 668:345491): scroll indicators (round arrows on the edges the board can still move to)
 // MODIFIED (version 2.25):
 //   - Books = "book shelf": one book per row, full window width (G.book.shelf, Figma 295:369340)
 //   - Phones: Work cards at G.mobile.workScale (25%); Agency / Info stacks in one centred column at
@@ -506,12 +507,62 @@ const RwsCanvas = {
     };
     window.addEventListener('resize', () => requestAnimationFrame(paintScrollBars));
     ///////////////////////// END scroll bars (NEW version 2.59) /////////////////////////
+    ///////////////////////// START scroll indicators (NEW version 2.67, Figma 668:345491) /////////////////////////
+    // Four 39px black round arrows that say where the board can still go: "right" / "left" sit
+    // halfway down the side edges, "down" / "up" in the middle of the bottom / top row. Each shows
+    // only while the board can move that way; pressing it moves the board by
+    // G.layout.scrollIndicatorStep of the screen (eased like a wheel scroll). Phones have none.
+    const indicators = {};
+    if (G.layout.scrollIndicators) {
+      const chevron = '<svg viewBox="0 0 39 39" fill="none" aria-hidden="true"><path d="M17.5 14.5L22.5 19.5L17.5 24.5" stroke="currentColor" stroke-width="1.3"/></svg>';
+      const labels = { right: 'Scroll right', left: 'Scroll left', down: 'Scroll down', up: 'Scroll up' };
+      Object.keys(labels).forEach((side) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `rws-scroll-indicator rws-scroll-indicator--${side}`;
+        button.setAttribute('aria-label', labels[side]);
+        button.innerHTML = chevron;
+        button.hidden = true;
+        // keep the press away from the board's drag (pointerdown) and card clicks
+        button.addEventListener('pointerdown', (event) => event.stopPropagation());
+        button.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          const step = G.layout.scrollIndicatorStep || 0.8;
+          const moveX = side === 'right' ? viewportEl.clientWidth * step : side === 'left' ? -viewportEl.clientWidth * step : 0;
+          const moveY = side === 'down' ? viewportEl.clientHeight * step : side === 'up' ? -viewportEl.clientHeight * step : 0;
+          RwsLog.log(FILE, `Scroll indicator "${side}" pressed`, { moveX: Math.round(moveX), moveY: Math.round(moveY) });
+          panBy(moveX, moveY);
+        });
+        viewportEl.appendChild(button);
+        indicators[side] = button;
+      });
+      RwsLog.log(FILE, 'Scroll indicators added (right / left / down / up)');
+    }
+    let lastIndicatorLog = '';
+    const paintIndicators = () => {
+      if (!indicators.right) return;
+      const bounds = getBounds();
+      const phone = isMobile();
+      const can = {
+        right: !phone && pan.targetX > bounds.minX + 1,
+        left: !phone && pan.targetX < bounds.maxX - 1,
+        down: !phone && pan.targetY > bounds.minY + 1,
+        up: !phone && pan.targetY < bounds.maxY - 1
+      };
+      Object.keys(can).forEach((side) => { indicators[side].hidden = !can[side]; });
+      const state = Object.keys(can).filter((side) => can[side]).join(',') || 'none';
+      if (state !== lastIndicatorLog) { lastIndicatorLog = state; RwsLog.log(FILE, 'Scroll indicators shown', state); }
+    };
+    window.addEventListener('resize', () => requestAnimationFrame(paintIndicators));
+    ///////////////////////// END scroll indicators (NEW version 2.67) /////////////////////////
 
     const paint = () => {
       boardEl.style.transform = `translate3d(${pan.currentX}px, ${pan.currentY}px, 0) scale(${getScale()})`;   // MODIFIED (v8)
       // NEW (v7): the status pill rides along with the cards
       followEls.forEach((el) => { el.style.transform = `translate3d(${pan.currentX}px, ${pan.currentY}px, 0)`; });
       paintScrollBars();   // NEW (version 2.59)
+      paintIndicators();   // NEW (version 2.67)
     };
 
     // Ease current -> target each animation frame, then stop when close enough

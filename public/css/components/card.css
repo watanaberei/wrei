@@ -858,4 +858,14 @@ video.rws-book__step { object-fit: contain; object-position: 50% 50%; }
   border-radius: var(--radius-round);
 }
 /* ///////////////////////// END mobile logo only (NEW version 2.59) ///////////////////////// */
+/* ///////////////////////// START black logos (NEW version 2.72) ///////////////////////// */
+/* The card brand pills are light in every state (Figma 351:132449), so the logo stays in its own
+   black (the Figma logo set, #091110) — also on hover / focus, where older rules turned it white.
+   !important ends the stack of older hover rules above (kept for reference). */
+.rws-card.rws-card--kind-project .rws-card__brand-icon,
+.rws-card.rws-card--kind-project:hover .rws-card__brand-icon,
+.rws-card.rws-card--kind-project.is-hovered .rws-card__brand-icon,
+.rws-card.rws-card--kind-project:focus-visible .rws-card__brand-icon { filter: none !important; }
+/* (work cards only: brand / client cells whose pill turns dark on hover keep the white logo) */
+/* ///////////////////////// END black logos (NEW version 2.72) ///////////////////////// */
 /* ///////////////////////// END public/css/components/card.css (MODIFIED) ///////////////////////// */

@@ -561,11 +561,8 @@ const RwsModal = {
           const page = nodeId ? file.pages[nodeId] : file.pages[Object.keys(file.pages)[0]];
           return page && page.cover ? Object.assign({ key: key }, page) : null;
         };
-        if (!RwsModal.covers) {
-          RwsModal.covers = fetch(G.file.coversUrl, { cache: 'no-cache' })
-            .then((response) => (response.ok ? response.json() : null))
-            .catch((error) => { RwsLog.log(FILE, 'Figma covers could not be read', error.message); return null; });
-        }
+        // MODIFIED (version 2.72): the one covers read lives in modules/rwsFigmaPages.js (was a fetch here)
+        if (!RwsModal.covers) RwsModal.covers = RwsFigmaPages.load('');
         ///////////////////////// END cover frame (NEW version 2.60) /////////////////////////
         ///////////////////////// START live pages (NEW version 2.66) /////////////////////////
         // livePages(): asks the site's server for this project's Figma file as it is RIGHT NOW
@@ -731,7 +728,9 @@ const RwsModal = {
         // shape and the live Figma frame loads into it as the Preview comes near the screen, so its
         // links (jump to a section of the file) work right away. No Cover -> the press card as before.
         if (G.file.coverAtDefault) {
-          RwsModal.covers.then((map) => livePages(map)).then((map) => {   // MODIFIED (version 2.66): + livePages (the file as it is now in Figma)
+          // MODIFIED (version 2.72): the page list now comes from modules/rwsFigmaPages.js (shared with the
+          // full-window view); livePages() above is kept for reference but no longer called
+          RwsFigmaPages.load(String(project.figma.url || project.prototype || '')).then((map) => {   // MODIFIED (version 2.66): + livePages (the file as it is now in Figma)
             cover = coverOf(map);
             if (!cover) { RwsLog.log(FILE, `Preview: no "${G.file.coverName}" frame known for "${project.id}" — press to open the page`); return; }
             explore.classList.add('rws-explore--cover');
@@ -880,6 +879,8 @@ const RwsModal = {
     // hovering shows that brand's work stacked over the logo (same cell as the Brands page).
     // Pressing a cell opens that brand's first work (settings.onRelated).
     // MODIFIED (version 2.65, Figma 655:102852): no Clients section on phones
+    // MODIFIED (version 2.72, Figma details 685:132000): the Preview comes FIRST, the client cells right under it
+    if (detailsPanel && exploreEl) detailsPanel.appendChild(exploreEl);
     if (detailsPanel && (settings.relatedBrands || []).length && !document.documentElement.classList.contains('rws-is-mobile')) {
       const relatedEl = document.createElement('section');
       relatedEl.className = 'rws-related';
@@ -914,12 +915,12 @@ const RwsModal = {
         });
         track.appendChild(cardEl);
       });
-      relatedEl.appendChild(relatedTitle);
+      if (G.relatedBrands.showTitle) relatedEl.appendChild(relatedTitle);   // MODIFIED (version 2.72): no "Clients" title (global.js relatedBrands.showTitle)
       relatedEl.appendChild(track);
       detailsPanel.appendChild(relatedEl);
       RwsLog.log(FILE, `Related carousel for "${project.id}"`, settings.relatedBrands.map((cell) => cell.brand));
     }
-    if (detailsPanel && exploreEl) detailsPanel.appendChild(exploreEl);   // MOVED (version 2.26): Explore after Clients
+    // MOVED (version 2.72): Explore is appended above, before the Clients cells (was: after them, version 2.26)
     ///////////////////////// END related brands (NEW version 2.23) /////////////////////////
     if (detailsPanel && !detailsPanel.children.length) detailsPanel.remove();
 

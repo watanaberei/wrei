@@ -1036,7 +1036,7 @@ html:not(.rws-is-mobile) .rws-modal__window--header .rws-modal__close { top: 0; 
 .rws-explore__page:hover { background: var(--color-cover-link-hover); }
 .rws-explore__page.is-active { background: var(--color-bse-e03); color: var(--color-ink-e06); }
 .rws-explore--cover-pages .rws-explore__pill { top: auto; bottom: var(--spacer01); }
-.rws-explore--cover-pages .rws-explore__frame { scale: 1; }
+.rws-explore--cover-pages .rws-explore__frame { scale: var(--scale-explore-frame, 1.1); }   /* MODIFIED (version 2.72): 1.1x like the rest (was 1) */
 .rws-explore--preview.rws-explore--v05.rws-explore--cover-pages .rws-explore__preview { background: var(--color-preview-canvas); }
 /* ///////////////////////// END page list (NEW version 2.64) ///////////////////////// */
 /* ///////////////////////// END cover preview (NEW version 2.60) ///////////////////////// */
@@ -1140,4 +1140,12 @@ html:not(.rws-is-mobile) .rws-modal__window--header .rws-modal__close { top: 0; 
 .rws-is-mobile .rws-modal__panel .rws-drawer__credit-rows { gap: 3px; }
 .rws-is-mobile .rws-modal__panel .rws-drawer__credit-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacer01); }
 /* ///////////////////////// END phone details (NEW version 2.65) ///////////////////////// */
+
+/* ///////////////////////// START clients under preview (NEW version 2.72, Figma details 685:132000) ///////////////////////// */
+/* The client cells follow the Preview directly: 25px under it, no "Clients" title, 625px cells
+   side by side with no gap in a 12.5px-padded sideways row (25px round corners) */
+.rws-explore.rws-explore--inline + .rws-related { padding-top: 0; }
+.rws-explore.rws-explore--inline:has(+ .rws-related) { padding-bottom: var(--spacer05); }
+.rws-related .rws-related__track { gap: 0; padding: 12.5px; border-radius: var(--radius-status); }
+/* ///////////////////////// END clients under preview (NEW version 2.72) ///////////////////////// */
 /* ///////////////////////// END public/css/modules/modal.css (MODIFIED) ///////////////////////// */

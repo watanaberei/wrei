@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/templates/rwsFile.js (NEW FILE) /////////////////////////
+// MODIFIED (version 2.72): + the Preview's top-left page switcher (modules/rwsFigmaPages.js); canvas at 1.1x
 // MODIFIED (version 2.16): uses Figma's file viewer embed (embed.figma.com/design — page picker, zoom, scroll)
 // MODIFIED (version 2.15): full-tab mode (G.file.newTab) — the Explore card opens this page in a new
 //   tab; the embed fills the tab with Figma's file viewer (pages, zoom, scroll)
@@ -114,6 +115,42 @@ const RwsFile = {
       iframe.loading = 'eager';
       iframe.addEventListener('load', () => RwsLog.log(FILE, 'Figma embed loaded', iframe.src));
       viewer.appendChild(iframe);
+      ///////////////////////// START page switcher (NEW version 2.72) /////////////////////////
+      // The same top-left page list as the small Preview (Cover / UX / Visual / System), from
+      // modules/rwsFigmaPages.js. The file opens on the linked page (else the Cover); pressing a page
+      // reloads the embed on that page (its zoom-to-fit layer: item.node).
+      if (fileKey && typeof RwsFigmaPages !== 'undefined') {
+        RwsFigmaPages.load(figma.url).then((map) => {
+          const entry = map && map.files ? map.files[fileKey] : null;
+          if (!entry || !Array.isArray(entry.pageList) || !entry.pageList.length) { RwsLog.log(FILE, 'No page list for this file — Figma opens as linked', fileKey); return; }
+          let linked = '';
+          try { linked = (new URL(figma.url).searchParams.get('node-id') || '').replace('-', ':'); } catch (error) { linked = ''; }
+          const start = entry.pageList.find((item) => item.id === linked || item.node === linked) || entry.pageList[0];
+          const menu = document.createElement('nav');
+          menu.className = 'rws-explore__pages rws-file__pages';
+          menu.setAttribute('aria-label', 'Figma pages');
+          const show = (item, first) => {
+            menu.querySelectorAll('.rws-explore__page').forEach((el) => el.classList.toggle('is-active', el.dataset.page === item.id));
+            const url = new URL(iframe.src);
+            url.searchParams.set('node-id', String(item.node || item.id).replace(':', '-'));
+            if (!first || url.toString() !== iframe.src) iframe.src = url.toString();
+            RwsLog.log(FILE, `Full view page "${item.name}"`, item.node || item.id);
+          };
+          entry.pageList.forEach((item) => {
+            const el = document.createElement('button');
+            el.type = 'button';
+            el.className = 'rws-explore__page';
+            el.dataset.page = item.id;
+            el.textContent = item.name;
+            el.addEventListener('click', (event) => { event.preventDefault(); show(item, false); });
+            menu.appendChild(el);
+          });
+          viewer.appendChild(menu);
+          show(start, true);
+          RwsLog.log(FILE, 'Full view page list', entry.pageList.map((item) => item.name));
+        });
+      }
+      ///////////////////////// END page switcher (NEW version 2.72) /////////////////////////
     } else {
       const empty = document.createElement('div');
       empty.className = 'rws-file__empty';

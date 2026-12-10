@@ -227,13 +227,13 @@ button.rws-status--profile:focus-visible { outline: 2px solid var(--color-status
 /* ///////////////////////// START round pills (NEW version 2.68, Figma 143:301660) ///////////////////////// */
 /* every pill is fully round from now on (tokens: global.css --radius-pill). These pills had their
    own 5px corners, so they are set here: nav page tabs, details tags / people / industry chips,
-   phone details brand pill, Preview file pill + page list */
+   phone details brand pill, Preview file pill (MODIFIED version 2.72: the page list keeps its soft
+   corners — Figma 685:132000) */
 .rws-nav-bottom__page,
 .rws-drawer__chip,
 .rws-drawer__person,
 .rws-is-mobile .rws-modal .rws-drawer.rws-drawer--header .rws-drawer__client-pill,
 .rws-explore--v05 .rws-explore__pill,
-.rws-explore__page,
 .rws-card__brand--outlined { border-radius: var(--radius-pill); }
 /* the picture caption ("Design System"): round on one line; a long caption that wraps keeps soft
    corners instead of turning into a stadium */

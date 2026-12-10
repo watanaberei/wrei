@@ -73,4 +73,10 @@
 .rws-file.rws-file--full .rws-file__header { display: none; }
 .rws-file.rws-file--full .rws-file__viewer { margin: 0; border-radius: 0; }
 /* ///////////////////////// END full tab (NEW version 2.15) ///////////////////////// */
+/* ///////////////////////// START page switcher + 1.1x (NEW version 2.72) ///////////////////////// */
+/* the Preview's dark page list (modal.css .rws-explore__pages) sits top-left over the full view too;
+   the Figma canvas is drawn at 1.1x (its edges trimmed, like the small Preview) */
+.rws-file__frame { scale: var(--scale-explore-frame, 1.1); }
+.rws-file__pages.rws-explore__pages { z-index: 3; }
+/* ///////////////////////// END page switcher + 1.1x (NEW version 2.72) ///////////////////////// */
 /* ///////////////////////// END public/css/templates/file.css (MODIFIED) ///////////////////////// */

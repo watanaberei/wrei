@@ -579,7 +579,7 @@ const RwsNav = {
           chipIndex += 1;   // NEW (version 2.69)
           const chip = RwsChip.create({
             key: key,
-            label: item.label,
+            label: (G.nav.chipLabels && G.nav.chipLabels[item.label]) || item.label,   // MODIFIED (version 2.72, Figma Nav 678:101241): short names on the tag ("Product"); the filter still uses the data name
             icon: item.icon,
             count: counts[key] || 0,
             interactive: true

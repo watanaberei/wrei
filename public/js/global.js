@@ -197,7 +197,8 @@ const RwsGlobal = {
     ///////////////////////// START related brands (NEW version 2.23) /////////////////////////
     relatedBrands: Object.freeze({
       max: 8,              // Details page "Related" carousel: how many brand cells
-      title: 'Clients'     // NEW (version 2.26, Figma 295:374726): section title (was "Related")
+      title: 'Clients',    // NEW (version 2.26, Figma 295:374726): section title (was "Related")
+      showTitle: false     // NEW (version 2.72, Figma 685:132000): the cells sit right under the Preview with no title
     }),
     ///////////////////////// END related brands (NEW version 2.23) /////////////////////////
     ///////////////////////// START features (NEW version 2.18) /////////////////////////
@@ -468,6 +469,8 @@ const RwsGlobal = {
     nav: Object.freeze({
       fadeOnScroll: false,         // v2-v4: chips faded out while the board moved
       hideUnavailableChips: false, // v2-v4: chips with no matching project left the bar
+      // NEW (version 2.72, Figma Nav 678:101241): the name shown on a tag when it differs from the data name
+      chipLabels: Object.freeze({ 'Product Design': 'Product', 'Systems': 'System' }),
       collapsedChips: 3,           // NEW (version 2.69, Figma Nav 678:101241): desktop shows the first 3 tags + "+"; "+" shows all, "−" folds them again (an active tag always shows)
       dimUnavailableChips: true,   // chips with no matching project stay, at lower opacity
       ///////////////////////// START page chips (NEW version 2.58, Figma Nav03 295:36673) /////////////////////////
@@ -524,7 +527,8 @@ const RwsGlobal = {
       // written by the wRei Sync plugin) and shows it STRAIGHT AWAY: the live Figma frame fills the
       // card (card shape = the Cover's shape) and its links jump to the other sections of the file.
       coversUrl: 'data/figma-covers.json',
-      pagesUrl: '/api/figma-pages',   // NEW (version 2.66): live page list of a project's Figma file (api/figma-pages.js); '' = off
+      pagesUrl: '/api/figma-pages',
+      logosUrl: 'data/logos.json',   // NEW (version 2.72): Figma logo set (public/assets/logos) — used for every brand logo   // NEW (version 2.66): live page list of a project's Figma file (api/figma-pages.js); '' = off
       coverName: 'Cover',
       coverAtDefault: true,     // false = the v2.38 press-to-open card
       coverLoadMargin: '300px', // start loading the Figma frame this far before the Preview scrolls into view

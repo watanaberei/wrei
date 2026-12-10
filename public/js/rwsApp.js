@@ -172,6 +172,32 @@ const RwsApp = {
     }
     ///////////////////////// END never blank (MODIFIED version 2.40) /////////////////////////
 
+    ///////////////////////// START figma logos (NEW version 2.72, Figma logo_set 322:47181) /////////////////////////
+    // Every brand logo on the site comes from the Figma logo set (public/assets/logos, listed in
+    // data/logos.json): tags, card pills, brand cells, details, About. A brand that is not in the
+    // set keeps the logo it had (Notion "Brand" column / assets/clients).
+    try {
+      const logoSet = G.file.logosUrl ? await loadJson(G.file.logosUrl) : null;
+      const logos = (logoSet && logoSet.logos) || {};
+      const keyOf = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const pick = (name) => logos[keyOf(name)] || null;
+      let swapped = 0;
+      ((data.filters && data.filters.clients) || []).forEach((client) => {
+        const file = pick(client.label || client.name);
+        if (file) { client.icon = file; swapped += 1; }
+      });
+      [].concat(data.projects || [], data.books || []).forEach((item) => {
+        const clientFile = pick((item.clients && item.clients[0]) || item.brand);
+        if (clientFile) item.clientIcon = clientFile;
+        const brandFile = pick(item.brand);
+        if (brandFile) item.brandIcon = brandFile;
+      });
+      RwsLog.log(FILE, `Figma logos applied (${Object.keys(logos).length} in the set, ${swapped} tags)`);
+    } catch (error) {
+      RwsLog.log(FILE, 'Figma logos could not be read — keeping the data logos', error.message);
+    }
+    ///////////////////////// END figma logos (NEW version 2.72) /////////////////////////
+
     ///////////////////////// START routing (MODIFIED v4) /////////////////////////
     // ---------------------------------------------------------------
     // 4. Shell + hash routing

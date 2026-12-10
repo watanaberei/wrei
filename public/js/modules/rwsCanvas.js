@@ -630,6 +630,26 @@ const RwsCanvas = {
       markPanActivity();
     };
 
+    ///////////////////////// START about row lock (NEW version 2.71, Figma 684:112253) /////////////////////////
+    // "When you open [About] scrolled, it locks top to the row you are on": rwsNav.js fires
+    // rws:about-open; if the board is scrolled down, the first row still showing under the nav is
+    // moved so its top sits 5px from the top of the (pushed-down) page.
+    document.addEventListener('rws:about-open', () => {
+      if (pan.targetY > -1) { RwsLog.log(FILE, 'About row lock: board at the top, nothing to lock'); return; }
+      const viewTop = viewportEl.getBoundingClientRect().top;
+      const navBottom = viewTop + (G.layout.aboutRowLockBelow || 49);
+      const rows = Array.from(boardEl.querySelectorAll('.rws-card:not([hidden])'))
+        .map((card) => card.getBoundingClientRect())
+        .filter((rect) => rect.height > 0 && rect.bottom > navBottom)
+        .map((rect) => Math.round(rect.top));
+      if (!rows.length) return;
+      const rowTop = Math.min.apply(null, rows);
+      const move = rowTop - (viewTop + (G.layout.aboutRowLockTop || 5));
+      RwsLog.log(FILE, 'About row lock: row moved to the top', { rowTop: rowTop - viewTop, move: Math.round(move) });
+      panBy(0, move);
+    });
+    ///////////////////////// END about row lock (NEW version 2.71) /////////////////////////
+
     ///////////////////////// START carousel input (NEW version 2.9) /////////////////////////
     // carouselAt(): which carousel row is under this screen y (null = none)
     const carouselAt = (clientY) => {

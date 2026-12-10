@@ -663,6 +663,18 @@ button {
   --inset-scroll-indicator-top: 10px;        /* top edge */
   --color-nav-tab-muted: #68647d;            /* Light/RWS-GRY-P02 — inactive tabs, "archive" */
   --size-nav-icon: 9px;                      /* archive arrow, tab dot, + / − */
+  /* NEW (version 2.71, Figma About me 682:103906): About pushes the page down */
+  --motion-about: 1s;
+  --motion-about-easing: cubic-bezier(0.7, 0, 0.2, 1);   /* long, slow ease-in, then settles */
+  --motion-about-pull: 0.18s;                            /* following the wheel / finger */
+  --font-size-about-top: 75px;                           /* Figma "Header" 75 / 70, -1.125 */
+  --line-height-about-top: 70px;
+  --letter-spacing-about-top: -1.125px;
+  --font-size-about-top-mobile: 34px;
+  --line-height-about-top-mobile: 32px;
+  --rws-about-h: 0px;                                    /* set by rwsNav.js: 2/3 of the window */
+  --rws-about-push: 0px;                                 /* rwsNav.js: 0 closed, --rws-about-h open */
+  --rws-about-pull: 0px;                                 /* rwsNav.js: how far a scroll down has pulled it */
 }
 /* ///////////////////////// END version 2.59 tokens (NEW version 2.59) ///////////////////////// */
 /* ///////////////////////// END public/css/global.css (MODIFIED) ///////////////////////// */

@@ -391,4 +391,63 @@ html:not(.rws-is-mobile) .rws-nav-bottom__bar.is-expanded .rws-nav-bottom__more-
 }
 .rws-booked--top .rws-about .rws-about__body { gap: var(--line-height-about); padding: 0; }
 /* ///////////////////////// END nav 05 (NEW version 2.69) ///////////////////////// */
+/* ///////////////////////// START about push (NEW version 2.71, Figma About me 682:103906) ///////////////////////// */
+/* Pressing "wrei archive" pushes the whole page (nav, cards, arrows) down by --rws-about-h
+   (2/3 of the window) in 1s with a long ease-in; the About text slides down from above with it.
+   A scroll down pulls the page back up a little (--rws-about-pull) before it snaps shut. */
+.rws-viewport,
+.rws-nav-bottom,
+.rws-search-slot {
+  translate: 0 calc(var(--rws-about-push) - var(--rws-about-pull));
+  transition: translate var(--motion-about) var(--motion-about-easing);
+}
+.rws-is-mobile .rws-viewport { translate: 0 calc(var(--rws-nav-push, 0px) + var(--rws-about-push) - var(--rws-about-pull)); }
+html.rws-about-pulling .rws-viewport,
+html.rws-about-pulling .rws-nav-bottom,
+html.rws-about-pulling .rws-search-slot,
+html.rws-about-pulling .rws-about--top { transition-duration: var(--motion-about-pull); transition-timing-function: ease-out; }
+/* the About block: full width, page colour, as tall as the push, sliding in step with the page */
+.rws-booked--top .rws-about.rws-about--top {
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: auto;
+  width: 100%;
+  height: var(--rws-about-h);
+  max-height: none;
+  padding: 0;
+  gap: 0;
+  border-radius: 0;
+  background: var(--color-bcg-e01);
+  color: var(--color-ink-e06);
+  overflow-y: auto;
+  animation: none;
+  transform: none;
+  translate: 0 calc(var(--rws-about-push) - var(--rws-about-h) - var(--rws-about-pull));
+  transition: translate var(--motion-about) var(--motion-about-easing);
+}
+.rws-booked--top .rws-about.rws-about--top .rws-about__body {
+  gap: var(--line-height-about-top);   /* one empty line between the title and the text */
+  padding: var(--spacer05);
+  font-size: var(--font-size-about-top);
+  line-height: var(--line-height-about-top);
+  letter-spacing: var(--letter-spacing-about-top);
+}
+.rws-about--top .rws-about__heading,
+.rws-about--top .rws-about__intro { margin: 0; }
+.rws-about__email { display: flex; justify-content: center; padding: var(--spacer01); }
+.rws-about__email .rws-footer__email,
+.rws-is-mobile .rws-about__email .rws-footer__email { display: inline-flex; pointer-events: auto; }   /* phones too (the footer hid it) */
+.rws-is-mobile .rws-booked--top .rws-about.rws-about--top .rws-about__body {
+  gap: var(--line-height-about-top-mobile);
+  padding: var(--spacer03);
+  font-size: var(--font-size-about-top-mobile);
+  line-height: var(--line-height-about-top-mobile);
+}
+/* the pill reads light again while open (the page moved, the pill is its handle) */
+.rws-about-open .rws-nav-archive[aria-expanded="true"] { background: var(--color-ink-e06); color: var(--color-bse-e03); }
+@media (prefers-reduced-motion: reduce) {
+  .rws-viewport, .rws-nav-bottom, .rws-search-slot, .rws-about--top { transition: none; }
+}
+/* ///////////////////////// END about push (NEW version 2.71) ///////////////////////// */
 /* ///////////////////////// END public/css/modules/nav.css (MODIFIED) ///////////////////////// */

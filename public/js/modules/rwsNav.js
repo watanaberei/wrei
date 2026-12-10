@@ -1,4 +1,5 @@
 ///////////////////////// START public/js/modules/rwsNav.js (MODIFIED) /////////////////////////
+// MODIFIED (version 2.71, Figma About me 682:103906): About = full-width text + e-mail (copies) above the page; opening pushes the page down to its bottom third (1s, slow ease-in); a scroll down (with resistance) or the pill closes it
 // MODIFIED (version 2.69, Figma 678:119829 / 678:101241): nav only at the top — "wrei archive" pill left of the tabs (tabs in one light box), tags fold to 3 + "+" / "−"; no bottom row
 // MODIFIED (version 2.68, Figma 668:345491 / 143:301660): the archive pill opens the About panel (title + intro); Available is a status pill; every pill fully round
 // MODIFIED (version 2.67, Figma 668:345491): bottom row = "WRei Visual Archive, 2026" pill (left) + e-mail pill (copies) + green "Available" pill (right, opens the About panel); About logos are trimmed so every brand has the same spacing
@@ -194,7 +195,9 @@ const RwsNav = {
         footer.appendChild(archiveEl);
         const right = document.createElement('div');
         right.className = 'rws-footer__right';
-        if (status.email) {
+        ///////////////////////// START makeEmail (MODIFIED version 2.71: shared by the footer + the About panel) /////////////////////////
+        // makeEmail(): the light e-mail pill — pressing it copies the address ("Copied" for a moment)
+        const makeEmail = () => {
           const email = document.createElement('button');
           email.type = 'button';
           email.className = 'rws-footer__pill rws-footer__email';
@@ -213,8 +216,10 @@ const RwsNav = {
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(status.email).then(() => done(true), () => done(false));
             else done(false);
           });
-          right.appendChild(email);
-        }
+          return email;
+        };
+        ///////////////////////// END makeEmail /////////////////////////
+        if (status.email) right.appendChild(makeEmail());
         // MODIFIED (version 2.68): "Available" is a status pill only (no press) — the archive pill opens About
         const pill = document.createElement('span');
         pill.className = 'rws-footer__pill rws-footer__available';
@@ -249,6 +254,13 @@ const RwsNav = {
         if (G.layout.aboutWorked !== false) body.appendChild(worked);   // MODIFIED (version 2.68): off for now (global.js layout.aboutWorked)
         if (G.layout.aboutHead !== false) panel.appendChild(head);      // MODIFIED (version 2.68): off for now (global.js layout.aboutHead)
         panel.appendChild(body);
+        // NEW (version 2.71, Figma About me 682:103906): the e-mail pill (copies) centred under the text
+        if (G.layout.footerRow === false && status.email) {
+          const emailRow = document.createElement('div');
+          emailRow.className = 'rws-about__email';
+          emailRow.appendChild(makeEmail());
+          panel.appendChild(emailRow);
+        }
         ///////////////////////// START about open / close (MODIFIED version 2.68) /////////////////////////
         // The archive pill opens the panel (bottom-left, right above it) and closes it again; a press
         // anywhere outside, any scroll (wheel / swipe) or Escape closes it too.
@@ -259,14 +271,95 @@ const RwsNav = {
           archiveEl.setAttribute('aria-expanded', String(open));
           RwsLog.log(FILE, open ? 'About panel opened' : 'About panel closed');
         };
-        archiveEl.addEventListener('click', (event) => { event.stopPropagation(); setOpen(panel.hidden); });
+        ///////////////////////// START about push (NEW version 2.71, Figma About me 682:103906) /////////////////////////
+        // Top mode (no bottom row): the panel is a full-width block above the page. Opening it pushes
+        // the WHOLE page (nav, cards, indicators) down until only the bottom third shows (1s, slow
+        // ease-in — global.css --motion-about). It closes again by pressing the archive pill or by
+        // scrolling DOWN: the page first follows the wheel / finger a little (resistance) and only
+        // snaps shut after G.layout.aboutPullClose px; let go before that and it settles back.
+        const topMode = G.layout.footerRow === false;
+        const root = document.documentElement;
+        let pull = 0;
+        let pullTimer = null;
+        const setPush = () => {
+          const height = Math.round(window.innerHeight * (G.layout.aboutPush || 2 / 3));
+          root.style.setProperty('--rws-about-h', `${height}px`);
+          root.style.setProperty('--rws-about-push', panel.hidden ? '0px' : `${height}px`);
+        };
+        const setPull = (value) => {
+          pull = Math.max(0, value);
+          root.style.setProperty('--rws-about-pull', `${Math.round(Math.min(pull * (G.layout.aboutPullResist || 0.35), G.layout.aboutPullMax || 90))}px`);
+        };
+        if (topMode) {
+          panel.hidden = true;
+          panel.classList.add('rws-about--top');
+          setPush();
+          window.addEventListener('resize', setPush);
+          RwsLog.log(FILE, 'About panel: push mode (top)');
+        }
+        const setTopOpen = (open) => {
+          if (panel.hidden === !open) return;
+          clearTimeout(pullTimer);
+          setPull(0);
+          root.classList.remove('rws-about-pulling');
+          if (open) panel.hidden = false;   // shown first, then the page moves (the panel slides in with it)
+          if (open) void panel.offsetHeight;   // apply the closed position before the move starts
+          if (open) document.dispatchEvent(new CustomEvent('rws:about-open'));   // rwsCanvas.js locks the row you are on to the top
+          root.classList.toggle('rws-about-open', open);
+          config.bookedEl.classList.toggle('is-expanded', open);
+          archiveEl.setAttribute('aria-expanded', String(open));
+          requestAnimationFrame(() => {
+            const height = Math.round(window.innerHeight * (G.layout.aboutPush || 2 / 3));
+            root.style.setProperty('--rws-about-push', open ? `${height}px` : '0px');
+          });
+          // hidden again once the page is back (keeps it out of the tab order)
+          if (!open) setTimeout(() => { if (!root.classList.contains('rws-about-open')) panel.hidden = true; }, G.layout.aboutMs || 1000);
+          RwsLog.log(FILE, open ? 'About panel opened (page pushed down)' : 'About panel closed (page back up)');
+        };
+        // scroll down with resistance: wheel + touch
+        const pullBy = (delta, source) => {
+          if (panel.hidden || !root.classList.contains('rws-about-open')) return false;
+          root.classList.add('rws-about-pulling');
+          setPull(delta > 0 ? pull + delta : pull + delta);
+          clearTimeout(pullTimer);
+          if (pull >= (G.layout.aboutPullClose || 160)) {
+            RwsLog.log(FILE, `About panel: pulled past ${G.layout.aboutPullClose || 160}px by ${source} -> close`);
+            setTopOpen(false);
+            return true;
+          }
+          pullTimer = setTimeout(() => { root.classList.remove('rws-about-pulling'); setPull(0); RwsLog.log(FILE, 'About panel: let go -> settles back'); }, 180);
+          return true;
+        };
+        if (topMode) {
+          window.addEventListener('wheel', (event) => {
+            if (panel.hidden || !root.classList.contains('rws-about-open')) return;
+            event.preventDefault();
+            event.stopPropagation();   // the board must not scroll while the page is pushed down
+            if (event.deltaY > 0 || pull > 0) pullBy(event.deltaY, 'wheel');
+          }, { passive: false, capture: true });
+          let touchY = null;
+          window.addEventListener('touchstart', (event) => { touchY = event.touches[0] ? event.touches[0].clientY : null; }, { passive: true, capture: true });
+          window.addEventListener('touchmove', (event) => {
+            if (touchY === null || panel.hidden || !root.classList.contains('rws-about-open')) return;
+            const y = event.touches[0].clientY;
+            const delta = touchY - y;   // finger up = scroll down
+            touchY = y;
+            if (event.cancelable) event.preventDefault();
+            event.stopPropagation();
+            if (delta > 0 || pull > 0) pullBy(delta * 2, 'swipe');
+          }, { passive: false, capture: true });
+          window.addEventListener('touchend', () => { touchY = null; }, { passive: true, capture: true });
+        }
+        ///////////////////////// END about push (NEW version 2.71) /////////////////////////
+        archiveEl.addEventListener('click', (event) => { event.stopPropagation(); if (topMode) setTopOpen(panel.hidden); else setOpen(panel.hidden); });   // MODIFIED (version 2.71): top mode pushes the page
         close.addEventListener('click', (event) => { event.stopPropagation(); setOpen(false); archiveEl.focus({ preventScroll: true }); });
         panel.addEventListener('click', (event) => event.stopPropagation());
-        document.addEventListener('click', () => { if (!panel.hidden) setOpen(false); });
-        document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !panel.hidden) setOpen(false); });
+        // MODIFIED (version 2.71): top mode closes ONLY by the pill or a scroll down (+ Escape for keyboards)
+        document.addEventListener('click', () => { if (!panel.hidden && !topMode) setOpen(false); });
+        document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !panel.hidden) { if (topMode) setTopOpen(false); else setOpen(false); } });
         // scrolling closes it — but not a scroll INSIDE the panel (its text can scroll on small screens)
         const closeOnScroll = (event) => {
-          if (panel.hidden || panel.contains(event.target)) return;
+          if (topMode || panel.hidden || panel.contains(event.target)) return;   // MODIFIED (version 2.71): top mode uses the pull above
           RwsLog.log(FILE, `About panel closed by ${event.type}`);
           setOpen(false);
         };

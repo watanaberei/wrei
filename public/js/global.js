@@ -146,7 +146,16 @@ const RwsGlobal = {
       ///////////////////////// START top nav only (NEW version 2.69, Figma 678:119829) /////////////////////////
       // Only the top row has nav UI: the "wrei archive" pill sits left of the tabs (opens About
       // under the nav); no bottom row (archive / e-mail / Available). true = bottom row back
-      footerRow: false
+      footerRow: false,
+      ///////////////////////// START about push (NEW version 2.71, Figma About me 682:103906) /////////////////////////
+      aboutPush: 2 / 3,        // the page moves down this much of the window (only its bottom third shows)
+      aboutMs: 1000,           // the move takes 1s (same as global.css --motion-about)
+      aboutPullResist: 0.35,   // scrolling down while open: the page follows at 35% of the scroll ...
+      aboutPullMax: 90,        // ... at most 90px ...
+      aboutPullClose: 160,     // ... and snaps shut once 160px have been scrolled (let go earlier: it settles back)
+      aboutRowLockTop: 5,      // opened while scrolled: the row you are on moves to 5px from the page top (Figma 684:112253)
+      aboutRowLockBelow: 49    // ... the first row still showing under the 49px nav row counts as 'the row you are on'
+      ///////////////////////// END about push (NEW version 2.71) /////////////////////////
       ///////////////////////// END top nav only (NEW version 2.69) /////////////////////////
     }),
     ///////////////////////// END layout (MODIFIED v4) /////////////////////////

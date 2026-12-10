@@ -1025,6 +1025,7 @@ html:not(.rws-is-mobile) .rws-modal__window--header .rws-modal__close { top: 0; 
   padding: 0 var(--spacer03);
   border: 0;
   border-radius: var(--radius-small);
+  border-radius: 5px !important;
   background: transparent;
   color: var(--color-bse-e03);
   font-family: var(--label-font-family);

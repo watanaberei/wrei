@@ -8,7 +8,8 @@
 //             { ok, name, multi, pageList: [{ id, name, node }], width, height, checkedAt }
 //           - the first page (dividers "—" left out) is the Cover; node = its frame named "Cover",
 //             else its first frame
-//           - every other page: node = the layer the Preview zooms to (fitNode below), picked fresh
+//           - every other page: node = the layer the Preview zooms to (fitNode below; MODIFIED version 2.73:
+//             a FRAME wrei-fit, else the only / biggest section or frame), picked fresh
 //             on every read, so live edits in Figma need nothing from you
 //           - a file with 2+ pages that have a "Cover" frame is the shared multi-project file
 //             (wrei_files): multi = true and no pageList (the Preview keeps its per-page Cover)
@@ -50,13 +51,13 @@ const RwsApiFigmaPages = {
     const query = new URL(req.url || '/', 'http://local').searchParams;
     const key = String(query.get('key') || '');
     if ([...query.keys()].some((name) => name !== 'key') || !/^[A-Za-z0-9]{10,128}$/.test(key)) {
-      log(53, 'Refused: bad query', req.url);
+      log(54, 'Refused: bad query', req.url);
       return sendJson(400, { ok: false }, 'public, max-age=3600');
     }
     ///////////////////////// END security /////////////////////////
     // no token / Figma unreachable -> ok:false; the page then uses data/figma-covers.json as before
     const unavailable = (why) => {
-      log(59, `No live pages for ${key}`, why);
+      log(60, `No live pages for ${key}`, why);
       return sendJson(200, { ok: false, checkedAt: new Date().toISOString() }, 'public, s-maxage=60, stale-while-revalidate=600');
     };
     const token = process.env.FIGMA_TOKEN || '';
@@ -74,7 +75,7 @@ const RwsApiFigmaPages = {
       // 2+ pages with a "Cover" frame = the shared file with one page per project (wrei_files)
       const coverPages = pages.filter((page) => (page.children || []).some(isCover)).length;
       if (coverPages >= 2) {
-        log(77, `${file.name}: ${coverPages} Cover pages -> multi-project file, no page list`);
+        log(78, `${file.name}: ${coverPages} Cover pages -> multi-project file, no page list`);
         return sendJson(200, { ok: true, multi: true, name: file.name, checkedAt: new Date().toISOString() }, 'public, s-maxage=60, stale-while-revalidate=86400');
       }
       ///////////////////////// START fitNode /////////////////////////
@@ -84,8 +85,10 @@ const RwsApiFigmaPages = {
       //   3. else the biggest layer, so the page never opens on empty canvas
       const fitNode = (page) => {
         const layers = (page.children || []).filter((node) => node.visible !== false && boxOf(node));
-        const fit = layers.find((node) => node.name === 'wrei-fit');
-        const parts = layers.filter((node) => node !== fit);
+        // MODIFIED (version 2.73): only a FRAME wrei-fit counts — a Figma link to a rectangle opens at
+        // 100% on empty canvas, a link to a frame / section zooms to fit it. Old rectangles are ignored.
+        const fit = layers.find((node) => node.name === 'wrei-fit' && node.type === 'FRAME');
+        const parts = layers.filter((node) => node.name !== 'wrei-fit');
         if (!parts.length) return { node: '', how: 'empty page' };
         const all = parts.reduce((sum, node) => {
           const box = boxOf(node);
@@ -121,11 +124,11 @@ const RwsApiFigmaPages = {
           return;
         }
         const picked = fitNode(page);
-        if (!picked.node) { log(124, `page "${page.name}" left out (nothing on it)`); return; }   // an empty page would open blank
+        if (!picked.node) { log(127, `page "${page.name}" left out (nothing on it)`); return; }   // an empty page would open blank
         pageList.push({ id: page.id, name: page.name, node: picked.node });
-        log(126, `page "${page.name}" opens at ${picked.node || 'the page'} (${picked.how})`);
+        log(129, `page "${page.name}" opens at ${picked.node || 'the page'} (${picked.how})`);
       });
-      log(128, `${file.name}: ${pageList.length} pages`, { ms: Date.now() - startedAt });
+      log(131, `${file.name}: ${pageList.length} pages`, { ms: Date.now() - startedAt });
       return sendJson(200, { ok: true, multi: false, name: file.name, pageList, width, height, checkedAt: new Date().toISOString() }, 'public, s-maxage=60, stale-while-revalidate=86400');
     } catch (error) {
       return unavailable(error.message);

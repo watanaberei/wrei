@@ -1,5 +1,5 @@
 {
-  "_note": "NEW FILE (version 2.60): the frame named \"Cover\" on each page of a Figma file. The Preview on a project page opens its Figma link's page AT this frame (rwsModal.js). Written by the wRei Sync plugin on Connect (scripts/plugin-server.js POST /covers) — or edit by hand: files.<file key>.pages.<page id> = { page, cover, width, height, image?, links: [{ label, node | url, x, y, w, h }] } mode \"proto\" = open the page as a Figma PROTOTYPE starting at the Cover, so its On click -> Navigate to interactions work inside the Preview; (link spots in 0-1 of the Cover; image = the Cover picture the plugin saves). | NEW (version 2.64): a project FILE (one Figma file per project) lists its pages in files.<key>.pageList = [{ id, name, node? }] in file order: the first page is the Cover (shown as \"Cover\", node = its cover frame); divider pages (\"—\") are left out. The Preview then shows that list top-left and opens the page pressed. | NEW (version 2.65): every non-Cover page has a locked, invisible rectangle \"wrei-fit\" behind all its sections (made by the wRei Sync plugin); its id is the page's node, so the Preview opens the page zoomed to fit everything. | NEW (version 2.66): the site now reads every project file LIVE (api/figma-pages.js, needs FIGMA_TOKEN in Vercel) and only falls back to this file when Figma can not be read.",
+  "_note": "NEW FILE (version 2.60): the frame named \"Cover\" on each page of a Figma file. The Preview on a project page opens its Figma link's page AT this frame (rwsModal.js). Written by the wRei Sync plugin on Connect (scripts/plugin-server.js POST /covers) — or edit by hand: files.<file key>.pages.<page id> = { page, cover, width, height, image?, links: [{ label, node | url, x, y, w, h }] } mode \"proto\" = open the page as a Figma PROTOTYPE starting at the Cover, so its On click -> Navigate to interactions work inside the Preview; (link spots in 0-1 of the Cover; image = the Cover picture the plugin saves). | NEW (version 2.64): a project FILE (one Figma file per project) lists its pages in files.<key>.pageList = [{ id, name, node? }] in file order: the first page is the Cover (shown as \"Cover\", node = its cover frame); divider pages (\"—\") are left out. The Preview then shows that list top-left and opens the page pressed. | NEW (version 2.65): every non-Cover page has a locked, invisible rectangle \"wrei-fit\" behind all its sections (made by the wRei Sync plugin); its id is the page's node, so the Preview opens the page zoomed to fit everything. | NEW (version 2.66): the site now reads every project file LIVE (api/figma-pages.js, needs FIGMA_TOKEN in Vercel) and only falls back to this file when Figma can not be read. | MODIFIED (version 2.73): the fit box is a transparent FRAME named wrei-fit (a link to a rectangle opened at 100% on empty canvas; a link to a frame zooms to fit).",
   "files": {
     "rIHoJgRgMMQzLQkBwSkMeS": {
       "name": "wrei_files",
@@ -134,17 +134,17 @@
         {
           "id": "22:44006",
           "name": "UX",
-          "node": "67:2066"
+          "node": "139:2066"
         },
         {
           "id": "0:1",
           "name": "Visual",
-          "node": "67:2067"
+          "node": "139:2067"
         },
         {
           "id": "12:172754",
           "name": "System",
-          "node": "67:2068"
+          "node": "139:2068"
         }
       ]
     },
@@ -198,27 +198,27 @@
         {
           "id": "5001:107528",
           "name": "Spaces",
-          "node": "6005:2827"
+          "node": "6019:2827"
         },
         {
           "id": "3001:2036",
           "name": "Object",
-          "node": "6005:2828"
+          "node": "6019:2828"
         },
         {
           "id": "0:1",
           "name": "Scroll",
-          "node": "6005:2829"
+          "node": "6019:2829"
         },
         {
           "id": "3010:217088",
           "name": "Snippet",
-          "node": "6005:2830"
+          "node": "6019:2830"
         },
         {
           "id": "12:172754",
           "name": "Motion",
-          "node": "6005:2831"
+          "node": "6019:2831"
         }
       ],
       "width": 1270,
@@ -236,17 +236,17 @@
         {
           "id": "22:44006",
           "name": "UX",
-          "node": "2007:641"
+          "node": "2011:641"
         },
         {
           "id": "0:1",
           "name": "Visual",
-          "node": "2007:642"
+          "node": "2011:642"
         },
         {
           "id": "12:172754",
           "name": "System",
-          "node": "2007:643"
+          "node": "2011:643"
         }
       ],
       "width": 1270,
@@ -264,27 +264,27 @@
         {
           "id": "3001:2036",
           "name": "brand",
-          "node": "3015:2047"
+          "node": "3035:2036"
         },
         {
           "id": "0:1",
           "name": "Visual",
-          "node": "3015:2048"
+          "node": "3035:2037"
         },
         {
           "id": "3010:217088",
           "name": "Proto",
-          "node": "3015:2049"
+          "node": "3035:2038"
         },
         {
           "id": "12:172754",
           "name": "System",
-          "node": "3015:2050"
+          "node": "3035:2050"
         },
         {
           "id": "22:44006",
           "name": "UX",
-          "node": "3015:2051"
+          "node": "3035:2051"
         }
       ],
       "width": 1270,

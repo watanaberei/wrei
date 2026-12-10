@@ -1,4 +1,5 @@
 ///////////////////////// START scripts/rwsNotion.js (NEW FILE — version 2.2) /////////////////////////
+// MODIFIED (version 2.70): a Cards row with its own picture but no video drops the card's old built-in placeholder video (Notion owns the media)
 // MODIFIED (version 2.57): Book "Brand" column (SVG logo) = that brand's logo everywhere (books + works), stored as a data: link
 // MODIFIED (version 2.55): book pages order themselves top to bottom: Order, else the name's number, else the name, else when made
 // MODIFIED (version 2.54): a Book row with no pages is left off the Books page (it showed as an empty first book)
@@ -991,6 +992,17 @@ const RwsNotion = {
           }
           // apply the row
           if (title) project.subtitle = title;
+          ///////////////////////// START notion owns the media (NEW version 2.70) /////////////////////////
+          // A row that has its own picture / video decides the card's media alone: the built-in
+          // placeholder video from public/data/projects.json (first release, e.g. a Taco Bell clip on
+          // avis-display-flow) no longer keeps playing on hover when the row only has a picture.
+          // A row with no files at all still keeps the card's current media.
+          if ((imageFiles.length || videoFiles.length) && !videoFiles.length && project.video && project.video.src && !/\.gif$/i.test(String(imageFiles[0] && imageFiles[0].name || ''))) {
+            report.cards.push(`${label}: old video "${project.video.src}" dropped (the row has a picture only)`);
+            console.log(`[scripts/rwsNotion.js:1002] ${label}: old video dropped ->`, project.video.src);
+            project.video = { src: null, poster: null };
+          }
+          ///////////////////////// END notion owns the media (NEW version 2.70) /////////////////////////
           if (imageFiles.length) {
             const src = await saveFile(imageFiles[0].url, `card-${project.id}-${path.parse(imageFiles[0].name || 'image').name}`);
             noteVariants(src, row, imageFiles[0]);   // NEW (version 2.42)
